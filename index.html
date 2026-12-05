@@ -529,6 +529,33 @@ table.marks th { background: #f4f4f4; }
 .sync-note{color:#475569;font-size:.92rem;line-height:1.7;margin:8px 0}
 .sync-err{color:#b91c1c;font-size:.9rem;min-height:1.2em;margin:8px 0 0}
 
+/* ڈیش بورڈ — مدرسہ اسٹائل */
+.dstats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:14px 0 6px}
+.dstat{border-radius:16px;color:#fff;padding:18px 22px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 20px rgba(2,44,34,.16)}
+.dstat.teal{background:linear-gradient(135deg,#0f766e,#134e4a)}
+.dstat.green{background:linear-gradient(135deg,#22a355,#157347)}
+.dstat.amber{background:linear-gradient(135deg,#f5a623,#e08600)}
+.ds-lbl{font-size:15.5px;font-weight:600;opacity:.96}
+.ds-num{font-size:40px;font-weight:800;text-align:left;line-height:1.15}
+.ds-num small{font-size:16px;font-weight:600}
+.ds-sub{font-size:13.5px;opacity:.92}
+.dash-sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:20px 0 12px}
+.dash-sec h3{margin:0;font-size:19px;color:var(--brand-dark)}
+.dash-sec-note{font-size:13px;color:#64748b}
+.dtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.dtile{display:block;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px 12px 18px;text-align:center;text-decoration:none;color:inherit;cursor:pointer;transition:transform .12s,border-color .12s,box-shadow .12s}
+.dtile:hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:0 6px 16px rgba(21,67,54,.12)}
+.dt-ic{font-size:36px;line-height:1.2}
+.dt-lbl{margin-top:10px;font-weight:700;font-size:15.5px}
+.dt-hijri{margin-top:6px;font-size:13.5px;color:var(--brand-dark);font-weight:600}
+.dtile.hijri{background:#f2fbf5;border-color:#bfe6c8;cursor:default}
+.dtile.hijri:hover{transform:none;box-shadow:none}
+@media (max-width: 900px){
+  .dstats{grid-template-columns:1fr}
+  .dtiles{grid-template-columns:repeat(2,1fr)}
+  .ds-num{font-size:34px}
+}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b5d3b">
@@ -558,7 +585,7 @@ table.marks th { background: #f4f4f4; }
   </div>
   <div class="ctabs" role="tablist" aria-label="جماعتوں کے ٹیب">
     <button type="button" role="tab" class="ctab" data-ctab="quran" aria-selected="false">شعبہ قرآن</button>
-    <button type="button" role="tab" class="ctab active" data-ctab="school" aria-selected="true">[ادارے کا نام]</button>
+    <button type="button" role="tab" class="ctab active" data-ctab="school" aria-selected="true">دارلعلوم ذکریا اسلام آباد</button>
     <button type="button" role="tab" class="ctab" data-ctab="kutub" aria-selected="false">کتب</button>
     <button type="button" role="tab" class="ctab" data-ctab="other" aria-selected="false">دیگر</button>
   </div>
@@ -1032,7 +1059,7 @@ table.marks th { background: #f4f4f4; }
   // The four tabs in order. The school tab's name is the school-name placeholder the pages already use.
   var CLASS_TABS = [
     { key: 'quran', label: 'شعبہ قرآن', lists: ['hifz', 'tajweed', 'nazra'] },
-    { key: 'school', label: '[ادارے کا نام]', lists: ['school'] },
+    { key: 'school', label: 'دارلعلوم ذکریا اسلام آباد', lists: ['school'] },
     { key: 'kutub', label: 'کتب', lists: ['kutub'] },
     { key: 'other', label: 'دیگر', lists: ['other'] }
   ];
@@ -1638,7 +1665,7 @@ table.marks th { background: #f4f4f4; }
     return '<article class="adm-form" dir="rtl" aria-label="داخلہ فارم">' +
       '<div class="adm-head">' +
         '<div class="logo-box">لوگو<br><small>(یہاں لوگو لگے گا)</small></div>' +
-        '<div class="adm-title"><div class="school">[ادارے کا نام]</div>' +
+        '<div class="adm-title"><div class="school">دارلعلوم ذکریا اسلام آباد</div>' +
           '<div class="ftitle">' + L('داخلہ فارم', 'Admission Form') + '</div>' +
           (sample ? '<div class="sample-tag">نمونہ — فرضی ڈیٹا</div>' : '') + '</div>' +
         '<div class="photo-box">تصویر<br><small>Photo</small></div>' +
@@ -1944,7 +1971,7 @@ table.marks th { background: #f4f4f4; }
   var classTab = 'school';
   var classSub = 'hifz';
   var TAB_LIST = { school: 'school', kutub: 'kutub', other: 'other' };
-  var TAB_TITLE = { quran: 'شعبہ قرآن', school: '[ادارے کا نام]', kutub: 'کتب', other: 'دیگر' };
+  var TAB_TITLE = { quran: 'شعبہ قرآن', school: 'دارلعلوم ذکریا اسلام آباد', kutub: 'کتب', other: 'دیگر' };
   var SUB_TITLE = { hifz: 'حفظ قرآن', tajweed: 'تجوید قرآن', nazra: 'ناظرہ قرآن' };
   function activeListKey() { return classTab === 'quran' ? classSub : TAB_LIST[classTab]; }
   // The label a class shows in the pickers: school classes read "جماعت …" unless the name already says it.
@@ -2397,7 +2424,7 @@ table.marks th { background: #f4f4f4; }
     return '<article class="result-card" dir="rtl" aria-label="نتیجہ کارڈ">' +
       '<div class="card-head">' +
         '<div class="logo-box">لوگو<br><small>(یہاں لوگو لگے گا)</small></div>' +
-        '<div><div class="school">[ادارے کا نام]</div><h2 class="card-title">نتیجہ کارڈ</h2>' +
+        '<div><div class="school">دارلعلوم ذکریا اسلام آباد</div><h2 class="card-title">نتیجہ کارڈ</h2>' +
         '<div class="exam-line">' + esc(examName()) + '</div>' +
         (sample ? '<div class="sample-tag">نمونہ — فرضی ڈیٹا</div>' : '') + '</div>' +
         '<div></div>' +
@@ -2445,7 +2472,7 @@ table.marks th { background: #f4f4f4; }
     return '<article class="class-sheet" dir="rtl" aria-label="جماعت کا نتیجہ">' +
       '<div class="sheet-head">' +
         '<div class="logo-box">لوگو<br><small>(یہاں لوگو لگے گا)</small></div>' +
-        '<div><div class="school">[ادارے کا نام]</div><h2 class="card-title">جماعت کا نتیجہ — ' + esc(classLabel(cls)) + '</h2>' +
+        '<div><div class="school">دارلعلوم ذکریا اسلام آباد</div><h2 class="card-title">جماعت کا نتیجہ — ' + esc(classLabel(cls)) + '</h2>' +
         '<div class="exam-line">' + esc(examName()) + ' · طلبہ: ' + t.rows.length + '</div>' +
         (sample ? '<div class="sample-tag">نمونہ — فرضی ڈیٹا</div>' : '') + '</div>' +
         '<div></div>' +
@@ -2863,7 +2890,7 @@ table.marks th { background: #f4f4f4; }
   // Print sheets: one landscape A4 page per class for the month, one portrait page for the week.
   function sheetHead(title, sub) {
     return '<div class="sheet-head att-head"><div class="logo-box">لوگو<br><small>(یہاں لوگو لگے گا)</small></div>' +
-      '<div><div class="school">[ادارے کا نام]</div><h2 class="card-title">' + esc(title) + '</h2>' +
+      '<div><div class="school">دارلعلوم ذکریا اسلام آباد</div><h2 class="card-title">' + esc(title) + '</h2>' +
       '<div class="exam-line">' + esc(sub) + '</div></div><div></div></div>';
   }
   function monthSheetHTML(cls, ym) {
@@ -2975,17 +3002,25 @@ table.marks th { background: #f4f4f4; }
   }
   function loadDemo() {
     var d = readMain();
-    if (d.demo) { DEMO_CACHE = d.demo; return d.demo; }
+    if (d.demo) { DEMO_CACHE = d.demo; migrateName(d.demo); return d.demo; }
     var demo = seed();
     saveDemo(demo);
     return demo;
+  }
+  // One-time rename: installs that still carry the old default school name move to the new one.
+  function migrateName(demo) {
+    if (demo.settings && demo.settings.schoolName === 'اسلامک اسکول') {
+      demo.settings.schoolName = 'دارلعلوم ذکریا اسلام آباد';
+      demo.settings.schoolNameEn = 'Darul Uloom Zakariya Islamabad';
+      saveDemo(demo);
+    }
   }
 
   function seed() {
     return {
       settings: {
-        schoolName: 'اسلامک اسکول',
-        schoolNameEn: 'Islamic School',
+        schoolName: 'دارلعلوم ذکریا اسلام آباد',
+        schoolNameEn: 'Darul Uloom Zakariya Islamabad',
         address: 'اسلام آباد',
         phone: '03499900400',
         logo: ''
@@ -3161,36 +3196,68 @@ table.marks th { background: #f4f4f4; }
     return { inn: inn, out: out, bal: inn - out };
   }
 
-  /* ================= MODULE: dashboard ================= */
+  /* ================= ================= MODULE: dashboard ================= */
   register('dashboard', 'ڈیش بورڈ', '🏠', function (sec) {
     var db = readMain();
     var demo = loadDemo();
     var students = db.students || [];
     var classes = db.classes || [];
-    var rows = feeRows(demo);
-    var t = sums(rows, today());
+    // today's attendance totals across all classes
+    var dayAtt = (db.attendance && db.attendance[today()]) || {};
+    var p = 0, a = 0, l = 0;
+    Object.keys(dayAtt).forEach(function (cls) {
+      var row = dayAtt[cls] || {};
+      Object.keys(row).forEach(function (sid) {
+        var v = row[sid];
+        if (v === 'p') p++; else if (v === 'a') a++; else if (v === 'l') l++;
+      });
+    });
     var month = today().slice(0, 7);
-    var mRows = rows.filter(function (r) { return r.date.slice(0, 7) === month; });
-    var m = sums(mRows);
-    var all = sums(rows);
-    var shortcuts = ORDER.filter(function (n) { return n !== 'dashboard'; }).map(function (n) {
-      return '<a class="tile" href="#demo-' + n + '" data-go="' + n + '">' +
-        '<div class="t-ic">' + views[n].icon + '</div><div class="t-lbl">' + esc(views[n].label) + '</div></a>';
-    }).join('');
+    var feeIn = 0, mOut = 0;
+    (demo.payments || []).forEach(function (x) { if (String(x.date).slice(0, 7) === month) feeIn += Number(x.amount) || 0; });
+    (demo.expenses || []).forEach(function (x) { if (String(x.date).slice(0, 7) === month) mOut += Number(x.amount) || 0; });
+    var hijri = '';
+    try { hijri = new Intl.DateTimeFormat('ur-PK-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()); } catch (e) {}
+
     var hint = students.length ? '' :
       '<div class="panel"><p class="note">ڈیمو مکمل دیکھنے کے لیے پہلے <b>طلبہ</b> والے ٹیب سے <b>نمونہ ڈیٹا</b> کا بٹن دبائیں — 5 طلبہ نمبروں سمیت بن جائیں گے، پھر فیس، آئی ڈی کارڈ اور رزلٹ پورٹل سب چلیں گے۔</p></div>';
-    sec.innerHTML = '<div class="card-head"><h2 class="card-title" style="font-size:22px">ڈیش بورڈ <span style="color:var(--brand-dark)">' + esc(demo.settings.schoolName) + '</span></h2>' +
+
+    function navTile(nav, icon, lbl) {
+      return '<a class="dtile" href="#' + nav + '" data-navgo="' + nav + '"><div class="dt-ic">' + icon + '</div><div class="dt-lbl">' + esc(lbl) + '</div></a>';
+    }
+    function demoTile(name, icon, lbl) {
+      return '<a class="dtile" href="#demo-' + name + '" data-go="' + name + '"><div class="dt-ic">' + icon + '</div><div class="dt-lbl">' + esc(lbl) + '</div></a>';
+    }
+    var tiles =
+      navTile('admission', '➕', 'نیو داخلہ فارم') +
+      navTile('students', '🗂️', 'طلبہ لسٹ و کارڈز') +
+      navTile('attendance', '📝', 'روزانہ حاضری شیٹ') +
+      navTile('card', '📊', 'امتحانی نتائج') +
+      demoTile('settings', '⚙️', 'ضروری سیٹنگ') +
+      navTile('marks', '📖', 'شعبہ تعلیم و نصاب') +
+      demoTile('staff', '👥', 'اساتذہ و کرام و عملہ') +
+      '<div class="dtile hijri"><div class="dt-ic">📅</div><div class="dt-lbl">آج کی ہجری تاریخ</div><div class="dt-hijri">' + esc(hijri) + '</div></div>';
+
+    sec.innerHTML =
+      '<div class="card-head"><h2 class="card-title" style="font-size:22px">' + esc(demo.settings.schoolName) + '</h2>' +
       '<p class="note">نمونہ ڈیٹا کے ساتھ لائیو ڈیمو</p></div>' + hint +
-      '<div class="stats">' +
-      '<div class="stat"><div class="s-num">' + fmt(students.length) + '</div><div class="s-lbl">کل طلبہ</div></div>' +
-      '<div class="stat"><div class="s-num">' + fmt(classes.length) + '</div><div class="s-lbl">جماعتیں</div></div>' +
-      '<div class="stat"><div class="s-num">' + fmt(demo.staff.length) + '</div><div class="s-lbl">اساتذہ و عملہ</div></div>' +
-      '<div class="stat in"><div class="s-num">' + fmt(t.inn) + '</div><div class="s-lbl">آج کی جمع</div></div>' +
-      '<div class="stat out"><div class="s-num">' + fmt(m.out) + '</div><div class="s-lbl">ماہ کا خرچ</div></div>' +
-      '<div class="stat"><div class="s-num">' + fmt(all.bal) + '</div><div class="s-lbl">بیلنس</div></div>' +
-      '</div><div class="tiles">' + shortcuts + '</div>';
-    sec.querySelectorAll('[data-go]').forEach(function (a) {
-      a.addEventListener('click', function (e) { e.preventDefault(); go(a.getAttribute('data-go')); });
+      '<div class="dstats">' +
+      '<div class="dstat teal"><div class="ds-lbl">کل فعال طلبہ</div><div class="ds-num">' + fmt(students.length) + '</div><div class="ds-sub">جماعتیں: ' + fmt(classes.length) + ' · اساتذہ و عملہ: ' + fmt(demo.staff.length) + '</div></div>' +
+      '<div class="dstat green"><div class="ds-lbl">آج کی حاضری</div><div class="ds-num">' + fmt(p) + ' <small>حاضر</small></div><div class="ds-sub">غیر حاضر: ' + fmt(a) + ' · رخصت: ' + fmt(l) + '</div></div>' +
+      '<div class="dstat amber"><div class="ds-lbl">ماہانہ فیس وصول</div><div class="ds-num">' + fmt(feeIn) + ' <small>روپے</small></div><div class="ds-sub">رواں ماہ کا خرچ: ' + fmt(mOut) + ' روپے</div></div>' +
+      '</div>' +
+      '<div class="dash-sec"><h3>📌 شعبہ جات و انتظامی اختصارات</h3><span class="dash-sec-note">تمام بنیادی سہولیات تک فوری رسائی</span></div>' +
+      '<div class="dtiles">' + tiles + '</div>';
+
+    sec.querySelectorAll('[data-go]').forEach(function (el) {
+      el.addEventListener('click', function (e) { e.preventDefault(); go(el.getAttribute('data-go')); });
+    });
+    sec.querySelectorAll('[data-navgo]').forEach(function (el) {
+      el.addEventListener('click', function (e) {
+        e.preventDefault();
+        var link = document.querySelector('[data-nav="' + el.getAttribute('data-navgo') + '"]');
+        if (link) link.click();
+      });
     });
   });
 
@@ -3255,10 +3322,11 @@ table.marks th { background: #f4f4f4; }
       var f = $('dm-slogo').files && $('dm-slogo').files[0];
       if (f) {
         var rd = new FileReader();
-        rd.onload = function () { demo2.settings.logo = rd.result; saveDemo(demo2); toast('محفوظ ہو گیا۔'); };
+        rd.onload = function () { demo2.settings.logo = rd.result; saveDemo(demo2); applyBrand(); toast('محفوظ ہو گیا۔'); };
         rd.readAsDataURL(f);
       } else {
         saveDemo(demo2);
+        applyBrand();
         toast('محفوظ ہو گیا۔');
       }
     });
@@ -3394,8 +3462,14 @@ table.marks th { background: #f4f4f4; }
     headerHTML: headerHTML, classLabel: classLabel, views: views, ORDER: ORDER
   };
 
+  function applyBrand() {
+    var st = loadDemo().settings;
+    var b = document.querySelector('.brand');
+    if (b) b.innerHTML = esc(st.schoolName) + ' <span class="tag">پریویو</span>';
+  }
   function boot() {
     if (!buildShell()) return;
+    applyBrand();
     var h = location.hash.replace(/^#demo-/, '');
     if (views[h]) go(h);
     else if (!location.hash || location.hash === '#') go('dashboard');
