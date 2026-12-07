@@ -370,6 +370,51 @@ table.marks th { background: #f4f4f4; }
   .adm-form { border: 1.5px solid #000; box-shadow: none; max-width: none; width: 190mm; padding: 0; font-size: 10pt; line-height: 1.25; break-inside: avoid; }
 }
 
+
+/* Dars-e-Nizami (kutub) admission form: the paper's layout, Urdu only, one A4 page */
+.dn-form { font-family: var(--ui); }
+.dn-form .dn-top { display: grid; grid-template-columns: 38mm 1fr 30mm; gap: 3mm; align-items: start; padding: 2mm 3mm 0; }
+.dn-form .dn-photo { border: 1px solid #000; text-align: center; padding: 2mm 1mm; font-size: 11px; font-weight: 700; line-height: 1.5; min-height: 20mm; display: flex; align-items: center; justify-content: center; }
+.dn-form .dn-mid { text-align: center; }
+.dn-form .dn-bism { font-size: 12px; }
+.dn-form .dn-ar { font-size: 14px; }
+.dn-form .dn-school { font-size: 22px; font-weight: 700; line-height: 1.2; }
+.dn-form .dn-addr { font-size: 12px; font-weight: 700; }
+.dn-form .dn-tag { display: inline-block; border: 1px solid #000; padding: 0 3mm; margin-top: 1.5mm; font-size: 13px; font-weight: 700; }
+.dn-form .dn-left { font-size: 12px; }
+.dn-form .dn-sec { display: flex; align-items: center; gap: 2mm; border-top: 1px solid #000; margin-top: 2mm; padding: 0.6mm 3mm 0; font-weight: 700; font-size: 13px; }
+.dn-form .dn-sec::before, .dn-form .dn-sec::after { content: ""; flex: 1; border-bottom: 1px solid #000; height: 0; align-self: center; margin-top: 2px; }
+.dn-form .dn-sec::after { display: none; }
+.dn-form .dn-row { display: flex; gap: 4mm; margin: 2.4mm 3mm 0; align-items: flex-end; }
+.dn-form .dn-f { display: flex; align-items: flex-end; gap: 1mm; min-width: 0; font-size: 12px; }
+.dn-form .dn-f .l { white-space: nowrap; }
+.dn-form .dn-f .v { flex: 1; min-width: 16mm; border-bottom: 1px solid #000; min-height: 5.5mm; padding: 0 1.5mm; overflow-wrap: anywhere; }
+.dn-form .dn-cn { display: inline-flex; direction: ltr; gap: 0; align-items: center; }
+.dn-form .dn-cn i { display: inline-block; width: 4.6mm; height: 5.2mm; border: 1px solid #000; margin-left: -1px; font-style: normal; text-align: center; font-size: 11px; line-height: 5.2mm; }
+.dn-form .dn-cn b { width: 3mm; text-align: center; font-weight: 400; }
+.dn-form .dn-ch { display: inline-flex; gap: 2mm; flex-wrap: wrap; align-items: center; }
+.dn-form .dn-bottom { height: 3mm; }
+@media (max-width: 640px) {
+  .dn-form .dn-top { grid-template-columns: 1fr; }
+  .dn-form .dn-row { flex-direction: column; align-items: stretch; gap: 3mm; }
+  .dn-form .dn-cn i { width: 5.4vw; }
+}
+@media print {
+  .dn-form { font-size: 10pt; }
+  .dn-form .dn-top { grid-template-columns: 38mm 1fr 32mm; }
+  .dn-form .dn-school { font-size: 20pt; }
+  .dn-form .dn-row { margin-top: 3.1mm; }
+  .dn-form .dn-f { font-size: 10.5pt; }
+  .dn-form .dn-sec { font-size: 11.5pt; }
+  .dn-form .dn-cn i { width: 4mm; height: 5.2mm; line-height: 5.2mm; font-size: 9pt; }
+  .dn-form .dn-cn b { width: 2mm; }
+  .dn-form .dn-row, .dn-form .dn-top { flex-wrap: nowrap; }
+  .dn-form .dn-row { gap: 3mm; }
+  .dn-form .dn-row.dn-tight .dn-f { font-size: 9pt; }
+  .dn-form .dn-row.dn-tight .dn-f .v { min-width: 23mm; }
+}
+
+.dn-badge { color: var(--brand-dark); border: 1px solid var(--brand-dark); border-radius: 6px; padding: 0 5px; font-size: 11px; }
 /* Class manager tabs: four tabs, Quran has three sub-tabs. Wrap on a phone. */
 .ctabs, .csubtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
 .csubtabs { display: flex; }
@@ -745,6 +790,77 @@ table.marks th { background: #f4f4f4; }
     </div>
 
     <div id="adm-new" class="adm-screen active">
+      <div class="toolbar no-print" id="adm-kind" role="group" aria-label="فارم کی قسم">
+        <button type="button" id="kind-gen" aria-pressed="true">عمومی داخلہ فارم</button>
+        <button type="button" id="kind-dn" aria-pressed="false">درس نظامی (شعبہ کتب)</button>
+      </div>
+      <form id="dn-form" class="adm-paper" novalidate hidden>
+        <p class="note">جامعہ کے شعبہ کتب (درس نظامی) کا داخلہ فارم۔ ستارے والے خانے ضروری ہیں۔ محفوظ کرتے ہی طالب علم طلبہ کی فہرست میں آ جاتا ہے۔</p>
+        <fieldset class="panel adm-sec">
+          <legend><span class="ur">فارم کی معلومات</span></legend>
+          <div class="form-grid">
+            <label class=""><span class="lb"><span class="ur">فارم نمبر</span></span><input id="d-formno" type="text" autocomplete="off" ></label>
+            <label class=""><span class="lb"><span class="ur">سن داخلہ</span></span><input id="d-year" type="text" autocomplete="off" dir="ltr" inputmode="numeric"></label>
+            <label class=""><span class="lb"><span class="ur">رجسٹریشن نمبر (خود بخود، بدل سکتے ہیں)</span> <span class="req">*</span></span><input id="d-adm" type="text" autocomplete="off" ></label>
+            <label><span class="lb"><span class="ur">مطلوبہ درجہ</span> <span class="req">*</span></span><select id="d-class"></select></label>
+            <label class=""><span class="lb"><span class="ur">رول نمبر (خود بخود، بدل سکتے ہیں)</span> <span class="req">*</span></span><input id="d-roll" type="text" autocomplete="off" ></label>
+          </div>
+        </fieldset>
+        <fieldset class="panel adm-sec">
+          <legend><span class="ur">کوائف طالب علم</span></legend>
+          <div class="form-grid">
+            <label class=""><span class="lb"><span class="ur">نام طالب علم</span> <span class="req">*</span></span><input id="d-name" type="text" autocomplete="off" ></label>
+            <label class=""><span class="lb"><span class="ur">ولدیت</span> <span class="req">*</span></span><input id="d-father" type="text" autocomplete="off" ></label>
+            <label class=""><span class="lb"><span class="ur">تاریخ پیدائش</span> <span class="req">*</span></span><input id="d-dob" type="date" autocomplete="off" ></label>
+            <label class="wide"><span class="lb"><span class="ur">مستقل پتہ</span> <span class="req">*</span></span><input id="d-paddr" type="text" autocomplete="off" ></label>
+            <label class=""><span class="lb"><span class="ur">ضلع</span></span><input id="d-pdist" type="text" autocomplete="off" ></label><label class=""><span class="lb"><span class="ur">صوبہ</span></span><input id="d-pprov" type="text" autocomplete="off" ></label>
+            <label class="wide"><span class="lb"><span class="ur">عارضی پتہ</span></span><input id="d-taddr" type="text" autocomplete="off" ></label>
+            <label class=""><span class="lb"><span class="ur">ضلع</span></span><input id="d-tdist" type="text" autocomplete="off" ></label><label class=""><span class="lb"><span class="ur">صوبہ</span></span><input id="d-tprov" type="text" autocomplete="off" ></label>
+            <label class=""><span class="lb"><span class="ur">فون نمبر</span></span><input id="d-phone" type="text" autocomplete="off" dir="ltr" inputmode="tel"></label><label class=""><span class="lb"><span class="ur">فیکس نمبر</span></span><input id="d-fax" type="text" autocomplete="off" dir="ltr" inputmode="tel"></label>
+            <label class=""><span class="lb"><span class="ur">موبائل نمبر</span></span><input id="d-mobile" type="text" autocomplete="off" dir="ltr" inputmode="tel"></label>
+            <label class=""><span class="lb"><span class="ur">شناختی کارڈ / ب فارم نمبر (ملکی) - 13 ہندسے</span></span><input id="d-cnic" type="text" autocomplete="off" dir="ltr" inputmode="numeric" placeholder="00000-0000000-0"></label>
+            <label class=""><span class="lb"><span class="ur">شناختی کارڈ / ب فارم نمبر (غیر ملکی)</span></span><input id="d-fcnic" type="text" autocomplete="off" dir="ltr"></label>
+          </div>
+        </fieldset>
+        <fieldset class="panel adm-sec">
+          <legend><span class="ur">کوائف سرپرست / ضامن</span></legend>
+          <div class="form-grid">
+            <label class=""><span class="lb"><span class="ur">نام</span> <span class="req">*</span></span><input id="d-gname" type="text" autocomplete="off" ></label>
+            <label class=""><span class="lb"><span class="ur">ولدیت</span></span><input id="d-gfather" type="text" autocomplete="off" ></label>
+            <label class=""><span class="lb"><span class="ur">طالب علم سے رشتہ</span> <span class="req">*</span></span><input id="d-grel" type="text" autocomplete="off" ></label>
+            <label class="wide"><span class="lb"><span class="ur">خط و کتابت کا پتہ</span></span><input id="d-gaddr" type="text" autocomplete="off" ></label>
+            <label class=""><span class="lb"><span class="ur">ضلع</span></span><input id="d-gdist" type="text" autocomplete="off" ></label><label class=""><span class="lb"><span class="ur">صوبہ</span></span><input id="d-gprov" type="text" autocomplete="off" ></label>
+            <label class=""><span class="lb"><span class="ur">فون نمبر</span></span><input id="d-gphone" type="text" autocomplete="off" dir="ltr" inputmode="tel"></label><label class=""><span class="lb"><span class="ur">فیکس نمبر</span></span><input id="d-gfax" type="text" autocomplete="off" dir="ltr" inputmode="tel"></label>
+            <label class=""><span class="lb"><span class="ur">موبائل نمبر</span></span><input id="d-gmobile" type="text" autocomplete="off" dir="ltr" inputmode="tel"></label>
+            <label class=""><span class="lb"><span class="ur">شناختی کارڈ نمبر - 13 ہندسے</span></span><input id="d-gcnic" type="text" autocomplete="off" dir="ltr" inputmode="numeric" placeholder="00000-0000000-0"></label>
+          </div>
+        </fieldset>
+        <fieldset class="panel adm-sec">
+          <legend><span class="ur">ضروری معلومات</span></legend>
+          <div class="form-grid">
+            <label class=""><span class="lb"><span class="ur">گزشتہ سال کا درجہ</span></span><input id="d-pclass" type="text" autocomplete="off" ></label>
+            <label class=""><span class="lb"><span class="ur">رول نمبر (گزشتہ سال)</span></span><input id="d-proll" type="text" autocomplete="off" ></label>
+            <label class=""><span class="lb"><span class="ur">سالانہ امتحان میں حاصل کردہ نمبر</span></span><input id="d-pmarks" type="text" autocomplete="off" ></label>
+            <fieldset class="radio-set"><legend><span class="lb"><span class="ur">کیفیت</span></span></legend><div class="chk-row"><label class="chk"><input type="radio" name="d-status" value="federal"> <span class="ur">وفاقی</span></label><label class="chk"><input type="radio" name="d-status" value="non_federal"> <span class="ur">غیر وفاقی</span></label></div></fieldset>
+            <fieldset class="radio-set"><legend><span class="lb"><span class="ur">داخلہ کی نوعیت (گزشتہ)</span></span></legend><div class="chk-row"><label class="chk"><input type="radio" name="d-pnature" value="resident"> <span class="ur">رہائشی</span></label><label class="chk"><input type="radio" name="d-pnature" value="non_resident"> <span class="ur">غیر رہائشی</span></label></div></fieldset>
+            <fieldset class="radio-set"><legend><span class="lb"><span class="ur">رواں سال داخلہ کی نوعیت</span></span></legend><div class="chk-row"><label class="chk"><input type="radio" name="d-cnature" value="resident"> <span class="ur">رہائشی</span></label><label class="chk"><input type="radio" name="d-cnature" value="non_resident"> <span class="ur">غیر رہائشی</span></label></div></fieldset>
+            <fieldset class="radio-set"><legend><span class="lb"><span class="ur"></span></span></legend><div class="chk-row"><label class="chk"><input type="radio" name="d-aid" value="aided"> <span class="ur">امدادی</span></label><label class="chk"><input type="radio" name="d-aid" value="non_aided"> <span class="ur">غیر امدادی</span></label></div></fieldset>
+            <label class="wide"><span class="lb"><span class="ur">غیر رہائشی ہونے کی صورت میں مقام رہائش کا مکمل پتہ</span></span><input id="d-nraddr" type="text" autocomplete="off" ></label>
+            <label class="wide"><span class="lb"><span class="ur">بوقت ضرورت رابطے کے لئے علاقہ کی مشہور شخصیت کا نام</span></span><input id="d-cname" type="text" autocomplete="off" ></label>
+            <label class=""><span class="lb"><span class="ur">فون نمبر</span></span><input id="d-cphone" type="text" autocomplete="off" dir="ltr" inputmode="tel"></label><label class=""><span class="lb"><span class="ur">موبائل نمبر</span></span><input id="d-cmobile" type="text" autocomplete="off" dir="ltr" inputmode="tel"></label>
+          </div>
+        </fieldset>
+        <fieldset class="panel adm-sec adm-official-screen" disabled>
+          <legend><span class="ur">دفتر کے استعمال کے لیے</span></legend>
+          <p class="note">ممتحن کی رپورٹ، اسم گرامی، دستخط اور تاریخ دفتر کے ہیں۔ پرنٹ پر یہ خالی چھپتے ہیں۔</p>
+        </fieldset>
+        <div class="actions adm-actions">
+          <button type="submit" class="primary" id="d-save">داخلہ محفوظ کریں</button>
+          <button type="button" id="d-reset">نیا فارم</button>
+        </div>
+        <p class="msg" id="d-msg" role="status"></p>
+      </form>
+
       <form id="adm-form" class="adm-paper" novalidate>
         <fieldset class="panel adm-sec">
           <legend><span class="ur">۱۔ طالب علم کی معلومات</span> <span class="en">Student information</span></legend>
@@ -1645,8 +1761,142 @@ table.marks th { background: #f4f4f4; }
   function choice(list, labels, chosen) {
     return list.map(function (k) { return opt(chosen === k || (Array.isArray(chosen) && chosen.indexOf(k) >= 0), labels[k]); }).join(' &nbsp; ');
   }
+
+  // ---------- Dars-e-Nizami (kutub) admission form: the paper's own fields ----------
+  var DN_STATUS = { federal: 'وفاقی', non_federal: 'غیر وفاقی' };
+  var DN_NATURE = { resident: 'رہائشی', non_resident: 'غیر رہائشی' };
+  var DN_AID = { aided: 'امدادی', non_aided: 'غیر امدادی' };
+  function digitsOnly(v) { return String(v || '').replace(/\D/g, ''); }
+  function cleanDn(d) {
+    d = d || {};
+    var g = d.g || {};
+    var T = cleanText;
+    return {
+      formNo: T(d.formNo, 20), year: T(d.year, 10),
+      permDist: T(d.permDist, 40), permProv: T(d.permProv, 40),
+      tempAddr: T(d.tempAddr, 200), tempDist: T(d.tempDist, 40), tempProv: T(d.tempProv, 40),
+      phone: T(d.phone, 25), fax: T(d.fax, 25), mobile: T(d.mobile, 25),
+      cnic: T(d.cnic, 20), cnicForeign: T(d.cnicForeign, 25),
+      g: {
+        name: T(g.name, 80), father: T(g.father, 80), relation: T(g.relation, 40), addr: T(g.addr, 200),
+        dist: T(g.dist, 40), prov: T(g.prov, 40), phone: T(g.phone, 25), fax: T(g.fax, 25),
+        mobile: T(g.mobile, 25), cnic: T(g.cnic, 20)
+      },
+      prevClass: T(d.prevClass, 60), prevRoll: T(d.prevRoll, 20), prevMarks: T(d.prevMarks, 30),
+      status: DN_STATUS[d.status] ? d.status : '',
+      prevNature: DN_NATURE[d.prevNature] ? d.prevNature : '',
+      curNature: DN_NATURE[d.curNature] ? d.curNature : '',
+      curAid: DN_AID[d.curAid] ? d.curAid : '',
+      nonResAddr: T(d.nonResAddr, 200),
+      contactName: T(d.contactName, 80), contactPhone: T(d.contactPhone, 25), contactMobile: T(d.contactMobile, 25)
+    };
+  }
+  // Problems with a Dars-e-Nizami admission as { key, text }. data: the usual top-level fields plus data.dn.
+  function dnProblems(db, data) {
+    data = data || {};
+    var out = [];
+    function bad(key, text) { out.push({ key: key, text: text }); }
+    var base = admissionProblems(db, { name: data.name, father: data.father, cls: data.cls, adm: data.adm, roll: data.roll, dob: '', phone: '', address: '' });
+    base.forEach(function (p) { out.push(p); });
+    var d = cleanDn(data.dn);
+    if (!cleanText(data.dob, 10)) bad('dob', 'تاریخ پیدائش لکھنا ضروری ہے۔');
+    else if (!validDate(cleanText(data.dob, 10))) bad('dob', 'تاریخ پیدائش درست نہیں۔');
+    if (!cleanText(data.address, 200)) bad('address', 'مستقل پتہ لکھنا ضروری ہے۔');
+    if (d.phone && !validPhone(d.phone)) bad('phone', 'فون نمبر درست نہیں۔');
+    if (d.mobile && !validPhone(d.mobile)) bad('mobile', 'موبائل نمبر درست نہیں۔');
+    if (d.cnic && digitsOnly(d.cnic).length !== 13) bad('cnic', 'شناختی کارڈ / ب فارم نمبر 13 ہندسوں کا ہونا چاہیے۔');
+    if (!d.g.name) bad('g.name', 'سرپرست کا نام لکھنا ضروری ہے۔');
+    if (!d.g.relation) bad('g.relation', 'طالب علم سے سرپرست کا رشتہ لکھیں۔');
+    if (d.g.mobile && !validPhone(d.g.mobile)) bad('g.mobile', 'سرپرست کا موبائل نمبر درست نہیں۔');
+    if (d.g.phone && !validPhone(d.g.phone)) bad('g.phone', 'سرپرست کا فون نمبر درست نہیں۔');
+    if (d.g.cnic && digitsOnly(d.g.cnic).length !== 13) bad('g.cnic', 'سرپرست کا شناختی کارڈ نمبر 13 ہندسوں کا ہونا چاہیے۔');
+    if (!d.mobile && !d.g.mobile) bad('mobile', 'طالب علم یا سرپرست کا موبائل نمبر لکھنا ضروری ہے۔');
+    return out;
+  }
+  // Returns { ok: true, student } or { ok: false, error, problems }. The record joins the same student list.
+  function admitDn(db, data) {
+    ensureClasses(db);
+    if (!Array.isArray(db.students)) db.students = [];
+    data = data || {};
+    var problems = dnProblems(db, data);
+    if (problems.length) return { ok: false, error: problems[0].text, problems: problems };
+    var d = cleanDn(data.dn);
+    var id = nextIdOf(db);
+    var rec = {
+      id: id, name: cleanText(data.name, 80), nameEn: '', father: cleanText(data.father, 80),
+      cls: cleanClassName(data.cls), roll: cleanText(data.roll, 10), adm: cleanText(data.adm, 40),
+      dob: cleanText(data.dob, 10), phone: d.mobile || d.g.mobile, address: cleanText(data.address, 200),
+      admittedOn: cleanText(data.admittedOn, 10), formType: 'dn', dn: d
+    };
+    db.nextId = id + 1;
+    db.students.push(rec);
+    return { ok: true, student: rec };
+  }
+  // 13 boxes in the 5-7-1 pattern of an identity card, digits filled in when given.
+  function cnicBoxes(v) {
+    var dg = digitsOnly(v);
+    var cells = '';
+    for (var i = 0; i < 13; i++) {
+      cells += '<i>' + (dg.charAt(i) || '') + '</i>';
+      if (i === 4 || i === 11) cells += '<b>-</b>';
+    }
+    return '<span class="dn-cn">' + cells + '</span>';
+  }
+  function dnFormHTML(s) {
+    var d = cleanDn(s.dn);
+    var g = d.g;
+    var sample = !!(s.adm && String(s.adm).indexOf('DEMO-') === 0);
+    function v(x) { return x ? '<span>' + escHtml(x) + '</span>' : '&nbsp;'; }
+    function ltrv(x) { return x ? '<span dir="ltr">' + escHtml(x) + '</span>' : '&nbsp;'; }
+    function F(label, val, flex) { return '<div class="dn-f" style="flex:' + (flex || 1) + '"><span class="l">' + label + ':</span><span class="v">' + val + '</span></div>'; }
+    function R(inner, cls) { return '<div class="dn-row' + (cls ? ' ' + cls : '') + '">' + inner + '</div>'; }
+    function pick(map, cur) {
+      return '<span class="dn-ch">' + Object.keys(map).map(function (k) { return '<span class="opt-u">' + bx(cur === k) + '<span class="ur">' + map[k] + '</span></span>'; }).join(' ') + '</span>';
+    }
+    function sec(t) { return '<div class="dn-sec"><span>' + t + '</span></div>'; }
+    return '<article class="adm-form dn-form" dir="rtl" aria-label="داخلہ فارم درس نظامی">' +
+      '<div class="dn-top">' +
+        '<div class="dn-photo">دو عدد<br>تازہ تصاویر<br>پاسپورٹ سائز</div>' +
+        '<div class="dn-mid"><div class="dn-bism">بسم اللہ الرحمن الرحیم</div>' +
+          '<div class="dn-ar">استمارۃ الالتحاق للطالب الجدید</div>' +
+          '<div class="dn-school">دارلعلوم ذکریا اسلام آباد</div>' +
+          '<div class="dn-addr">بستی انوار مدینہ، ڈی-15، اسلام آباد، پاکستان</div>' +
+          '<div class="dn-tag">داخلہ فارم برائے شعبہ کتب (درس نظامی)</div>' +
+          (sample ? '<div class="sample-tag">نمونہ — فرضی ڈیٹا</div>' : '') + '</div>' +
+        '<div class="dn-left">' +
+          '<div class="dn-f"><span class="l">فارم نمبر:</span><span class="v">' + ltrv(d.formNo) + '</span></div>' +
+          '<div class="dn-f" style="margin-top:2.4mm"><span class="l">سن داخلہ:</span><span class="v">' + ltrv(d.year) + '</span></div></div>' +
+      '</div>' +
+      R(F('مطلوبہ درجہ', v(s.cls), 1) + F('رجسٹریشن نمبر', ltrv(s.adm), 1)) +
+      sec('کوائف طالب علم') +
+      R(F('نام طالب علم', v(s.name), 3) + F('ولدیت', v(s.father), 3) + F('تاریخ پیدائش', ltrv(fmtIso(s.dob)), 2)) +
+      R(F('مستقل پتہ', v(s.address), 5) + F('ضلع', v(d.permDist), 2) + F('صوبہ', v(d.permProv), 2)) +
+      R(F('عارضی پتہ', v(d.tempAddr), 5) + F('ضلع', v(d.tempDist), 2) + F('صوبہ', v(d.tempProv), 2)) +
+      R(F('فون نمبر', ltrv(d.phone), 2) + F('فیکس نمبر', ltrv(d.fax), 2) + F('موبائل نمبر', ltrv(d.mobile), 2)) +
+      R('<div class="dn-f"><span class="l">شناختی کارڈ (ب) فارم نمبر: (ملکی)</span>' + cnicBoxes(d.cnic) + '</div>' +
+        '<div class="dn-f"><span class="l">(غیر ملکی)</span>' + (d.cnicForeign ? '<span class="v" dir="ltr">' + escHtml(d.cnicForeign) + '</span>' : cnicBoxes('')) + '</div>') +
+      sec('کوائف سرپرست / ضامن') +
+      R(F('نام', v(g.name), 3) + F('ولدیت', v(g.father), 3) + F('طالب علم سے رشتہ', v(g.relation), 2)) +
+      R(F('خط و کتابت کا پتہ', v(g.addr), 5) + F('ضلع', v(g.dist), 2) + F('صوبہ', v(g.prov), 2)) +
+      R(F('فون نمبر', ltrv(g.phone), 2) + F('فیکس نمبر', ltrv(g.fax), 2) + F('موبائل نمبر', ltrv(g.mobile), 2)) +
+      R('<div class="dn-f"><span class="l">شناختی کارڈ نمبر:</span>' + cnicBoxes(g.cnic) + '</div>') +
+      sec('ضروری معلومات') +
+      R(F('گزشتہ سال کا درجہ', v(d.prevClass), 2) + F('رول نمبر', ltrv(d.prevRoll || s.roll), 1.2) + F('سالانہ امتحان میں حاصل کردہ نمبر', ltrv(d.prevMarks), 1.6)) +
+      R('<div class="dn-f"><span class="l">کیفیت (وفاقی / غیر وفاقی):</span>' + pick(DN_STATUS, d.status) + '</div>' +
+        '<div class="dn-f"><span class="l">داخلہ کی نوعیت (رہائشی / غیر رہائشی):</span>' + pick(DN_NATURE, d.prevNature) + '</div>') +
+      R(F('محترم ممتحن صاحب کی رپورٹ', '&nbsp;', 1)) +
+      R(F('اسم گرامی ممتحن صاحب', '&nbsp;', 3) + F('دستخط', '&nbsp;', 2) + F('تاریخ', '&nbsp;', 2)) +
+      R('<div class="dn-f"><span class="l">رواں سال داخلہ کی نوعیت:</span>' + pick(DN_NATURE, d.curNature) + '</div>' +
+        '<div class="dn-f"><span class="l">(امدادی / غیر امدادی)</span>' + pick(DN_AID, d.curAid) + '</div>') +
+      R(F('غیر رہائشی ہونے کی صورت میں مقام رہائش کا مکمل پتہ', v(d.nonResAddr), 1)) +
+      R(F('بوقت ضرورت رابطے کے لئے علاقہ کی مشہور شخصیت کا نام', v(d.contactName), 1)) +
+      R(F('فون نمبر', ltrv(d.contactPhone), 1) + F('موبائل نمبر', ltrv(d.contactMobile), 1)) +
+      '<div class="dn-bottom"></div>' +
+    '</article>';
+  }
   // The printed form. Fields come from the student's record; the official-use box always prints blank.
   function admissionFormHTML(s) {
+    if (s.formType === 'dn') return dnFormHTML(s);
     var f = s.form || {};
     var sample = !!(s.adm && String(s.adm).indexOf('DEMO-') === 0);
     function v(x) { return x ? escHtml(x) : '&nbsp;'; }
@@ -1798,6 +2048,7 @@ table.marks th { background: #f4f4f4; }
     classNameProblem: classNameProblem,
     renameProblem: renameProblem,
     admissionFormHTML: admissionFormHTML,
+    admitDn: admitDn, dnProblems: dnProblems, cleanDn: cleanDn,
     ADM_TYPES: ADM_TYPES, RESIDENCE: RESIDENCE, FATHER_RES: FATHER_RES, PREV_CLASSES: PREV_CLASSES,
     URDU_SKILLS: URDU_SKILLS, BLOOD_GROUPS: BLOOD_GROUPS, ADM_DOCS: ADM_DOCS, LABELS: LABELS
   };
@@ -1961,6 +2212,7 @@ table.marks th { background: #f4f4f4; }
     fillClassSelect($('m-class'));
     fillClassSelect($('c-class'));
     fillClassSelect($('a-class'), $('a-class').value, 'جماعت منتخب کریں');
+    fillClassSelect($('d-class'), $('d-class').value, 'جماعت منتخب کریں');
     fillClassSelect($('ar-class'), $('ar-class').value, 'سب');
     fillClassSelect($('att-class'), $('att-class').value);
     renderClassManager();
@@ -2012,7 +2264,7 @@ table.marks th { background: #f4f4f4; }
   }
   function classCount(c) { return C.classCount(db, c); }
   function remapSelects(oldName, newName) {
-    ['filter-class', 's-class', 'm-class', 'c-class', 'a-class', 'ar-class'].forEach(function (id) {
+    ['filter-class', 's-class', 'm-class', 'c-class', 'a-class', 'd-class', 'ar-class'].forEach(function (id) {
       if ($(id).value === oldName) $(id).value = newName;
     });
   }
@@ -2655,11 +2907,78 @@ table.marks th { background: #f4f4f4; }
     msg($('a-msg'), 'داخلہ ہو گیا: ' + r.student.name + ' (رجسٹریشن نمبر ' + r.student.adm + ')');
   });
 
+
+  // ---------- Dars-e-Nizami admission form (the second, class-specific form) ----------
+  function showKind(k) {
+    var dn = k === 'dn';
+    $('adm-form').hidden = dn; $('dn-form').hidden = !dn;
+    $('kind-gen').setAttribute('aria-pressed', String(!dn));
+    $('kind-dn').setAttribute('aria-pressed', String(dn));
+    if (dn) {
+      var cur = $('d-adm').value.trim();
+      var taken = db.students.some(function (s) { return String(s.adm || '').trim() === cur; });
+      if (!cur || taken) fillDnSuggestions();
+    }
+  }
+  function fillDnSuggestions() {
+    $('d-adm').value = C.suggestAdmNo(db);
+    $('d-roll').value = C.suggestRoll(db, $('d-class').value);
+  }
+  var DN_IDS = ['d-formno', 'd-year', 'd-name', 'd-father', 'd-dob', 'd-paddr', 'd-pdist', 'd-pprov', 'd-taddr', 'd-tdist', 'd-tprov',
+    'd-phone', 'd-fax', 'd-mobile', 'd-cnic', 'd-fcnic', 'd-gname', 'd-gfather', 'd-grel', 'd-gaddr', 'd-gdist', 'd-gprov',
+    'd-gphone', 'd-gfax', 'd-gmobile', 'd-gcnic', 'd-pclass', 'd-proll', 'd-pmarks', 'd-nraddr', 'd-cname', 'd-cphone', 'd-cmobile'];
+  var DN_DOM = { name: 'd-name', father: 'd-father', cls: 'd-class', adm: 'd-adm', roll: 'd-roll', dob: 'd-dob', address: 'd-paddr',
+    phone: 'd-phone', mobile: 'd-mobile', cnic: 'd-cnic', 'g.name': 'd-gname', 'g.relation': 'd-grel', 'g.mobile': 'd-gmobile',
+    'g.phone': 'd-gphone', 'g.cnic': 'd-gcnic' };
+  function clearDnForm() {
+    DN_IDS.forEach(function (id) { $(id).value = ''; });
+    ['d-status', 'd-pnature', 'd-cnature', 'd-aid'].forEach(function (n) { setRadio(n, ''); });
+    fillDnSuggestions();
+  }
+  function readDnForm() {
+    return {
+      name: $('d-name').value, father: $('d-father').value, cls: $('d-class').value, adm: $('d-adm').value, roll: $('d-roll').value,
+      dob: $('d-dob').value, address: $('d-paddr').value, admittedOn: todayISO(),
+      dn: {
+        formNo: $('d-formno').value, year: $('d-year').value, permDist: $('d-pdist').value, permProv: $('d-pprov').value,
+        tempAddr: $('d-taddr').value, tempDist: $('d-tdist').value, tempProv: $('d-tprov').value,
+        phone: $('d-phone').value, fax: $('d-fax').value, mobile: $('d-mobile').value,
+        cnic: $('d-cnic').value, cnicForeign: $('d-fcnic').value,
+        g: { name: $('d-gname').value, father: $('d-gfather').value, relation: $('d-grel').value, addr: $('d-gaddr').value,
+          dist: $('d-gdist').value, prov: $('d-gprov').value, phone: $('d-gphone').value, fax: $('d-gfax').value,
+          mobile: $('d-gmobile').value, cnic: $('d-gcnic').value },
+        prevClass: $('d-pclass').value, prevRoll: $('d-proll').value, prevMarks: $('d-pmarks').value,
+        status: radioVal('d-status'), prevNature: radioVal('d-pnature'), curNature: radioVal('d-cnature'), curAid: radioVal('d-aid'),
+        nonResAddr: $('d-nraddr').value, contactName: $('d-cname').value, contactPhone: $('d-cphone').value, contactMobile: $('d-cmobile').value
+      }
+    };
+  }
+  $('kind-gen').addEventListener('click', function () { showKind('gen'); });
+  $('kind-dn').addEventListener('click', function () { showKind('dn'); });
+  $('d-class').addEventListener('change', function () { $('d-roll').value = C.suggestRoll(db, $('d-class').value); });
+  $('d-reset').addEventListener('click', function () { clearDnForm(); msg($('d-msg'), ''); });
+  $('dn-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var r = C.admitDn(db, readDnForm());
+    if (!r.ok) {
+      var first = r.problems[0];
+      msg($('d-msg'), first.text, true);
+      var el = $(DN_DOM[first.key] || 'd-name');
+      try { el.focus({ preventScroll: true }); } catch (err) { /* not focusable */ }
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    save();
+    clearDnForm();
+    renderStudents();
+    msg($('d-msg'), 'داخلہ ہو گیا: ' + r.student.name + ' (رجسٹریشن نمبر ' + r.student.adm + ')');
+  });
+
   function renderRegister() {
     var list = C.admissionRegister(db, { q: $('ar-search').value, cls: $('ar-class').value });
     $('adm-table').querySelector('tbody').innerHTML = list.map(function (s) {
       return '<tr><td>' + esc(s.adm || '—') + '</td>' +
-        '<td class="name">' + esc(s.name) + (s.nameEn ? '<br><small dir="ltr">' + esc(s.nameEn) + '</small>' : '') + '</td>' +
+        '<td class="name">' + esc(s.name) + (s.formType === 'dn' ? ' <small class="dn-badge">درس نظامی</small>' : '') + (s.nameEn ? '<br><small dir="ltr">' + esc(s.nameEn) + '</small>' : '') + '</td>' +
         '<td class="name opt-col">' + esc(s.father || '—') + '</td>' +
         '<td>' + esc(s.cls) + '</td><td class="opt-col">' + esc(s.roll || '—') + '</td>' +
         '<td><button type="button" class="small-btn" data-admform="' + s.id + '">فارم دیکھیں / پرنٹ</button></td></tr>';

@@ -1,0 +1,1245 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دارلعلوم ذکریا اسلام آباد — ویب سائٹ (ڈیمو)</title>
+<meta name="description" content="مدرسے کا تعارف، آن لائن داخلہ اور نتیجہ دیکھیں۔">
+<style>
+:root { --ink:#1d2a33; --muted:#5d6b75; --line:#d6dde2; --bg:#f4f6f7; --brand:#1f5c4a; --brand-dark:#154336; --accent:#b7791f; --bad:#b42318; --ok:#1f7a3a; --focus:#1a73e8;
+  --ui:"Noto Naskh Arabic","Segoe UI",Tahoma,"Arial Unicode MS",sans-serif; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--ui); font-size:17px; line-height:1.8; }
+button,input,select,textarea { font:inherit; color:inherit; }
+:focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+a { color:var(--brand-dark); }
+.top { position:sticky; top:0; z-index:5; background:var(--brand); color:#fff; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; padding:10px 16px; }
+.brand { font-weight:700; font-size:20px; }
+.brand .tag { font-size:12px; background:var(--accent); padding:1px 8px; border-radius:99px; margin-inline-start:6px; }
+.nav { display:flex; gap:6px; flex-wrap:wrap; }
+.nav a { color:#fff; text-decoration:none; padding:6px 14px; border-radius:8px; background:rgba(255,255,255,.12); min-height:40px; display:inline-flex; align-items:center; }
+.nav a[aria-current="page"] { background:#fff; color:var(--brand-dark); font-weight:700; }
+.nav a.staff { background:var(--accent); }
+main { max-width:980px; margin:0 auto; padding:16px; }
+.view { display:none; } .view.active { display:block; }
+h1 { font-size:26px; margin:8px 0 12px; color:var(--brand-dark); }
+h2 { font-size:21px; color:var(--brand-dark); margin:0 0 6px; }
+.hero { background:linear-gradient(135deg,#1f5c4a,#2f7d66); color:#fff; border-radius:16px; padding:28px 20px; text-align:center; margin-bottom:14px; }
+.hero .name { font-size:34px; font-weight:700; line-height:1.4; }
+.hero p { margin:6px 0 14px; opacity:.95; }
+.btns { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+.btn { display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:8px 20px; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--brand-dark); text-decoration:none; font-weight:700; cursor:pointer; }
+.btn.primary, button.primary { background:var(--brand); color:#fff; border-color:var(--brand); }
+.hero .btn { border-color:#fff; }
+.cards { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); margin-bottom:14px; }
+.panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; }
+.sample { display:inline-block; font-size:12px; background:#fff3d6; color:#7a5200; border:1px solid #ecd391; border-radius:6px; padding:0 8px; margin-bottom:6px; }
+.form-grid { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); }
+@media (min-width:700px){ .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .wide { grid-column:1/-1; } }
+label { display:block; font-weight:600; min-width:0; }
+label > input, label > select, label > textarea { display:block; margin-top:4px; }
+input,select,textarea { min-height:44px; padding:6px 12px; border:1px solid #aeb9c0; border-radius:8px; background:#fff; width:100%; }
+textarea { min-height:70px; }
+button { min-height:44px; padding:6px 18px; border-radius:10px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+.req { color:var(--bad); }
+.msg { margin:10px 0 0; font-weight:700; } .msg.ok { color:var(--ok); } .msg.err { color:var(--bad); }
+.note { color:var(--muted); font-size:15px; }
+table { width:100%; border-collapse:collapse; } th,td { border:1px solid var(--line); padding:6px 10px; text-align:right; } th { background:#eef3f1; }
+.table-wrap { overflow-x:auto; }
+.big { font-size:22px; font-weight:700; }
+footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10px 40px; }
+.stat-ok { color:var(--ok); font-weight:700; } .stat-bad { color:var(--bad); font-weight:700; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">دارلعلوم ذکریا اسلام آباد <span class="tag">ڈیمو</span></div>
+  <nav class="nav" aria-label="مینو">
+    <a href="#home" data-nav="home">ہوم</a>
+    <a href="#about" data-nav="about">تعارف</a>
+    <a href="#admission" data-nav="admission">آن لائن داخلہ</a>
+    <a href="#result" data-nav="result">نتیجہ دیکھیں</a>
+    <a href="#contact" data-nav="contact">رابطہ</a>
+    <a href="index.html" class="staff">اسٹاف لاگ ان ◂</a>
+  </nav>
+</header>
+<main>
+<section id="view-home" class="view">
+  <div class="hero">
+    <div class="name">دارلعلوم ذکریا اسلام آباد</div>
+    <p>دینی و عصری تعلیم کا مرکز · بستی انوار مدینہ، ڈی-15، اسلام آباد</p>
+    <div class="btns"><a class="btn" href="#admission">آن لائن داخلہ فارم</a><a class="btn" href="#result">نتیجہ دیکھیں</a></div>
+  </div>
+  <div class="cards">
+    <div class="panel"><h2>مدرسے کا تعارف</h2><p class="note">نمونہ متن: یہاں مدرسے کا مختصر تعارف آئے گا۔ جو متن آپ دیں گے وہ لگا دیا جائے گا۔</p><a href="#about">مزید پڑھیں ◂</a></div>
+    <div class="panel"><h2>آن لائن داخلہ</h2><p class="note">گھر بیٹھے داخلے کی درخواست دیں۔ مدرسے کا عملہ اسے دیکھ کر منظور کرتا ہے۔</p><a href="#admission">درخواست دیں ◂</a></div>
+    <div class="panel"><h2>نتیجہ</h2><p class="note">داخلہ یا رول نمبر لکھ کر اپنا نتیجہ دیکھیں۔</p><a href="#result">نتیجہ دیکھیں ◂</a></div>
+  </div>
+</section>
+
+<section id="view-about" class="view">
+  <h1>مدرسے کا تعارف</h1>
+  <div class="panel"><span class="sample">نمونہ متن، اصل متن بعد میں لگے گا</span>
+    <p>دارلعلوم ذکریا اسلام آباد ایک دینی تعلیمی ادارہ ہے۔ یہاں شعبہ قرآن (حفظ، تجوید، ناظرہ)، شعبہ کتب (درس نظامی) اور عصری تعلیم کی کلاسیں ہیں۔</p>
+    <p>قیام کا سال، اساتذہ، نصاب اور دیگر تفصیل یہاں شامل کی جائے گی۔</p></div>
+  <div class="panel"><h2>شعبے</h2><ul><li>شعبہ قرآن: حفظ، تجوید، ناظرہ</li><li>شعبہ کتب: درس نظامی</li><li>اسکول کی کلاسیں</li></ul></div>
+</section>
+
+<section id="view-admission" class="view">
+  <h1>آن لائن داخلہ</h1>
+  <form id="app-form" class="panel" novalidate>
+    <p class="note">ستارے والے خانے ضروری ہیں۔ جمع کرانے کے بعد مدرسے کا عملہ آپ کی درخواست دیکھے گا۔ یہ داخلے کی منظوری نہیں، صرف درخواست ہے۔</p>
+    <div class="form-grid">
+      <label>طالب علم کا نام <span class="req">*</span><input id="f-name" autocomplete="off"></label>
+      <label>والد کا نام <span class="req">*</span><input id="f-father" autocomplete="off"></label>
+      <label>تاریخ پیدائش <span class="req">*</span><input id="f-dob" type="date"></label>
+      <label>جس جماعت میں داخلہ چاہیے <span class="req">*</span><select id="f-class"></select></label>
+      <label>والد / سرپرست کا موبائل (واٹس ایپ) <span class="req">*</span><input id="f-phone" dir="ltr" inputmode="tel" autocomplete="off"></label>
+      <label>پچھلا ادارہ (اگر ہو)<input id="f-prev" autocomplete="off"></label>
+      <label class="wide">مکمل پتہ <span class="req">*</span><textarea id="f-addr"></textarea></label>
+    </div>
+    <div style="margin-top:12px"><button type="submit" class="primary" id="f-send">درخواست جمع کرائیں</button></div>
+    <p class="msg" id="f-msg" role="status"></p>
+  </form>
+</section>
+
+<section id="view-result" class="view">
+  <h1>نتیجہ دیکھیں</h1>
+  <div class="panel">
+    <div class="form-grid">
+      <label>امتحان<select id="r-exam"></select></label>
+      <label>داخلہ نمبر یا رول نمبر<input id="r-roll" dir="ltr" placeholder="DEMO-1" autocomplete="off"></label>
+    </div>
+    <div style="margin-top:12px"><button type="button" class="primary" id="r-go">نتیجہ دیکھیں</button></div>
+    <div id="r-out"></div>
+  </div>
+</section>
+
+<section id="view-contact" class="view">
+  <h1>رابطہ</h1>
+  <div class="panel"><span class="sample">نمونہ معلومات</span>
+    <p><b>پتہ:</b> بستی انوار مدینہ، ڈی-15، اسلام آباد، پاکستان</p>
+    <p><b>فون:</b> <span dir="ltr">0349-9900400</span></p>
+    <p><b>اوقات:</b> صبح تا شام (نمونہ)</p></div>
+</section>
+
+<section id="view-staffapps" class="view">
+  <h1>داخلہ درخواستیں <span class="sample">ڈیمو: اصل ویب سائٹ میں صرف لاگ ان کے بعد</span></h1>
+  <div class="panel"><div class="table-wrap"><table id="apps-table"><thead><tr><th>نمبر</th><th>نام</th><th>والد</th><th>جماعت</th><th>موبائل</th><th>حالت</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="empty note" id="apps-empty">ابھی کوئی درخواست نہیں۔</p><p class="msg" id="apps-msg"></p>
+    <p class="note">منظور کرنے پر طالب علم سافٹ ویئر کی طلبہ فہرست میں شامل ہو جاتا ہے۔ <a href="index.html#admission">داخلہ رجسٹر دیکھیں</a></p></div>
+</section>
+</main>
+<footer>دارلعلوم ذکریا اسلام آباد · ڈیمو ویب سائٹ، نمونہ ڈیٹا کے ساتھ · <a href="#staffapps">(اسٹاف: درخواستیں)</a></footer>
+
+<script>
+// Pure calculation logic for the result system. No DOM here, so it can be tested.
+(function (root) {
+  var DEFAULT_SUBJECTS = [
+    { name: 'اردو', max: 100 },
+    { name: 'انگریزی', max: 100 },
+    { name: 'ریاضی', max: 100 },
+    { name: 'سائنس', max: 100 },
+    { name: 'اسلامیات', max: 100 },
+    { name: 'مطالعہ پاکستان', max: 100 }
+  ];
+  // Placeholder grade scale; the school must still confirm it. The pass mark is 40%: any percentage
+  // below 40 is "فیل" (Fail), on the result card and the class sheet. The bands above 40 are unchanged.
+  var PASS_PCT = 40;
+  var FAIL_WORD = 'فیل';
+  var GRADE_STEPS = [[80, 'A+'], [70, 'A'], [60, 'B'], [50, 'C'], [40, 'D']];
+
+  function gradeOf(pct) {
+    if (pct === null || pct === undefined || isNaN(pct)) return '—';
+    for (var i = 0; i < GRADE_STEPS.length; i++) {
+      if (pct >= GRADE_STEPS[i][0]) return GRADE_STEPS[i][1];
+    }
+    return FAIL_WORD;
+  }
+
+  function subjectsFor(subjectsByClass, cls) {
+    var list = subjectsByClass && subjectsByClass[cls];
+    return list && list.length ? list : DEFAULT_SUBJECTS;
+  }
+
+  // A mark is "entered" when the cell holds a number. Blank means not yet entered.
+  function isEntered(v) {
+    return v !== undefined && v !== null && v !== '' && !isNaN(Number(v));
+  }
+
+  function resultFor(student, exam, db) {
+    var subs = subjectsFor(db.subjects, student.cls);
+    var m = ((db.marks || {})[exam] || {})[student.id] || {};
+    var obt = 0, max = 0, complete = true;
+    var rows = subs.map(function (sub) {
+      var v = m[sub.name];
+      max += Number(sub.max);
+      if (isEntered(v)) { obt += Number(v); } else { complete = false; }
+      return { name: sub.name, max: Number(sub.max), obt: isEntered(v) ? Number(v) : null };
+    });
+    var pct = complete && max > 0 ? Math.round((obt / max) * 10000) / 100 : null;
+    return { rows: rows, obt: obt, max: max, pct: pct, grade: gradeOf(pct), complete: complete };
+  }
+
+  // Position within a class: highest percentage is 1. Equal percentages share a rank.
+  function positionsFor(students, exam, db) {
+    var ranked = students
+      .filter(function (s) { return s.cls === students[0].cls; })
+      .map(function (s) { return { id: s.id, pct: resultFor(s, exam, db).pct }; })
+      .filter(function (x) { return x.pct !== null; })
+      .sort(function (a, b) { return b.pct - a.pct; });
+    var pos = {};
+    ranked.forEach(function (x, i) {
+      if (i > 0 && x.pct === ranked[i - 1].pct) { pos[x.id] = pos[ranked[i - 1].id]; }
+      else { pos[x.id] = i + 1; }
+    });
+    return pos;
+  }
+
+  // Positions across one class. classStudents must all share the same class.
+  function classPositions(classStudents, exam, db) {
+    if (!classStudents.length) return {};
+    return positionsFor(classStudents, exam, db);
+  }
+
+  // One row per student for a whole-class sheet, in roll-number order.
+  // Each row: subject marks (null when not entered), total, percentage, grade, position.
+  function rollKey(s) { var n = parseInt(s.roll, 10); return isNaN(n) ? 999999 : n; }
+  function classSheet(cls, students, exam, db) {
+    var subs = subjectsFor(db.subjects, cls);
+    var max = 0;
+    subs.forEach(function (x) { max += Number(x.max); });
+    var list = students.filter(function (s) { return s.cls === cls; })
+      .sort(function (a, b) { return rollKey(a) - rollKey(b) || String(a.name).localeCompare(String(b.name)); });
+    var pos = classPositions(list, exam, db);
+    var rows = list.map(function (s) {
+      var r = resultFor(s, exam, db);
+      return {
+        id: s.id, name: s.name, father: s.father || '', roll: s.roll || '',
+        marks: r.rows.map(function (x) { return x.obt; }),
+        obt: r.obt, max: r.max, pct: r.pct, grade: r.grade, complete: r.complete,
+        pos: pos[s.id] || null
+      };
+    });
+    return { subjects: subs, max: max, rows: rows };
+  }
+
+
+  // ---------- Class list: four tabs, every class in exactly one list ----------
+  // db.classTabs holds the lists: quran has three (hifz, tajweed, nazra); school, kutub and other one each.
+  // db.classes is the flat list of all of them, in tab order: the student form, filters, marks and prints read it.
+  // Data from before the tabs keeps its classes in the school list, exactly as they were.
+  var CLASS_LISTS = [
+    { key: 'hifz', tab: 'quran', label: 'حفظ قرآن' },
+    { key: 'tajweed', tab: 'quran', label: 'تجوید قرآن' },
+    { key: 'nazra', tab: 'quran', label: 'ناظرہ قرآن' },
+    { key: 'school', tab: 'school', label: '' },
+    { key: 'kutub', tab: 'kutub', label: 'کتب' },
+    { key: 'other', tab: 'other', label: 'دیگر' }
+  ];
+  // The four tabs in order. The school tab's name is the school-name placeholder the pages already use.
+  var CLASS_TABS = [
+    { key: 'quran', label: 'شعبہ قرآن', lists: ['hifz', 'tajweed', 'nazra'] },
+    { key: 'school', label: 'دارلعلوم ذکریا اسلام آباد', lists: ['school'] },
+    { key: 'kutub', label: 'کتب', lists: ['kutub'] },
+    { key: 'other', label: 'دیگر', lists: ['other'] }
+  ];
+  var SCHOOL_CLASSES = ['جماعت اول', 'جماعت دوم', 'جماعت سوم', 'جماعت چہارم', 'جماعت پنجم',
+    'جماعت ششم', 'جماعت ہفتم', 'جماعت ہشتم', 'جماعت نہم', 'جماعت دہم'];
+  var KUTUB_CLASSES = ['درجہ اولیٰ', 'درجہ ثانیہ', 'درجہ ثالثہ', 'درجہ رابعہ', 'درجہ خامسہ', 'درجہ سادسہ',
+    'درجہ سابعہ (موقوف علیہ)', 'دورۂ حدیث شریف'];
+  // The classes the page had before the tabs; a browser with students and no list keeps them.
+  var DEFAULT_CLASSES = ['نرسری', 'پریپ', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
+  var CLASS_NAME_MAX = 40;
+
+  function cleanClassName(name) { return String(name === null || name === undefined ? '' : name).replace(/\s+/g, ' ').trim(); }
+
+  function flatClasses(lists) {
+    var out = [];
+    CLASS_LISTS.forEach(function (g) { out = out.concat(lists[g.key]); });
+    return out;
+  }
+
+  function ensureClasses(db) {
+    var lists;
+    if (db.classTabs && typeof db.classTabs === 'object') {
+      lists = db.classTabs;
+    } else {
+      // Before the tabs: existing classes stay as they were, in the school list.
+      lists = {};
+      if (Array.isArray(db.classes)) lists.school = db.classes.slice();
+      else lists.school = (db.students || []).length ? DEFAULT_CLASSES.slice() : SCHOOL_CLASSES.slice();
+      lists.kutub = KUTUB_CLASSES.slice();
+    }
+    var seen = {};
+    var out = {};
+    CLASS_LISTS.forEach(function (g) {
+      var raw = Array.isArray(lists[g.key]) ? lists[g.key] : [];
+      out[g.key] = raw.map(cleanClassName).filter(function (c) {
+        if (!c || seen[c]) return false;
+        seen[c] = true;
+        return true;
+      });
+    });
+    (db.students || []).forEach(function (s) {
+      var c = cleanClassName(s.cls);
+      if (c && !seen[c]) { seen[c] = true; out.school.push(c); }
+    });
+    db.classTabs = out;
+    db.classes = flatClasses(out);
+    return db.classes;
+  }
+
+  // Which list a class sits in ('hifz', 'school', …) or null when it is not in any.
+  function classGroupOf(db, name) {
+    ensureClasses(db);
+    for (var i = 0; i < CLASS_LISTS.length; i++) {
+      if (db.classTabs[CLASS_LISTS[i].key].indexOf(name) >= 0) return CLASS_LISTS[i].key;
+    }
+    return null;
+  }
+
+  // The classes in one list, in order.
+  function classesIn(db, listKey) {
+    ensureClasses(db);
+    return (db.classTabs[listKey] || []).slice();
+  }
+
+  function classCount(db, name) {
+    return (db.students || []).filter(function (s) { return s.cls === name; }).length;
+  }
+
+  // The class-name rules, as the words the page shows; '' when the name is fine.
+  // A name is unique across all four tabs, because a student's class is its name.
+  function classNameProblem(db, rawName) {
+    ensureClasses(db);
+    var name = cleanClassName(rawName);
+    if (!name) return 'جماعت کا نام لکھنا ضروری ہے۔';
+    if (name.length > CLASS_NAME_MAX) return 'جماعت کا نام ' + CLASS_NAME_MAX + ' حروف سے زیادہ نہ ہو۔';
+    if (db.classes.indexOf(name) >= 0) return 'یہ جماعت پہلے سے موجود ہے۔';
+    return '';
+  }
+  // Each returns { ok: true } or { ok: false, error: '…' } with the words the page shows.
+  // listKey says which list the class goes into; the school list when none is given.
+  function addClass(db, rawName, listKey) {
+    ensureClasses(db);
+    var key = listKey || 'school';
+    if (!db.classTabs[key]) return { ok: false, error: 'یہ فہرست نہیں ملی۔' };
+    var problem = classNameProblem(db, rawName);
+    if (problem) return { ok: false, error: problem };
+    var name = cleanClassName(rawName);
+    db.classTabs[key].push(name);
+    ensureClasses(db);
+    return { ok: true, name: name, list: key };
+  }
+
+  // The rename rules, as words; '' when the new name can be used.
+  function renameProblem(db, oldName, rawNew) {
+    ensureClasses(db);
+    var next = cleanClassName(rawNew);
+    if (db.classes.indexOf(oldName) < 0) return 'یہ جماعت نہیں ملی۔';
+    if (!next) return 'نیا نام لکھنا ضروری ہے۔';
+    if (next.length > CLASS_NAME_MAX) return 'جماعت کا نام ' + CLASS_NAME_MAX + ' حروف سے زیادہ نہ ہو۔';
+    if (next !== oldName && db.classes.indexOf(next) >= 0) return 'یہ نام پہلے سے کسی جماعت کا ہے۔';
+    return '';
+  }
+  // Renames a class in its own list and moves its students and its subject list with it.
+  function renameClass(db, oldName, rawNew) {
+    var problem = renameProblem(db, oldName, rawNew);
+    if (problem) return { ok: false, error: problem };
+    var next = cleanClassName(rawNew);
+    if (next === oldName) return { ok: true, name: next, changed: false };
+    var key = classGroupOf(db, oldName);
+    var list = db.classTabs[key];
+    list[list.indexOf(oldName)] = next;
+    (db.students || []).forEach(function (s) { if (s.cls === oldName) s.cls = next; });
+    Object.keys(db.attendance || {}).forEach(function (d) {
+      var day = db.attendance[d];
+      if (day && day[oldName]) { day[next] = day[oldName]; delete day[oldName]; }
+    });
+    if (db.subjects && db.subjects[oldName]) {
+      db.subjects[next] = db.subjects[oldName];
+      delete db.subjects[oldName];
+    }
+    ensureClasses(db);
+    return { ok: true, name: next, changed: true, list: key };
+  }
+
+  // Refused while any student still sits in the class.
+  function deleteClass(db, name) {
+    ensureClasses(db);
+    var key = classGroupOf(db, name);
+    if (!key) return { ok: false, error: 'یہ جماعت نہیں ملی۔' };
+    var n = classCount(db, name);
+    if (n > 0) return { ok: false, error: 'اس جماعت میں ' + n + ' طلبہ ہیں، اس لیے یہ حذف نہیں ہو سکتی۔ پہلے طلبہ کی جماعت بدلیں۔', count: n };
+    var list = db.classTabs[key];
+    list.splice(list.indexOf(name), 1);
+    ensureClasses(db);
+    if (db.subjects) delete db.subjects[name];
+    return { ok: true };
+  }
+
+
+  // ---------- Exams: a list for the school year; each exam keeps its own marks ----------
+  // db.exams is [{ id, name }]. db.marks is keyed by exam id: marks[examId][studentId][subject].
+  // Marks saved before the exam list keyed by the exam name typed on the old page; they all move
+  // under the first exam, so nothing is lost.
+  var DEFAULT_EXAMS = ['سہ ماہی', 'ششماہی', 'سالانہ'];
+  var EXAM_NAME_MAX = 40;
+
+  function cleanExamName(name) { return cleanClassName(name); }
+  function examIdTop(db) {
+    var top = 0;
+    (db.exams || []).forEach(function (e) {
+      var n = parseInt(String(e.id).replace(/^ex/, ''), 10);
+      if (!isNaN(n) && n > top) top = n;
+    });
+    return top;
+  }
+  // Returns true when it changed the data (the caller saves then).
+  function ensureExams(db) {
+    if (Array.isArray(db.exams) && db.exams.length) {
+      var clean = db.exams.every(function (e) { return e && e.id && cleanExamName(e.name) === e.name; });
+      if (clean) return false;
+      db.exams = db.exams.filter(function (e) { return e && e.id && cleanExamName(e.name); })
+        .map(function (e) { return { id: String(e.id), name: cleanExamName(e.name) }; });
+      if (db.exams.length) return false;
+    }
+    db.exams = DEFAULT_EXAMS.map(function (n, i) { return { id: 'ex' + (i + 1), name: n }; });
+    var first = db.exams[0].id;
+    var old = (db.marks && typeof db.marks === 'object') ? db.marks : {};
+    var moved = {};
+    Object.keys(old).forEach(function (key) {
+      var bySid = old[key] || {};
+      Object.keys(bySid).forEach(function (sid) {
+        moved[first] = moved[first] || {};
+        moved[first][sid] = Object.assign({}, moved[first][sid] || {}, bySid[sid] || {});
+      });
+    });
+    db.marks = moved;
+    return true;
+  }
+  function examList(db) { ensureExams(db); return db.exams; }
+  function examName(db, id) {
+    var e = examList(db).filter(function (x) { return x.id === id; })[0];
+    return e ? e.name : '';
+  }
+  // The exam-name rules, as the words the page shows; '' when the name can be used.
+  function examProblem(db, rawName, exceptId) {
+    var name = cleanExamName(rawName);
+    if (!name) return 'امتحان کا نام لکھنا ضروری ہے۔';
+    if (name.length > EXAM_NAME_MAX) return 'امتحان کا نام ' + EXAM_NAME_MAX + ' حروف سے زیادہ نہ ہو۔';
+    if (examList(db).some(function (e) { return e.id !== exceptId && e.name === name; })) return 'یہ امتحان پہلے سے موجود ہے۔';
+    return '';
+  }
+  function addExam(db, rawName) {
+    var problem = examProblem(db, rawName, null);
+    if (problem) return { ok: false, error: problem };
+    var e = { id: 'ex' + (examIdTop(db) + 1), name: cleanExamName(rawName) };
+    db.exams.push(e);
+    return { ok: true, id: e.id, name: e.name };
+  }
+  // Marks are keyed by id, so a rename keeps every mark of that exam.
+  function renameExam(db, id, rawNew) {
+    if (!examList(db).some(function (x) { return x.id === id; })) return { ok: false, error: 'یہ امتحان نہیں ملا۔' };
+    var problem = examProblem(db, rawNew, id);
+    if (problem) return { ok: false, error: problem };
+    var next = cleanExamName(rawNew);
+    examList(db).filter(function (x) { return x.id === id; })[0].name = next;
+    return { ok: true, name: next };
+  }
+  function examMarkCount(db, id) {
+    var bySid = (db.marks || {})[id] || {};
+    var n = 0;
+    Object.keys(bySid).forEach(function (sid) {
+      var m = bySid[sid] || {};
+      Object.keys(m).forEach(function (k) { if (isEntered(m[k])) n++; });
+    });
+    return n;
+  }
+  // Refused while the exam has any mark, and the last exam cannot go.
+  function deleteExam(db, id) {
+    var list = examList(db);
+    var idx = list.map(function (x) { return x.id; }).indexOf(id);
+    if (idx < 0) return { ok: false, error: 'یہ امتحان نہیں ملا۔' };
+    if (list.length <= 1) return { ok: false, error: 'کم از کم ایک امتحان ہونا ضروری ہے۔' };
+    var n = examMarkCount(db, id);
+    if (n > 0) return { ok: false, error: 'اس امتحان میں ' + n + ' نمبر لگے ہیں، اس لیے یہ امتحان حذف نہیں ہو سکتا۔ پہلے نمبر ہٹا دیں۔', count: n };
+    list.splice(idx, 1);
+    if (db.marks) delete db.marks[id];
+    return { ok: true };
+  }
+  // One mark into one exam. A blank cell clears it. A number over the subject's total, or not a number,
+  // is refused and the stored mark stays as it was.
+  function setMark(db, examId, sid, subName, sub, raw) {
+    var text = String(raw === null || raw === undefined ? '' : raw).trim();
+    db.marks = db.marks || {};
+    if (text === '') {
+      if (db.marks[examId] && db.marks[examId][sid]) delete db.marks[examId][sid][subName];
+      return { ok: true, value: null };
+    }
+    var v = Number(text);
+    var ok = !isNaN(v) && v >= 0 && (!sub || v <= Number(sub.max));
+    if (!ok) return { ok: false, error: sub ? 'زیادہ سے زیادہ ' + sub.max : 'غلط نمبر' };
+    db.marks[examId] = db.marks[examId] || {};
+    db.marks[examId][sid] = db.marks[examId][sid] || {};
+    db.marks[examId][sid][subName] = v;
+    return { ok: true, value: v };
+  }
+
+
+  // ---------- Attendance: one register per class per day ----------
+  // db.attendance[date][class][studentId] = 'p' (present), 'a' (absent) or 'l' (leave). No code = not marked yet.
+  // A percentage is present ÷ (present + absent) × 100; leave days are left out of it.
+  var ATT_CODES = ['p', 'a', 'l'];
+  var ATT_SHORT = { p: 'P', a: 'A', l: 'L' };
+  var ATT_LABEL = { p: 'حاضر', a: 'غیر حاضر', l: 'رخصت' };
+  var WEEKDAY_NAMES = ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'];
+  var MONTH_NAMES = ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'];
+
+  function ensureAttendance(db) { db.attendance = db.attendance || {}; return db.attendance; }
+  function addDays(iso, n) { return new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10); }
+  // Monday is the first day of the week; the week runs Monday to Sunday.
+  function weekStartOf(iso) { var dow = new Date(iso + 'T00:00:00Z').getUTCDay(); return addDays(iso, -((dow + 6) % 7)); }
+  function weekDates(iso) {
+    var start = weekStartOf(iso), out = [];
+    for (var i = 0; i < 7; i++) out.push(addDays(start, i));
+    return out;
+  }
+  function validMonth(ym) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(ym || '')); }
+  function monthDates(ym) {
+    var y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7));
+    var n = new Date(Date.UTC(y, m, 0)).getUTCDate(), out = [];
+    for (var d = 1; d <= n; d++) out.push(ym + '-' + (d < 10 ? '0' : '') + d);
+    return out;
+  }
+  function pctOf(present, absent) {
+    var d = present + absent;
+    return d ? Math.round((present / d) * 1000) / 10 : null;
+  }
+  // The students of one class, in roll-number order: the register's rows.
+  function attRoster(db, cls) {
+    return (db.students || []).filter(function (s) { return s.cls === cls; })
+      .sort(function (a, b) { return rollKey(a) - rollKey(b) || String(a.name).localeCompare(String(b.name)); });
+  }
+  function attCode(db, date, cls, sid) {
+    var day = db.attendance && db.attendance[date];
+    var row = day && day[cls];
+    var v = row && row[sid];
+    return ATT_CODES.indexOf(v) >= 0 ? v : '';
+  }
+  // One student's code on one day. A blank code clears it. Refused for a bad date, a bad code, or a student not in the class.
+  function setAttendance(db, cls, date, sid, code) {
+    if (!validDate(date)) return { ok: false, error: 'تاریخ درست لکھیں۔' };
+    var s = (db.students || []).filter(function (x) { return x.id === Number(sid) && x.cls === cls; })[0];
+    if (!s) return { ok: false, error: 'یہ طالب علم اس جماعت میں نہیں۔' };
+    if (code !== '' && ATT_CODES.indexOf(code) < 0) return { ok: false, error: 'غلط حاضری۔' };
+    var all = ensureAttendance(db);
+    all[date] = all[date] || {};
+    all[date][cls] = all[date][cls] || {};
+    if (code === '') delete all[date][cls][s.id]; else all[date][cls][s.id] = code;
+    return { ok: true, code: code };
+  }
+  // Every student of the class not yet marked that day becomes present. Returns how many were set.
+  function markAllPresent(db, cls, date) {
+    var n = 0;
+    attRoster(db, cls).forEach(function (s) {
+      if (!attCode(db, date, cls, s.id)) { setAttendance(db, cls, date, s.id, 'p'); n++; }
+    });
+    return n;
+  }
+  // A deleted student's marks go with them.
+  function removeStudentAttendance(db, sid) {
+    var all = db.attendance || {};
+    Object.keys(all).forEach(function (d) {
+      Object.keys(all[d] || {}).forEach(function (c) { if (all[d][c]) delete all[d][c][sid]; });
+    });
+  }
+  // One class on one day, over the students on the roster now.
+  function dayCounts(db, cls, date) {
+    var out = { total: 0, present: 0, absent: 0, leave: 0, marked: 0, unmarked: 0 };
+    attRoster(db, cls).forEach(function (s) {
+      out.total++;
+      var c = attCode(db, date, cls, s.id);
+      if (!c) { out.unmarked++; return; }
+      out.marked++;
+      if (c === 'p') out.present++; else if (c === 'a') out.absent++; else out.leave++;
+    });
+    return out;
+  }
+  // The month register: every day of the month, and one row per student with the code on each day and the totals.
+  function monthRegister(db, cls, ym) {
+    if (!validMonth(ym)) return null;
+    var dates = monthDates(ym);
+    var days = dates.map(function (d, i) {
+      var c = dayCounts(db, cls, d);
+      return { date: d, dom: i + 1, marked: c.marked, present: c.present, absent: c.absent, leave: c.leave };
+    });
+    var rows = attRoster(db, cls).map(function (s) {
+      var r = { id: s.id, roll: s.roll || '', name: s.name, codes: [], present: 0, absent: 0, leave: 0, days: 0, pct: null };
+      dates.forEach(function (d) {
+        var c = attCode(db, d, cls, s.id);
+        r.codes.push(c);
+        if (!c) return;
+        r.days++;
+        if (c === 'p') r.present++; else if (c === 'a') r.absent++; else r.leave++;
+      });
+      r.pct = pctOf(r.present, r.absent);
+      return r;
+    });
+    return { ym: ym, days: days, rows: rows };
+  }
+  // One week (Monday to Sunday) for the class: each day's counts, and the week's percentage over every marked student-day.
+  function weekSummary(db, cls, anyDate) {
+    var tot = { present: 0, absent: 0, leave: 0 };
+    var days = weekDates(anyDate).map(function (d) {
+      var c = dayCounts(db, cls, d);
+      tot.present += c.present; tot.absent += c.absent; tot.leave += c.leave;
+      return { date: d, weekday: WEEKDAY_NAMES[new Date(d + 'T00:00:00Z').getUTCDay()], total: c.total,
+        present: c.present, absent: c.absent, leave: c.leave, marked: c.marked };
+    });
+    return {
+      start: days[0].date, end: days[6].date, days: days,
+      present: tot.present, absent: tot.absent, leave: tot.leave,
+      markedDays: days.filter(function (d) { return d.marked; }).length,
+      pct: pctOf(tot.present, tot.absent)
+    };
+  }
+
+  // ---------- Admission (داخلہ): a new student goes into the same student list ----------
+  // Plain text cleaner: collapses spaces, trims, caps the length.
+  function cleanText(v, max) {
+    return String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max || 200);
+  }
+  function plainNumber(v) { return /^\d+$/.test(v) ? parseInt(v, 10) : null; }
+  function nextIdOf(db) {
+    var top = 0;
+    (db.students || []).forEach(function (s) { if (s.id > top) top = s.id; });
+    if (!db.nextId || db.nextId <= top) db.nextId = top + 1;
+    return db.nextId;
+  }
+  // Suggested admission number: one more than the highest plain number already used (1 when none).
+  function suggestAdmNo(db) {
+    var top = 0;
+    (db.students || []).forEach(function (s) {
+      var n = plainNumber(cleanText(s.adm, 40));
+      if (n !== null && n > top) top = n;
+    });
+    return String(top + 1);
+  }
+  // Suggested roll number in one class: one more than its highest plain roll number.
+  function suggestRoll(db, cls) {
+    var top = 0;
+    (db.students || []).forEach(function (s) {
+      var n = plainNumber(cleanText(s.roll, 10));
+      if (s.cls === cls && n !== null && n > top) top = n;
+    });
+    return String(top + 1);
+  }
+  function validDate(iso) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+    var d = new Date(iso + 'T00:00:00Z');
+    return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === iso;
+  }
+  // ---------- Admission form: the paper form's fields. Keys are stored; the labels live in the page and the print. ----------
+  var ADM_TYPES = ['new', 'old'];
+  var RESIDENCE = ['resident', 'non_resident'];
+  var FATHER_RES = ['pakistan', 'other_country'];
+  var PREV_CLASSES = ['primary', 'middle', 'matric', 'tajweed', 'hifz', 'nazra', 'other'];
+  var URDU_SKILLS = ['native_only', 'speaking', 'reading', 'writing'];
+  var BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+  var ADM_DOCS = ['father_cnic', 'leaving_cert', 'form_b', 'photos_2'];
+  // Urdu and English label for each stored key, used by the printed form.
+  var LABELS = {
+    admType: { new: ['نیا داخلہ', 'New'], old: ['پرانا داخلہ', 'Old'] },
+    residence: { resident: ['مقامی', 'Resident'], non_resident: ['غیر مقامی', 'Non Resident'] },
+    fatherRes: { pakistan: ['پاکستان', 'Pakistan'], other_country: ['دوسرا ملک', 'Other country'] },
+    prev: {
+      primary: ['پرائمری', 'Primary'], middle: ['مڈل', 'Middle'], matric: ['میٹرک', 'Matric'],
+      tajweed: ['تجوید', 'Tajweed'], hifz: ['حفظ قرآن', 'Hifz e Quran'], nazra: ['ناظرہ قرآن', 'Nazra Quran'],
+      other: ['دیگر', 'Other']
+    },
+    skill: { native_only: ['صرف مادری زبان', 'Only native'], speaking: ['بول چال', 'Speaking'], reading: ['پڑھنا', 'Reading'], writing: ['لکھنا', 'Writing'] },
+    docs: {
+      father_cnic: ['والد کے شناختی کارڈ کی کاپی', "Father's CNIC copy"], leaving_cert: ['اسکول چھوڑنے کا سرٹیفکیٹ', 'School leaving certificate'],
+      form_b: ['فارم-B کی کاپی', 'Form-B copy'], photos_2: ['2 تصاویر', '2 photographs']
+    }
+  };
+  function pickOne(list, v) { return list.indexOf(v) >= 0 ? v : ''; }
+  function pickMany(list, arr) {
+    var src = Array.isArray(arr) ? arr : [];
+    return list.filter(function (k) { return src.indexOf(k) >= 0; });
+  }
+  function validPhone(v) { return /^\+?[0-9 \-()]{7,25}$/.test(v); }
+  function validCnic(v) { return !v || String(v).replace(/\D/g, '').length === 13; }
+
+  // The paper form's fields, cleaned into the stored shape. Unknown choices become blank.
+  function cleanForm(f) {
+    f = f || {};
+    var g = f.guardian || {};
+    var diff = f.guardianDiff === true;
+    return {
+      date: cleanText(f.date, 10),
+      admType: pickOne(ADM_TYPES, f.admType),
+      residence: pickOne(RESIDENCE, f.residence),
+      fatherOcc: cleanText(f.fatherOcc, 60),
+      fatherCnic: cleanText(f.fatherCnic, 20),
+      fatherRes: pickOne(FATHER_RES, f.fatherRes),
+      curEdu: cleanText(f.curEdu, 80),
+      prevClasses: pickMany(PREV_CLASSES, f.prevClasses),
+      urduSkill: pickOne(URDU_SKILLS, f.urduSkill),
+      nativeLang: cleanText(f.nativeLang, 40),
+      prevInst: cleanText(f.prevInst, 100),
+      leaveReason: cleanText(f.leaveReason, 120),
+      guardianDiff: diff,
+      guardian: diff ? {
+        name: cleanText(g.name, 80), phone: cleanText(g.phone, 25), cnic: cleanText(g.cnic, 20),
+        relation: cleanText(g.relation, 40), address: cleanText(g.address, 200)
+      } : null,
+      disease: cleanText(f.disease, 80),
+      blood: pickOne(BLOOD_GROUPS, f.blood),
+      emergency: cleanText(f.emergency, 25),
+      docs: pickMany(ADM_DOCS, f.docs)
+    };
+  }
+  // Required fields of the paper form, in form order. `data` carries the top-level cleaned dob, phone and address.
+  // Each problem is { key, text }; the keys are the ones admissionProblems uses.
+  function formProblems(f, data) {
+    var out = [];
+    function bad(key, text) { out.push({ key: key, text: text }); }
+    if (!validDate(f.date)) bad('form.date', 'تاریخ لکھنا ضروری ہے۔');
+    if (!f.admType) bad('form.admType', 'داخلے کی قسم منتخب کریں: نیا یا پرانا۔');
+    if (!f.residence) bad('form.residence', 'رہائش منتخب کریں: مقامی یا غیر مقامی۔');
+    if (!data.dob) bad('dob', 'تاریخ پیدائش لکھنا ضروری ہے۔');
+    if (!data.phone) bad('phone', 'والد کا واٹس ایپ نمبر لکھنا ضروری ہے۔');
+    if (!f.fatherRes) bad('form.fatherRes', 'والد کی موجودہ رہائش منتخب کریں۔');
+    if (!validCnic(f.fatherCnic)) bad('form.fatherCnic', 'والد کا شناختی کارڈ نمبر 13 ہندسوں کا ہونا چاہیے۔');
+    if (!data.address) bad('address', 'مکمل پتہ لکھنا ضروری ہے۔');
+    if (!f.emergency) bad('form.emergency', 'ہنگامی رابطہ نمبر لکھنا ضروری ہے۔');
+    else if (!validPhone(f.emergency)) bad('form.emergency', 'ہنگامی رابطہ نمبر درست نہیں۔');
+    if (f.guardian) {
+      var g = f.guardian;
+      if (!g.name) bad('guardian.name', 'سرپرست کا نام لکھنا ضروری ہے۔');
+      if (!g.phone) bad('guardian.phone', 'سرپرست کا واٹس ایپ نمبر لکھنا ضروری ہے۔');
+      else if (!validPhone(g.phone)) bad('guardian.phone', 'سرپرست کا فون نمبر درست نہیں۔');
+      if (!g.relation) bad('guardian.relation', 'طالب علم سے سرپرست کا رشتہ لکھیں۔');
+      if (!validCnic(g.cnic)) bad('guardian.cnic', 'سرپرست کا شناختی کارڈ نمبر 13 ہندسوں کا ہونا چاہیے۔');
+    }
+    return out;
+  }
+  // The first paper-form problem as Urdu text, or '' when the form is complete.
+  function formError(f, data) {
+    var p = formProblems(f, data);
+    return p.length ? p[0].text : '';
+  }
+
+  // Every problem with a new admission, in form order, as { key, text }. Keys: name, father, cls, adm, roll,
+  // dob, phone, address, form.date, form.admType, form.residence, form.fatherRes, form.fatherCnic,
+  // form.emergency, guardian.name, guardian.phone, guardian.relation, guardian.cnic.
+  // It reads the database and changes nothing in it.
+  function admissionProblems(db, data) {
+    var list = ensureClasses(db);
+    var students = Array.isArray(db.students) ? db.students : [];
+    data = data || {};
+    var out = [];
+    function bad(key, text) { out.push({ key: key, text: text }); }
+    var name = cleanText(data.name, 80);
+    var father = cleanText(data.father, 80);
+    var cls = cleanClassName(data.cls);
+    var adm = cleanText(data.adm, 40);
+    var roll = cleanText(data.roll, 10);
+    var dob = cleanText(data.dob, 10);
+    var phone = cleanText(data.phone, 25);
+    var address = cleanText(data.address, 200);
+    if (!name) bad('name', 'طالب علم کا اردو نام لکھنا ضروری ہے۔');
+    if (!father) bad('father', 'والد کا نام لکھنا ضروری ہے۔');
+    if (!cls || list.indexOf(cls) < 0) bad('cls', 'جماعت فہرست سے منتخب کریں۔');
+    if (!adm) bad('adm', 'داخلہ نمبر لکھنا ضروری ہے۔');
+    else if (students.some(function (s) { return cleanText(s.adm, 40).toLowerCase() === adm.toLowerCase(); })) {
+      bad('adm', 'یہ داخلہ نمبر پہلے سے درج ہے۔');
+    }
+    if (!roll) bad('roll', 'رول نمبر لکھنا ضروری ہے۔');
+    else if (students.some(function (s) { return s.cls === cls && cleanText(s.roll, 10) === roll; })) {
+      bad('roll', 'اس جماعت میں یہ رول نمبر پہلے سے درج ہے۔');
+    }
+    if (dob && !validDate(dob)) bad('dob', 'تاریخ پیدائش درست نہیں۔');
+    if (phone && !validPhone(phone)) bad('phone', 'فون نمبر درست نہیں۔');
+    if (data.form) {
+      formProblems(cleanForm(data.form), { dob: dob, phone: phone, address: address }).forEach(function (p) { out.push(p); });
+    }
+    return out;
+  }
+
+  // Returns { ok: true, student } or { ok: false, error, problems }. The class must be one from the class list.
+  // With data.form (the paper form) the form's own required fields are checked too.
+  function admitStudent(db, data) {
+    ensureClasses(db);
+    if (!Array.isArray(db.students)) db.students = [];
+    data = data || {};
+    var problems = admissionProblems(db, data);
+    if (problems.length) return { ok: false, error: problems[0].text, problems: problems };
+    var form = data.form ? cleanForm(data.form) : null;
+    var id = nextIdOf(db);
+    var rec = {
+      id: id, name: cleanText(data.name, 80), nameEn: cleanText(data.nameEn, 80), father: cleanText(data.father, 80),
+      cls: cleanClassName(data.cls), roll: cleanText(data.roll, 10), adm: cleanText(data.adm, 40),
+      dob: cleanText(data.dob, 10), phone: cleanText(data.phone, 25), address: cleanText(data.address, 200),
+      admittedOn: form ? form.date : cleanText(data.admittedOn, 10)
+    };
+    if (form) rec.form = form;
+    db.nextId = id + 1;
+    db.students.push(rec);
+    return { ok: true, student: rec };
+  }
+
+  // The student form (name, class, roll). data.id is the record being edited, 0 for a new one.
+  // Each problem is { key: 'name' | 'cls' | 'roll', text }. Reads only.
+  function studentProblems(db, data) {
+    var list = ensureClasses(db);
+    data = data || {};
+    var out = [];
+    var name = cleanText(data.name, 80);
+    var cls = cleanClassName(data.cls);
+    var roll = cleanText(data.roll, 10);
+    var id = Number(data.id || 0);
+    if (!name) out.push({ key: 'name', text: 'طالب علم کا نام لکھنا ضروری ہے۔' });
+    if (!cls) out.push({ key: 'cls', text: 'فہرست سے جماعت منتخب کریں۔' });
+    else if (list.indexOf(cls) < 0) out.push({ key: 'cls', text: 'یہ جماعت فہرست میں نہیں ہے۔' });
+    if (roll && (db.students || []).some(function (s) { return s.id !== id && s.cls === cls && cleanText(s.roll, 10) === roll; })) {
+      out.push({ key: 'roll', text: 'اس جماعت میں یہ رول نمبر پہلے سے درج ہے۔' });
+    }
+    return out;
+  }
+
+  // ---------- Printed admission form: one A4 page, Urdu labels with English beside them ----------
+  function escHtml(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function fmtIso(iso) {
+    var p = String(iso || '').split('-');
+    return p.length === 3 && p[0].length === 4 ? p[2] + '/' + p[1] + '/' + p[0] : '';
+  }
+  function bx(on) { return '<span class="box' + (on ? ' on' : '') + '"></span>'; }
+  function lbl(pair) { return '<span class="ur">' + pair[0] + '</span> <span class="en">' + pair[1] + '</span>'; }
+  function opt(on, pair) { return '<span class="opt-u">' + bx(on) + lbl(pair) + '</span>'; }
+  function choice(list, labels, chosen) {
+    return list.map(function (k) { return opt(chosen === k || (Array.isArray(chosen) && chosen.indexOf(k) >= 0), labels[k]); }).join(' &nbsp; ');
+  }
+
+  // ---------- Dars-e-Nizami (kutub) admission form: the paper's own fields ----------
+  var DN_STATUS = { federal: 'وفاقی', non_federal: 'غیر وفاقی' };
+  var DN_NATURE = { resident: 'رہائشی', non_resident: 'غیر رہائشی' };
+  var DN_AID = { aided: 'امدادی', non_aided: 'غیر امدادی' };
+  function digitsOnly(v) { return String(v || '').replace(/\D/g, ''); }
+  function cleanDn(d) {
+    d = d || {};
+    var g = d.g || {};
+    var T = cleanText;
+    return {
+      formNo: T(d.formNo, 20), year: T(d.year, 10),
+      permDist: T(d.permDist, 40), permProv: T(d.permProv, 40),
+      tempAddr: T(d.tempAddr, 200), tempDist: T(d.tempDist, 40), tempProv: T(d.tempProv, 40),
+      phone: T(d.phone, 25), fax: T(d.fax, 25), mobile: T(d.mobile, 25),
+      cnic: T(d.cnic, 20), cnicForeign: T(d.cnicForeign, 25),
+      g: {
+        name: T(g.name, 80), father: T(g.father, 80), relation: T(g.relation, 40), addr: T(g.addr, 200),
+        dist: T(g.dist, 40), prov: T(g.prov, 40), phone: T(g.phone, 25), fax: T(g.fax, 25),
+        mobile: T(g.mobile, 25), cnic: T(g.cnic, 20)
+      },
+      prevClass: T(d.prevClass, 60), prevRoll: T(d.prevRoll, 20), prevMarks: T(d.prevMarks, 30),
+      status: DN_STATUS[d.status] ? d.status : '',
+      prevNature: DN_NATURE[d.prevNature] ? d.prevNature : '',
+      curNature: DN_NATURE[d.curNature] ? d.curNature : '',
+      curAid: DN_AID[d.curAid] ? d.curAid : '',
+      nonResAddr: T(d.nonResAddr, 200),
+      contactName: T(d.contactName, 80), contactPhone: T(d.contactPhone, 25), contactMobile: T(d.contactMobile, 25)
+    };
+  }
+  // Problems with a Dars-e-Nizami admission as { key, text }. data: the usual top-level fields plus data.dn.
+  function dnProblems(db, data) {
+    data = data || {};
+    var out = [];
+    function bad(key, text) { out.push({ key: key, text: text }); }
+    var base = admissionProblems(db, { name: data.name, father: data.father, cls: data.cls, adm: data.adm, roll: data.roll, dob: '', phone: '', address: '' });
+    base.forEach(function (p) { out.push(p); });
+    var d = cleanDn(data.dn);
+    if (!cleanText(data.dob, 10)) bad('dob', 'تاریخ پیدائش لکھنا ضروری ہے۔');
+    else if (!validDate(cleanText(data.dob, 10))) bad('dob', 'تاریخ پیدائش درست نہیں۔');
+    if (!cleanText(data.address, 200)) bad('address', 'مستقل پتہ لکھنا ضروری ہے۔');
+    if (d.phone && !validPhone(d.phone)) bad('phone', 'فون نمبر درست نہیں۔');
+    if (d.mobile && !validPhone(d.mobile)) bad('mobile', 'موبائل نمبر درست نہیں۔');
+    if (d.cnic && digitsOnly(d.cnic).length !== 13) bad('cnic', 'شناختی کارڈ / ب فارم نمبر 13 ہندسوں کا ہونا چاہیے۔');
+    if (!d.g.name) bad('g.name', 'سرپرست کا نام لکھنا ضروری ہے۔');
+    if (!d.g.relation) bad('g.relation', 'طالب علم سے سرپرست کا رشتہ لکھیں۔');
+    if (d.g.mobile && !validPhone(d.g.mobile)) bad('g.mobile', 'سرپرست کا موبائل نمبر درست نہیں۔');
+    if (d.g.phone && !validPhone(d.g.phone)) bad('g.phone', 'سرپرست کا فون نمبر درست نہیں۔');
+    if (d.g.cnic && digitsOnly(d.g.cnic).length !== 13) bad('g.cnic', 'سرپرست کا شناختی کارڈ نمبر 13 ہندسوں کا ہونا چاہیے۔');
+    if (!d.mobile && !d.g.mobile) bad('mobile', 'طالب علم یا سرپرست کا موبائل نمبر لکھنا ضروری ہے۔');
+    return out;
+  }
+  // Returns { ok: true, student } or { ok: false, error, problems }. The record joins the same student list.
+  function admitDn(db, data) {
+    ensureClasses(db);
+    if (!Array.isArray(db.students)) db.students = [];
+    data = data || {};
+    var problems = dnProblems(db, data);
+    if (problems.length) return { ok: false, error: problems[0].text, problems: problems };
+    var d = cleanDn(data.dn);
+    var id = nextIdOf(db);
+    var rec = {
+      id: id, name: cleanText(data.name, 80), nameEn: '', father: cleanText(data.father, 80),
+      cls: cleanClassName(data.cls), roll: cleanText(data.roll, 10), adm: cleanText(data.adm, 40),
+      dob: cleanText(data.dob, 10), phone: d.mobile || d.g.mobile, address: cleanText(data.address, 200),
+      admittedOn: cleanText(data.admittedOn, 10), formType: 'dn', dn: d
+    };
+    db.nextId = id + 1;
+    db.students.push(rec);
+    return { ok: true, student: rec };
+  }
+  // 13 boxes in the 5-7-1 pattern of an identity card, digits filled in when given.
+  function cnicBoxes(v) {
+    var dg = digitsOnly(v);
+    var cells = '';
+    for (var i = 0; i < 13; i++) {
+      cells += '<i>' + (dg.charAt(i) || '') + '</i>';
+      if (i === 4 || i === 11) cells += '<b>-</b>';
+    }
+    return '<span class="dn-cn">' + cells + '</span>';
+  }
+  function dnFormHTML(s) {
+    var d = cleanDn(s.dn);
+    var g = d.g;
+    var sample = !!(s.adm && String(s.adm).indexOf('DEMO-') === 0);
+    function v(x) { return x ? '<span>' + escHtml(x) + '</span>' : '&nbsp;'; }
+    function ltrv(x) { return x ? '<span dir="ltr">' + escHtml(x) + '</span>' : '&nbsp;'; }
+    function F(label, val, flex) { return '<div class="dn-f" style="flex:' + (flex || 1) + '"><span class="l">' + label + ':</span><span class="v">' + val + '</span></div>'; }
+    function R(inner, cls) { return '<div class="dn-row' + (cls ? ' ' + cls : '') + '">' + inner + '</div>'; }
+    function pick(map, cur) {
+      return '<span class="dn-ch">' + Object.keys(map).map(function (k) { return '<span class="opt-u">' + bx(cur === k) + '<span class="ur">' + map[k] + '</span></span>'; }).join(' ') + '</span>';
+    }
+    function sec(t) { return '<div class="dn-sec"><span>' + t + '</span></div>'; }
+    return '<article class="adm-form dn-form" dir="rtl" aria-label="داخلہ فارم درس نظامی">' +
+      '<div class="dn-top">' +
+        '<div class="dn-photo">دو عدد<br>تازہ تصاویر<br>پاسپورٹ سائز</div>' +
+        '<div class="dn-mid"><div class="dn-bism">بسم اللہ الرحمن الرحیم</div>' +
+          '<div class="dn-ar">استمارۃ الالتحاق للطالب الجدید</div>' +
+          '<div class="dn-school">دارلعلوم ذکریا اسلام آباد</div>' +
+          '<div class="dn-addr">بستی انوار مدینہ، ڈی-15، اسلام آباد، پاکستان</div>' +
+          '<div class="dn-tag">داخلہ فارم برائے شعبہ کتب (درس نظامی)</div>' +
+          (sample ? '<div class="sample-tag">نمونہ — فرضی ڈیٹا</div>' : '') + '</div>' +
+        '<div class="dn-left">' +
+          '<div class="dn-f"><span class="l">فارم نمبر:</span><span class="v">' + ltrv(d.formNo) + '</span></div>' +
+          '<div class="dn-f" style="margin-top:2.4mm"><span class="l">سن داخلہ:</span><span class="v">' + ltrv(d.year) + '</span></div></div>' +
+      '</div>' +
+      R(F('مطلوبہ درجہ', v(s.cls), 1) + F('رجسٹریشن نمبر', ltrv(s.adm), 1)) +
+      sec('کوائف طالب علم') +
+      R(F('نام طالب علم', v(s.name), 3) + F('ولدیت', v(s.father), 3) + F('تاریخ پیدائش', ltrv(fmtIso(s.dob)), 2)) +
+      R(F('مستقل پتہ', v(s.address), 5) + F('ضلع', v(d.permDist), 2) + F('صوبہ', v(d.permProv), 2)) +
+      R(F('عارضی پتہ', v(d.tempAddr), 5) + F('ضلع', v(d.tempDist), 2) + F('صوبہ', v(d.tempProv), 2)) +
+      R(F('فون نمبر', ltrv(d.phone), 2) + F('فیکس نمبر', ltrv(d.fax), 2) + F('موبائل نمبر', ltrv(d.mobile), 2)) +
+      R('<div class="dn-f"><span class="l">شناختی کارڈ (ب) فارم نمبر: (ملکی)</span>' + cnicBoxes(d.cnic) + '</div>' +
+        '<div class="dn-f"><span class="l">(غیر ملکی)</span>' + (d.cnicForeign ? '<span class="v" dir="ltr">' + escHtml(d.cnicForeign) + '</span>' : cnicBoxes('')) + '</div>') +
+      sec('کوائف سرپرست / ضامن') +
+      R(F('نام', v(g.name), 3) + F('ولدیت', v(g.father), 3) + F('طالب علم سے رشتہ', v(g.relation), 2)) +
+      R(F('خط و کتابت کا پتہ', v(g.addr), 5) + F('ضلع', v(g.dist), 2) + F('صوبہ', v(g.prov), 2)) +
+      R(F('فون نمبر', ltrv(g.phone), 2) + F('فیکس نمبر', ltrv(g.fax), 2) + F('موبائل نمبر', ltrv(g.mobile), 2)) +
+      R('<div class="dn-f"><span class="l">شناختی کارڈ نمبر:</span>' + cnicBoxes(g.cnic) + '</div>') +
+      sec('ضروری معلومات') +
+      R(F('گزشتہ سال کا درجہ', v(d.prevClass), 2) + F('رول نمبر', ltrv(d.prevRoll || s.roll), 1.2) + F('سالانہ امتحان میں حاصل کردہ نمبر', ltrv(d.prevMarks), 1.6)) +
+      R('<div class="dn-f"><span class="l">کیفیت (وفاقی / غیر وفاقی):</span>' + pick(DN_STATUS, d.status) + '</div>' +
+        '<div class="dn-f"><span class="l">داخلہ کی نوعیت (رہائشی / غیر رہائشی):</span>' + pick(DN_NATURE, d.prevNature) + '</div>') +
+      R(F('محترم ممتحن صاحب کی رپورٹ', '&nbsp;', 1)) +
+      R(F('اسم گرامی ممتحن صاحب', '&nbsp;', 3) + F('دستخط', '&nbsp;', 2) + F('تاریخ', '&nbsp;', 2)) +
+      R('<div class="dn-f"><span class="l">رواں سال داخلہ کی نوعیت:</span>' + pick(DN_NATURE, d.curNature) + '</div>' +
+        '<div class="dn-f"><span class="l">(امدادی / غیر امدادی)</span>' + pick(DN_AID, d.curAid) + '</div>') +
+      R(F('غیر رہائشی ہونے کی صورت میں مقام رہائش کا مکمل پتہ', v(d.nonResAddr), 1)) +
+      R(F('بوقت ضرورت رابطے کے لئے علاقہ کی مشہور شخصیت کا نام', v(d.contactName), 1)) +
+      R(F('فون نمبر', ltrv(d.contactPhone), 1) + F('موبائل نمبر', ltrv(d.contactMobile), 1)) +
+      '<div class="dn-bottom"></div>' +
+    '</article>';
+  }
+  // The printed form. Fields come from the student's record; the official-use box always prints blank.
+  function admissionFormHTML(s) {
+    if (s.formType === 'dn') return dnFormHTML(s);
+    var f = s.form || {};
+    var sample = !!(s.adm && String(s.adm).indexOf('DEMO-') === 0);
+    function v(x) { return x ? escHtml(x) : '&nbsp;'; }
+    function ltr(x) { return '<span dir="ltr">' + v(x) + '</span>'; }
+    function L(ur, en) { return '<span class="ur">' + ur + '</span> <span class="en">' + en + '</span>'; }
+    var g = f.guardian || null;
+    var guardianRows = g
+      ? '<tr><th>' + L('سرپرست کا نام', 'Guardian name') + '</th><td colspan="3">' + v(g.name) + '</td></tr>' +
+        '<tr><th>' + L('واٹس ایپ نمبر', 'WhatsApp no.') + '</th><td>' + ltr(g.phone) + '</td>' +
+          '<th>' + L('شناختی کارڈ', 'CNIC') + '</th><td>' + ltr(g.cnic) + '</td></tr>' +
+        '<tr><th>' + L('رشتہ', 'Relation') + '</th><td>' + v(g.relation) + '</td>' +
+          '<th>' + L('موجودہ پتہ', 'Current address') + '</th><td>' + v(g.address) + '</td></tr>'
+      : '<tr><td colspan="4" class="na">' + L('والد ہی سرپرست ہیں', 'Father is the guardian (no separate guardian)') + '</td></tr>';
+    var docs = ADM_DOCS.map(function (k) { return opt((f.docs || []).indexOf(k) >= 0, LABELS.docs[k]); }).join(' &nbsp; ');
+    var rem = function (ur, en) { return '<div class="rem"><span class="ur">' + ur + '</span> <span class="en">' + en + '</span><span class="rline"></span></div>'; };
+    return '<article class="adm-form" dir="rtl" aria-label="داخلہ فارم">' +
+      '<div class="adm-head">' +
+        '<div class="logo-box">لوگو<br><small>(یہاں لوگو لگے گا)</small></div>' +
+        '<div class="adm-title"><div class="school">دارلعلوم ذکریا اسلام آباد</div>' +
+          '<div class="ftitle">' + L('داخلہ فارم', 'Admission Form') + '</div>' +
+          (sample ? '<div class="sample-tag">نمونہ — فرضی ڈیٹا</div>' : '') + '</div>' +
+        '<div class="photo-box">تصویر<br><small>Photo</small></div>' +
+      '</div>' +
+
+      '<h3>' + L('۱۔ طالب علم کی معلومات', '1. Student information') + '</h3>' +
+      '<table class="adm-table">' +
+        '<tr><th>' + L('تاریخ', 'Date') + '</th><td>' + ltr(fmtIso(f.date)) + '</td>' +
+          '<th>' + L('رجسٹریشن نمبر', 'Registration no.') + '</th><td>' + ltr(s.adm) + '</td></tr>' +
+        '<tr><th>' + L('داخلہ کی قسم', 'Admission type') + '</th><td>' + choice(ADM_TYPES, LABELS.admType, f.admType) + '</td>' +
+          '<th>' + L('جماعت', 'Class') + '</th><td>' + v(s.cls) + ' &nbsp; <span class="en">Roll:</span> ' + ltr(s.roll) + '</td></tr>' +
+        '<tr><th>' + L('رہائش', 'Residence') + '</th><td>' + choice(RESIDENCE, LABELS.residence, f.residence) + '</td>' +
+          '<th>' + L('تاریخ پیدائش', 'Date of birth') + '</th><td>' + ltr(fmtIso(s.dob)) + '</td></tr>' +
+        '<tr><th>' + L('طالب علم کا نام', 'Name') + '</th><td colspan="3"><span class="big">' + v(s.name) + '</span> &nbsp; <span dir="ltr">' + v(s.nameEn) + '</span></td></tr>' +
+      '</table>' +
+
+      '<h3>' + L('۲۔ والد کی معلومات', '2. Father information') + '</h3>' +
+      '<table class="adm-table">' +
+        '<tr><th>' + L('والد کا نام', "Father's name") + '</th><td>' + v(s.father) + '</td>' +
+          '<th>' + L('واٹس ایپ نمبر', 'WhatsApp no.') + '</th><td>' + ltr(s.phone) + '</td></tr>' +
+        '<tr><th>' + L('پیشہ', 'Occupation') + '</th><td>' + v(f.fatherOcc) + '</td>' +
+          '<th>' + L('شناختی کارڈ', 'CNIC') + '</th><td>' + ltr(f.fatherCnic) + '</td></tr>' +
+        '<tr><th>' + L('موجودہ رہائش', 'Current residence') + '</th><td colspan="3">' + choice(FATHER_RES, LABELS.fatherRes, f.fatherRes) + '</td></tr>' +
+        '<tr><th>' + L('مکمل پتہ', 'Complete address') + '</th><td colspan="3">' + v(s.address) + '</td></tr>' +
+      '</table>' +
+
+      '<h3>' + L('۳۔ تعلیمی معلومات', '3. Education information') + '</h3>' +
+      '<table class="adm-table">' +
+        '<tr><th>' + L('موجودہ تعلیم', 'Current education') + '</th><td colspan="3">' + v(f.curEdu) + '</td></tr>' +
+        '<tr><th>' + L('پچھلی جماعتیں', 'Previous classes') + '</th><td colspan="3">' + choice(PREV_CLASSES, LABELS.prev, f.prevClasses || []) + '</td></tr>' +
+        '<tr><th>' + L('اردو زبان کی مہارت', 'Urdu skill') + '</th><td colspan="3">' + choice(URDU_SKILLS, LABELS.skill, f.urduSkill) + '</td></tr>' +
+        '<tr><th>' + L('مادری زبان', 'Native language') + '</th><td>' + v(f.nativeLang) + '</td>' +
+          '<th>' + L('پچھلا ادارہ', 'Previous institute') + '</th><td>' + v(f.prevInst) + '</td></tr>' +
+        '<tr><th>' + L('ادارہ چھوڑنے کی وجہ', 'Reason for leaving') + '</th><td colspan="3">' + v(f.leaveReason) + '</td></tr>' +
+      '</table>' +
+
+      '<h3>' + L('۴۔ سرپرست کی معلومات', '4. Guardian information') + ' <span class="small">(صرف اس صورت جب والد سے مختلف ہو)</span></h3>' +
+      '<table class="adm-table">' + guardianRows + '</table>' +
+
+      '<h3>' + L('۵۔ ہنگامی معلومات', '5. Emergency information') + '</h3>' +
+      '<table class="adm-table">' +
+        '<tr><th>' + L('مستقل بیماری', 'Permanent disease') + '</th><td>' + v(f.disease) + '</td>' +
+          '<th>' + L('خون کا گروپ', 'Blood group') + '</th><td>' + ltr(f.blood) + '</td></tr>' +
+        '<tr><th>' + L('ہنگامی رابطہ نمبر', 'Emergency contact') + '</th><td colspan="3">' + ltr(f.emergency) + '</td></tr>' +
+      '</table>' +
+
+      '<h3>' + L('۶۔ ضروری کاغذات', '6. Required documents') + '</h3>' +
+      '<div class="docs">' + docs + '</div>' +
+
+      '<section class="adm-official">' +
+        '<h3>' + L('دفتر کے استعمال کے لیے', 'Official use only') + '</h3>' +
+        '<div class="off-body"><div class="off-rems">' +
+        rem('استاد کے ریمارکس', "Teacher's remarks") +
+        rem('ایڈمن کے ریمارکس', "Admin's remarks") +
+        rem('پرنسپل کے ریمارکس', "Principal's remarks") +
+        rem('داخلے کی تاریخ', 'Admission date') +
+        '</div>' +
+        '<table class="marks"><thead><tr><th>' + L('مضمون', 'Subject') + '</th><th>' + L('کل نمبر', 'Max') + '</th><th>' + L('حاصل نمبر', 'Obtained') + '</th></tr></thead>' +
+        '<tbody><tr><td>&nbsp;</td><td></td><td></td></tr><tr><td>&nbsp;</td><td></td><td></td></tr><tr><td>&nbsp;</td><td></td><td></td></tr>' +
+        '<tr><th>' + L('کل', 'Total') + '</th><td></td><td></td></tr></tbody></table></div>' +
+      '</section>' +
+      '<div class="sign adm-sign"><span>' + L('والد / سرپرست کے دستخط', "Parent's signature") + ': ________</span>' +
+        '<span>' + L('پرنسپل', 'Principal') + ': ________</span></div>' +
+    '</article>';
+  }
+
+  // Admission register order: plain admission numbers first (numeric), then the rest by name.
+  function admOrder(a, b) {
+    var na = plainNumber(cleanText(a.adm, 40)), nb = plainNumber(cleanText(b.adm, 40));
+    if (na !== null && nb !== null) return na - nb || String(a.name).localeCompare(String(b.name));
+    if (na !== null || nb !== null) return na !== null ? -1 : 1;
+    return String(a.name).localeCompare(String(b.name));
+  }
+  // Search over name, English name, father's name, admission number and roll; optional class filter.
+  function admissionRegister(db, opts) {
+    opts = opts || {};
+    var q = cleanText(opts.q, 60).toLowerCase();
+    var cls = cleanClassName(opts.cls);
+    return (db.students || []).filter(function (s) {
+      if (cls && s.cls !== cls) return false;
+      if (!q) return true;
+      return [s.name, s.nameEn, s.father, s.adm, s.roll].some(function (v) {
+        return String(v || '').toLowerCase().indexOf(q) >= 0;
+      });
+    }).sort(admOrder);
+  }
+
+  var api = {
+    DEFAULT_SUBJECTS: DEFAULT_SUBJECTS,
+    GRADE_STEPS: GRADE_STEPS,
+    gradeOf: gradeOf,
+    subjectsFor: subjectsFor,
+    isEntered: isEntered,
+    resultFor: resultFor,
+    classPositions: classPositions,
+    classSheet: classSheet,
+    DEFAULT_CLASSES: DEFAULT_CLASSES,
+    SCHOOL_CLASSES: SCHOOL_CLASSES, KUTUB_CLASSES: KUTUB_CLASSES,
+    CLASS_LISTS: CLASS_LISTS, CLASS_TABS: CLASS_TABS,
+    classGroupOf: classGroupOf, classesIn: classesIn,
+    CLASS_NAME_MAX: CLASS_NAME_MAX,
+    cleanClassName: cleanClassName,
+    ensureClasses: ensureClasses,
+    classCount: classCount,
+    addClass: addClass,
+    renameClass: renameClass,
+    deleteClass: deleteClass,
+    DEFAULT_EXAMS: DEFAULT_EXAMS, EXAM_NAME_MAX: EXAM_NAME_MAX,
+    ensureExams: ensureExams, examList: examList, examName: examName, examProblem: examProblem,
+    addExam: addExam, renameExam: renameExam, deleteExam: deleteExam, examMarkCount: examMarkCount,
+    setMark: setMark,
+    PASS_PCT: PASS_PCT, FAIL_WORD: FAIL_WORD,
+    ATT_CODES: ATT_CODES, ATT_SHORT: ATT_SHORT, ATT_LABEL: ATT_LABEL,
+    WEEKDAY_NAMES: WEEKDAY_NAMES, MONTH_NAMES: MONTH_NAMES,
+    ensureAttendance: ensureAttendance, setAttendance: setAttendance, attCode: attCode,
+    markAllPresent: markAllPresent, removeStudentAttendance: removeStudentAttendance,
+    dayCounts: dayCounts, monthRegister: monthRegister, weekSummary: weekSummary,
+    weekDates: weekDates, monthDates: monthDates, validMonth: validMonth, attRoster: attRoster, pctOf: pctOf,
+    cleanText: cleanText,
+    nextIdOf: nextIdOf,
+    suggestAdmNo: suggestAdmNo,
+    suggestRoll: suggestRoll,
+    admitStudent: admitStudent,
+    admissionRegister: admissionRegister,
+    cleanForm: cleanForm,
+    formError: formError,
+    formProblems: formProblems,
+    admissionProblems: admissionProblems,
+    studentProblems: studentProblems,
+    classNameProblem: classNameProblem,
+    renameProblem: renameProblem,
+    admissionFormHTML: admissionFormHTML,
+    admitDn: admitDn, dnProblems: dnProblems, cleanDn: cleanDn,
+    ADM_TYPES: ADM_TYPES, RESIDENCE: RESIDENCE, FATHER_RES: FATHER_RES, PREV_CLASSES: PREV_CLASSES,
+    URDU_SKILLS: URDU_SKILLS, BLOOD_GROUPS: BLOOD_GROUPS, ADM_DOCS: ADM_DOCS, LABELS: LABELS
+  };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
+  root.ResultCore = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var C = window.ResultCore;
+  var KEY = 'islamicschool-preview-v1';
+  var APPS = 'islamicschool-applications-v1';
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function raw() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function loadDb() {
+    var d = Object.assign({ students: [], subjects: {}, marks: {}, nextId: 1 }, raw());
+    C.ensureClasses(d); C.ensureExams(d);
+    return d;
+  }
+  // Writes back into the same data the staff software uses; keeps every other key as it is.
+  function saveDb(d) {
+    var r = raw();
+    ['students', 'subjects', 'marks', 'nextId', 'classes', 'classTabs', 'exams', 'curExam', 'attendance'].forEach(function (k) { if (d[k] !== undefined) r[k] = d[k]; });
+    try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* storage blocked */ }
+  }
+  function apps() { try { return JSON.parse(localStorage.getItem(APPS) || '[]') || []; } catch (e) { return []; } }
+  function saveApps(a) { try { localStorage.setItem(APPS, JSON.stringify(a)); } catch (e) { /* storage blocked */ } }
+  function msg(el, t, kind) { el.textContent = t; el.className = 'msg ' + (kind || ''); }
+
+  // Sample data when the browser has none (clearly fake names), so the demo works on a fresh visit.
+  function seedIfEmpty() {
+    var d = loadDb();
+    if (d.students.length) return;
+    if (C.ensureClasses(d).indexOf('5') < 0) C.addClass(d, '5');
+    var marks = [[78,64,81,70,75,66],[52,47,58,61,55,49],[88,91,85,79,90,84]];
+    var ex = C.examList(d)[0].id;
+    marks.forEach(function (row, i) {
+      var s = { id: d.nextId++, name: 'فرضی طالب علم ' + (i + 1), father: 'فرضی والد ' + (i + 1), cls: '5', roll: String(i + 1), adm: 'DEMO-' + (i + 1) };
+      d.students.push(s);
+      var m = {}; C.subjectsFor(d.subjects, '5').forEach(function (sub, j) { m[sub.name] = row[j]; });
+      d.marks[ex] = d.marks[ex] || {}; d.marks[ex][s.id] = m;
+    });
+    saveDb(d);
+  }
+
+  function fillSelects() {
+    var d = loadDb();
+    var cs = $('f-class'); cs.innerHTML = '<option value="">جماعت منتخب کریں</option>';
+    C.ensureClasses(d).forEach(function (c) { cs.appendChild(new Option(/^\d/.test(c) ? 'جماعت ' + c : c, c)); });
+    var es = $('r-exam'); es.innerHTML = '';
+    C.examList(d).forEach(function (e) { es.appendChild(new Option(e.name, e.id)); });
+  }
+
+  // ----- admission request -----
+  $('app-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var a = { name: C.cleanText($('f-name').value, 80), father: C.cleanText($('f-father').value, 80), dob: $('f-dob').value,
+      cls: $('f-class').value, phone: C.cleanText($('f-phone').value, 25), prev: C.cleanText($('f-prev').value, 100), address: C.cleanText($('f-addr').value, 200) };
+    var bad = '';
+    if (!a.name) bad = 'طالب علم کا نام لکھیں۔';
+    else if (!a.father) bad = 'والد کا نام لکھیں۔';
+    else if (!a.dob) bad = 'تاریخ پیدائش لکھیں۔';
+    else if (!a.cls) bad = 'جماعت منتخب کریں۔';
+    else if (!/^\+?[0-9 \-()]{7,25}$/.test(a.phone)) bad = 'موبائل نمبر درست لکھیں۔';
+    else if (!a.address) bad = 'پتہ لکھیں۔';
+    if (bad) { msg($('f-msg'), bad, 'err'); return; }
+    var list = apps();
+    a.ref = 'APP-' + String(list.length + 1).padStart(4, '0'); a.status = 'pending'; a.at = new Date().toISOString().slice(0, 10);
+    list.push(a); saveApps(list);
+    $('app-form').reset();
+    msg($('f-msg'), 'درخواست جمع ہو گئی۔ آپ کا حوالہ نمبر: ' + a.ref + '۔ مدرسے کا عملہ رابطہ کرے گا۔', 'ok');
+  });
+
+  // ----- result check -----
+  $('r-go').addEventListener('click', function () {
+    var d = loadDb(); var q = $('r-roll').value.trim(); var exam = $('r-exam').value; var out = $('r-out');
+    if (!q) { out.innerHTML = '<p class="stat-bad">داخلہ یا رول نمبر لکھیں۔</p>'; return; }
+    var st = d.students.filter(function (s) { return String(s.adm) === q || String(s.roll) === q; })[0];
+    if (!st) { out.innerHTML = '<p class="stat-bad">یہ نمبر نہیں ملا۔ نمونہ کے لیے DEMO-1 آزمائیں۔</p>'; return; }
+    var r = C.resultFor(st, exam, d);
+    if (!r.complete) { out.innerHTML = '<p class="note">' + esc(st.name) + ' کا اس امتحان کا مکمل نتیجہ ابھی داخل نہیں ہوا۔</p>'; return; }
+    var rows = r.rows.map(function (x) { return '<tr><td>' + esc(x.name) + '</td><td>' + x.max + '</td><td>' + x.obt + '</td></tr>'; }).join('');
+    out.innerHTML = '<div style="margin-top:14px"><div class="big">' + esc(st.name) + (st.father ? ' ولد ' + esc(st.father) : '') + '</div>' +
+      '<p class="note">جماعت ' + esc(st.cls) + ' · رول ' + esc(st.roll || '—') + '</p>' +
+      '<div class="table-wrap"><table><thead><tr><th>مضمون</th><th>کل نمبر</th><th>حاصل نمبر</th></tr></thead><tbody>' + rows +
+      '<tr><th>میزان</th><th>' + r.max + '</th><th>' + r.obt + '</th></tr>' +
+      '<tr><td>فیصد</td><td colspan="2"><b>' + r.pct + '%</b></td></tr><tr><td>گریڈ</td><td colspan="2"><b>' + esc(r.grade) + '</b></td></tr></tbody></table></div></div>';
+  });
+
+  // ----- staff: pending applications (demo, no login yet) -----
+  var STATUS = { pending: 'زیر غور', approved: 'منظور' };
+  function drawApps() {
+    var list = apps();
+    $('apps-table').querySelector('tbody').innerHTML = list.map(function (a, i) {
+      return '<tr><td dir="ltr">' + esc(a.ref) + '</td><td>' + esc(a.name) + '</td><td>' + esc(a.father) + '</td><td>' + esc(a.cls) + '</td><td dir="ltr">' + esc(a.phone) + '</td><td>' + (STATUS[a.status] || '') + '</td>' +
+        '<td>' + (a.status === 'pending' ? '<button type="button" class="primary" data-ok="' + i + '">منظور کریں</button>' : '') + '</td></tr>';
+    }).join('');
+    $('apps-empty').style.display = list.length ? 'none' : 'block';
+  }
+  $('apps-table').addEventListener('click', function (e) {
+    var i = e.target.getAttribute && e.target.getAttribute('data-ok'); if (i === null || i === undefined) return;
+    var list = apps(); var a = list[Number(i)]; if (!a || a.status !== 'pending') return;
+    var d = loadDb();
+    var r = C.admitStudent(d, { name: a.name, father: a.father, cls: a.cls, adm: C.suggestAdmNo(d), roll: C.suggestRoll(d, a.cls), dob: a.dob, phone: a.phone, address: a.address, admittedOn: a.at });
+    if (!r.ok) { msg($('apps-msg'), r.error, 'err'); return; }
+    saveDb(d); a.status = 'approved'; a.adm = r.student.adm; saveApps(list); drawApps();
+    msg($('apps-msg'), a.name + ' طلبہ فہرست میں شامل ہو گیا (داخلہ نمبر ' + r.student.adm + ')۔', 'ok');
+  });
+
+  // ----- routing -----
+  var ROUTES = ['home', 'about', 'admission', 'result', 'contact', 'staffapps'];
+  function route() {
+    var h = (location.hash || '').replace('#', '');
+    if (ROUTES.indexOf(h) < 0) h = 'home';
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + h); });
+    document.querySelectorAll('[data-nav]').forEach(function (a) { if (a.getAttribute('data-nav') === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (h === 'staffapps') drawApps();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  seedIfEmpty(); fillSelects(); route();
+})();
+</script>
+</body>
+</html>
