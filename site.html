@@ -74,6 +74,10 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
 .news-list { margin:0; padding-inline-start:20px; }
 .news-list li { margin-bottom:10px; }
 .news-date { font-size:13px; color:var(--muted); }
+.fsec { grid-column:1/-1; font-weight:700; color:var(--brand-dark); font-size:17px; border-top:1px solid var(--line); padding-top:10px; margin-top:2px; }
+.radios { display:flex; gap:14px; flex-wrap:wrap; align-items:center; min-height:44px; }
+.radios label { display:inline-flex; align-items:center; gap:6px; font-weight:400; }
+.radios input { width:auto; min-height:0; }
 </style>
 </head>
 <body>
@@ -148,15 +152,53 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
 <section id="view-admission" class="view">
   <h1>آن لائن داخلہ</h1>
   <form id="app-form" class="panel" novalidate>
-    <p class="note">ستارے والے خانے ضروری ہیں۔ جمع کرانے کے بعد مدرسے کا عملہ آپ کی درخواست دیکھے گا۔ یہ داخلے کی منظوری نہیں، صرف درخواست ہے۔</p>
+    <p class="note">یہ وہی داخلہ فارم ہے جو مدرسے کے درس نظامی فارم پر ہے۔ ستارے والے خانے ضروری ہیں۔ جمع کرانے کے بعد مدرسہ عملہ درخواست دیکھ کر منظور کرتا ہے۔ یہ داخلے کی منظوری نہیں، صرف درخواست ہے۔</p>
     <div class="form-grid">
-      <label>طالب علم کا نام <span class="req">*</span><input id="f-name" autocomplete="off"></label>
-      <label>والد کا نام <span class="req">*</span><input id="f-father" autocomplete="off"></label>
+      <div class="fsec">۱۔ طالب علم کی معلومات</div>
+      <label>نام طالب علم <span class="req">*</span><input id="f-name" autocomplete="off"></label>
+      <label>ولدیت <span class="req">*</span><input id="f-father" autocomplete="off"></label>
       <label>تاریخ پیدائش <span class="req">*</span><input id="f-dob" type="date"></label>
-      <label>جس جماعت میں داخلہ چاہیے <span class="req">*</span><select id="f-class"></select></label>
-      <label>والد / سرپرست کا موبائل (واٹس ایپ) <span class="req">*</span><input id="f-phone" dir="ltr" inputmode="tel" autocomplete="off"></label>
+      <label>مطلوبہ درجہ <span class="req">*</span><select id="f-class"></select></label>
+      <label>سن داخلہ<input id="f-year" autocomplete="off" placeholder="مثلاً 1447ھ"></label>
+      <label>موبائل نمبر (واٹس ایپ) <span class="req">*</span><input id="f-phone" dir="ltr" inputmode="tel" autocomplete="off"></label>
+      <label>فون نمبر<input id="f-phone2" dir="ltr" inputmode="tel" autocomplete="off"></label>
+      <label>شناختی کارڈ / ب فارم نمبر (ملکی)<input id="f-cnic" dir="ltr" inputmode="numeric" maxlength="15" autocomplete="off" placeholder="13 ہندسے"></label>
+      <label>شناختی کارڈ نمبر (غیر ملکی)<input id="f-fcnic" dir="ltr" autocomplete="off"></label>
+
+      <div class="fsec">۲۔ پتہ</div>
+      <label class="wide">مستقل پتہ <span class="req">*</span><textarea id="f-addr"></textarea></label>
+      <label>ضلع<input id="f-pdist" autocomplete="off"></label>
+      <label>صوبہ<input id="f-pprov" autocomplete="off"></label>
+      <label class="wide">عارضی پتہ<input id="f-taddr" autocomplete="off"></label>
+
+      <div class="fsec">۳۔ سرپرست / ضامن</div>
+      <label>نام <span class="req">*</span><input id="f-gname" autocomplete="off"></label>
+      <label>ولدیت<input id="f-gfather" autocomplete="off"></label>
+      <label>طالب علم سے رشتہ <span class="req">*</span><input id="f-grel" autocomplete="off" placeholder="مثلاً والد، چچا"></label>
+      <label>موبائل نمبر<input id="f-gmobile" dir="ltr" inputmode="tel" autocomplete="off"></label>
+      <label>شناختی کارڈ نمبر<input id="f-gcnic" dir="ltr" inputmode="numeric" maxlength="15" autocomplete="off"></label>
+      <label>خط و کتابت کا پتہ<input id="f-gaddr" autocomplete="off"></label>
+
+      <div class="fsec">۴۔ گزشتہ تعلیم</div>
+      <label>گزشتہ سال کا درجہ<input id="f-pclass" autocomplete="off"></label>
+      <label>رول نمبر (گزشتہ سال)<input id="f-proll" dir="ltr" autocomplete="off"></label>
+      <label>سالانہ امتحان میں حاصل کردہ نمبر<input id="f-pmarks" dir="ltr" inputmode="numeric" autocomplete="off"></label>
       <label>پچھلا ادارہ (اگر ہو)<input id="f-prev" autocomplete="off"></label>
-      <label class="wide">مکمل پتہ <span class="req">*</span><textarea id="f-addr"></textarea></label>
+
+      <div class="fsec">۵۔ رہائش و نوعیت داخلہ</div>
+      <div class="radios"><b>رہائش:</b>
+        <label><input type="radio" name="f-res" value="رہائشی"> رہائشی</label>
+        <label><input type="radio" name="f-res" value="غیر رہائشی"> غیر رہائشی</label>
+      </div>
+      <div class="radios"><b>نوعیت:</b>
+        <label><input type="radio" name="f-aid" value="امدادی"> امدادی</label>
+        <label><input type="radio" name="f-aid" value="غیر امدادی"> غیر امدادی</label>
+      </div>
+      <label class="wide">غیر رہائشی ہونے کی صورت میں مقام رہائش کا مکمل پتہ<input id="f-nraddr" autocomplete="off"></label>
+
+      <div class="fsec">۶۔ بوقت ضرورت رابطہ (علاقہ کی مشہور شخصیت)</div>
+      <label>نام<input id="f-cname" autocomplete="off"></label>
+      <label>موبائل نمبر<input id="f-cmobile" dir="ltr" inputmode="tel" autocomplete="off"></label>
     </div>
     <div style="margin-top:12px"><button type="submit" class="primary" id="f-send">درخواست جمع کرائیں</button></div>
     <p class="msg" id="f-msg" role="status"></p>
@@ -1234,15 +1276,25 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
   // ----- admission request -----
   $('app-form').addEventListener('submit', function (e) {
     e.preventDefault();
+    var radio = function (n) { var r = document.querySelector('input[name="' + n + '"]:checked'); return r ? r.value : ''; };
     var a = { name: C.cleanText($('f-name').value, 80), father: C.cleanText($('f-father').value, 80), dob: $('f-dob').value,
-      cls: $('f-class').value, phone: C.cleanText($('f-phone').value, 25), prev: C.cleanText($('f-prev').value, 100), address: C.cleanText($('f-addr').value, 200) };
+      cls: $('f-class').value, phone: C.cleanText($('f-phone').value, 25), prev: C.cleanText($('f-prev').value, 100), address: C.cleanText($('f-addr').value, 200),
+      year: C.cleanText($('f-year').value, 12), phone2: C.cleanText($('f-phone2').value, 25), cnic: C.cleanText($('f-cnic').value, 20), fcnic: C.cleanText($('f-fcnic').value, 25),
+      pdist: C.cleanText($('f-pdist').value, 40), pprov: C.cleanText($('f-pprov').value, 40), taddr: C.cleanText($('f-taddr').value, 200),
+      gname: C.cleanText($('f-gname').value, 80), gfather: C.cleanText($('f-gfather').value, 80), grel: C.cleanText($('f-grel').value, 40),
+      gmobile: C.cleanText($('f-gmobile').value, 25), gcnic: C.cleanText($('f-gcnic').value, 20), gaddr: C.cleanText($('f-gaddr').value, 200),
+      pclass: C.cleanText($('f-pclass').value, 40), proll: C.cleanText($('f-proll').value, 12), pmarks: C.cleanText($('f-pmarks').value, 12),
+      resident: radio('f-res'), aided: radio('f-aid'), nraddr: C.cleanText($('f-nraddr').value, 200),
+      cname: C.cleanText($('f-cname').value, 80), cmobile: C.cleanText($('f-cmobile').value, 25) };
     var bad = '';
     if (!a.name) bad = 'طالب علم کا نام لکھیں۔';
     else if (!a.father) bad = 'والد کا نام لکھیں۔';
     else if (!a.dob) bad = 'تاریخ پیدائش لکھیں۔';
     else if (!a.cls) bad = 'جماعت منتخب کریں۔';
     else if (!/^\+?[0-9 \-()]{7,25}$/.test(a.phone)) bad = 'موبائل نمبر درست لکھیں۔';
-    else if (!a.address) bad = 'پتہ لکھیں۔';
+    else if (!a.address) bad = 'مستقل پتہ لکھیں۔';
+    else if (!a.gname) bad = 'سرپرست کا نام لکھیں۔';
+    else if (!a.grel) bad = 'طالب علم سے رشتہ لکھیں۔';
     if (bad) { msg($('f-msg'), bad, 'err'); return; }
     var list = apps();
     a.ref = 'APP-' + String(list.length + 1).padStart(4, '0'); a.status = 'pending'; a.at = new Date().toISOString().slice(0, 10);
@@ -1288,7 +1340,7 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
   });
 
   // ----- routing -----
-  var ROUTES = ['home', 'about', 'admission', 'result', 'contact', 'staffapps'];
+  var ROUTES = ['home', 'about', 'admission', 'result', 'news', 'contact', 'staffapps'];
   function route() {
     var h = (location.hash || '').replace('#', '');
     if (ROUTES.indexOf(h) < 0) h = 'home';
