@@ -78,6 +78,16 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
 .radios { display:flex; gap:14px; flex-wrap:wrap; align-items:center; min-height:44px; }
 .radios label { display:inline-flex; align-items:center; gap:6px; font-weight:400; }
 .radios input { width:auto; min-height:0; }
+.hint { background:#fff8e6; border:1px solid #e8d9a8; border-radius:8px; padding:8px 12px; font-size:14px; color:#5a4a1a; margin:0 0 12px; }
+.adm-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.adm-tab { min-height:40px; padding:4px 16px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:15px; }
+.adm-tab.active { background:var(--brand-dark); color:#fff; border-color:var(--brand-dark); font-weight:700; }
+.mini { min-height:32px; padding:2px 10px; border-radius:6px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:13px; }
+.mini.danger { color:#a33; border-color:#e0b3b3; }
+.n-item { border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin-bottom:8px; background:#fff; }
+.n-item .n-act { margin-top:6px; display:flex; gap:6px; }
+.n-date { font-size:12px; color:#777; }
+.m-item a { margin-inline-end:10px; }
 </style>
 </head>
 <body>
@@ -92,8 +102,9 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
   <a href="#admission" data-nav="admission">آن لائن داخلہ</a>
   <a href="#result" data-nav="result">نتائج</a>
   <a href="#news" data-nav="news">خبریں و اعلامیے</a>
+  <a href="#risala" data-nav="risala">ماہنامہ</a>
   <a href="#contact" data-nav="contact">رابطہ</a>
-  <a href="index.html" class="staff">اسٹاف لاگ ان ◂</a>
+  <a href="#admin" data-nav="admin" class="staff">ایڈمن پینل ◂</a>
 </nav>
 <main>
 <section id="view-home" class="view">
@@ -106,16 +117,16 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
         <button type="button" class="lang-tab" data-lang="ar" role="tab">العربية</button>
       </div>
       <div class="lang-text" data-lang-text="ur">
-        <span class="sample">نمونہ متن، اصل تعارف بعد میں لگے گا</span>
-        <p>دارلعلوم ذکریا اسلام آباد دینی و عصری تعلیم کا ایک مرکز ہے جہاں شعبہ قرآن (حفظ، تجوید، ناظرہ)، شعبہ کتب (درس نظامی) اور اسکول کی جماعتیں پڑھائی جاتی ہیں۔ جو متن آپ دیں گے وہ یہاں لگا دیا جائے گا۔</p>
+        <span class="sample" id="intro-ur-sample">نمونہ متن، اصل تعارف بعد میں لگے گا</span>
+        <p id="intro-ur">دارلعلوم ذکریا اسلام آباد دینی و عصری تعلیم کا ایک مرکز ہے جہاں شعبہ قرآن (حفظ، تجوید، ناظرہ)، شعبہ کتب (درس نظامی) اور اسکول کی جماعتیں پڑھائی جاتی ہیں۔ جو متن آپ دیں گے وہ یہاں لگا دیا جائے گا۔</p>
       </div>
       <div class="lang-text" data-lang-text="en" dir="ltr" hidden>
-        <span class="sample">Sample text</span>
-        <p>Darul Uloom Zakariya Islamabad is a centre of religious and modern education, with Quran (Hifz, Tajweed, Nazra), Dars-e-Nizami and school classes. The real introduction will be placed here as provided by the institute.</p>
+        <span class="sample" id="intro-en-sample">Sample text</span>
+        <p id="intro-en">Darul Uloom Zakariya Islamabad is a centre of religious and modern education, with Quran (Hifz, Tajweed, Nazra), Dars-e-Nizami and school classes. The real introduction will be placed here as provided by the institute.</p>
       </div>
       <div class="lang-text" data-lang-text="ar" hidden>
-        <span class="sample">نص تجريبي</span>
-        <p>دار العلوم زكريا إسلام آباد مركز للتعليم الديني والعصري، تُدرَّس فيه القرآن الكريم (الحفظ والتجويد والناظرة) والدرس النظامي والصفوف المدرسية. سيُوضع هنا التعريف الحقيقي كما يصل من المعهد.</p>
+        <span class="sample" id="intro-ar-sample">نص تجريبي</span>
+        <p id="intro-ar">دار العلوم زكريا إسلام آباد مركز للتعليم الديني والعصري، تُدرَّس فيه القرآن الكريم (الحفظ والتجويد والناظرة) والدرس النظامي والصفوف المدرسية. سيُوضع هنا التعريف الحقيقي كما يصل من المعهد.</p>
       </div>
       <a href="#about">مزید پڑھیں ◂</a>
     </div>
@@ -123,6 +134,7 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
       <a class="tile" href="#admission"><span class="t-ic">📝</span><span class="t-ur">آن لائن داخلہ</span><span class="t-en">Online Admission</span></a>
       <a class="tile" href="#result"><span class="t-ic">📊</span><span class="t-ur">نتائج امتحانات</span><span class="t-en">Exam Results</span></a>
       <a class="tile" href="#news"><span class="t-ic">📰</span><span class="t-ur">خبریں و اعلامیے</span><span class="t-en">News &amp; Notices</span></a>
+      <a class="tile" href="#risala"><span class="t-ic">📔</span><span class="t-ur">ماہنامہ رسالہ</span><span class="t-en">Monthly Magazine</span></a>
       <a class="tile" href="#about"><span class="t-ic">📖</span><span class="t-ur">قواعد داخلہ</span><span class="t-en">Admission Rules</span></a>
       <a class="tile" href="#contact"><span class="t-ic">📞</span><span class="t-ur">رابطہ</span><span class="t-en">Contact</span></a>
       <a class="tile" href="index.html"><span class="t-ic">💻</span><span class="t-ur">اسٹاف لاگ ان</span><span class="t-en">Staff Login</span></a>
@@ -131,12 +143,9 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
 </section>
 <section id="view-news" class="view">
   <h1>خبریں و اعلامیے</h1>
-  <div class="panel"><span class="sample">نمونہ اعلامیے، اصل خبریں بعد میں لگیں گی</span>
-    <ul class="news-list">
-      <li><b>داخلے جاری ہیں:</b> شعبہ قرآن اور شعبہ کتب میں نئے داخلے جاری ہیں۔ آن لائن فارم سے درخواست دیں۔ <span class="news-date">(نمونہ)</span></li>
-      <li><b>سہ ماہی امتحانات:</b> سہ ماہی امتحان کے نتائج ویب سائٹ پر دیکھے جا سکتے ہیں۔ <span class="news-date">(نمونہ)</span></li>
-      <li><b>اطلاع برائے والدین:</b> ماہانہ فیس کی ادائیگی کے بارے میں نمونہ اعلامیہ یہاں آئے گا۔ <span class="news-date">(نمونہ)</span></li>
-    </ul>
+  <div class="panel"><span class="sample">نمونہ اعلامیے، اصل خبریں ایڈمن پینل سے لگتی ہیں</span>
+    <ul class="news-list" id="news-list"></ul>
+    <p class="empty note" id="news-empty" hidden>ابھی کوئی اعلامیہ نہیں۔</p>
   </div>
 </section>
 
@@ -231,8 +240,89 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
     <p class="empty note" id="apps-empty">ابھی کوئی درخواست نہیں۔</p><p class="msg" id="apps-msg"></p>
     <p class="note">منظور کرنے پر طالب علم سافٹ ویئر کی طلبہ فہرست میں شامل ہو جاتا ہے۔ <a href="index.html#admission">داخلہ رجسٹر دیکھیں</a></p></div>
 </section>
+
+<section id="view-risala" class="view">
+  <h1>ماہنامہ رسالہ</h1>
+  <div class="panel"><span class="sample">نمونہ صفحہ، رسالہ ایڈمن پینل سے لگتا ہے</span>
+    <div id="risala-list"></div>
+    <p class="empty note" id="risala-empty">ابھی کوئی رسالہ نہیں لگا۔ ایڈمن پینل سے ماہنامہ (PDF) لگایا جا سکتا ہے۔</p>
+  </div>
+</section>
+
+<section id="view-admin" class="view">
+  <h1>ایڈمن پینل <span class="sample">ڈیمو، نمونہ ڈیٹا</span></h1>
+
+  <div class="panel" id="adm-gate">
+    <p class="hint">💡 یہ مدرسے کے عملے کا اپنا حصہ ہے۔ یہاں سے خبریں، رسالہ اور تعارف بدلے جاتے ہیں۔ ڈیمو میں پاس کوڈ <b dir="ltr">1234</b> ہے، اصل ویب سائٹ میں ہر اسٹاف کا اپنا لاگ ان ہو گا۔</p>
+    <div class="form-grid" style="max-width:340px">
+      <label>پاس کوڈ<input id="adm-code" type="password" dir="ltr" inputmode="numeric" autocomplete="off"></label>
+    </div>
+    <div style="margin-top:12px"><button type="button" class="primary" id="adm-enter">داخل ہوں</button></div>
+    <p class="msg" id="adm-gate-msg"></p>
+  </div>
+
+  <div id="adm-main" hidden>
+    <div class="adm-tabs" role="tablist">
+      <button type="button" class="adm-tab active" data-adm="news">اعلامیے</button>
+      <button type="button" class="adm-tab" data-adm="risala">ماہنامہ</button>
+      <button type="button" class="adm-tab" data-adm="intro">تعارف</button>
+      <button type="button" class="adm-tab" data-adm="apps">داخلہ درخواستیں</button>
+      <button type="button" class="adm-tab" data-adm="results">نتائج</button>
+      <button type="button" class="adm-tab" id="adm-exit">باہر نکلیں</button>
+    </div>
+
+    <div class="panel adm-pane" data-pane="news">
+      <p class="hint">💡 نیا اعلان لکھیں اور "محفوظ کریں" دبائیں۔ یہ ویب سائٹ کے "خبریں و اعلامیے" صفحے پر فوراً نظر آنے لگے گا۔ پرانا اعلان "ترمیم" سے بدلیں یا "حذف" سے ہٹائیں۔</p>
+      <div class="form-grid">
+        <label>اعلان کا عنوان<input id="n-title" autocomplete="off" placeholder="مثلاً داخلے جاری ہیں"></label>
+        <label>تاریخ<input id="n-date" type="date"></label>
+        <label class="wide">تفصیل<textarea id="n-body" placeholder="اعلان کی تفصیل لکھیں"></textarea></label>
+      </div>
+      <div style="margin-top:12px"><button type="button" class="primary" id="n-save">محفوظ کریں</button> <button type="button" id="n-cancel" hidden>ترمیم منسوخ</button></div>
+      <p class="msg" id="n-msg"></p>
+      <div id="n-list" style="margin-top:10px"></div>
+    </div>
+
+    <div class="panel adm-pane" data-pane="risala" hidden>
+      <p class="hint">💡 ماہنامے کی PDF فائل منتخب کریں اور "لگائیں" دبائیں۔ یہ "ماہنامہ" صفحے پر سب کو نظر آئے گا۔ ڈیمو میں فائل ۲.۵MB سے چھوٹی رکھیں۔</p>
+      <div class="form-grid">
+        <label>رسالے کا نام<input id="m-title" autocomplete="off" placeholder="مثلاً ماہنامہ ذکریا"></label>
+        <label>شہرہ / مہینہ<input id="m-month" autocomplete="off" placeholder="مثلاً دسمبر 2025"></label>
+        <label class="wide">PDF فائل<input id="m-file" type="file" accept="application/pdf"></label>
+      </div>
+      <div style="margin-top:12px"><button type="button" class="primary" id="m-save">رسالہ لگائیں</button></div>
+      <p class="msg" id="m-msg"></p>
+      <div id="m-list" style="margin-top:10px"></div>
+    </div>
+
+    <div class="panel adm-pane" data-pane="intro" hidden>
+      <p class="hint">💡 یہاں مدرسے کا تعارف تینوں زبانوں میں لکھیں اور "محفوظ کریں" دبائیں۔ ہوم صفحے کے تعارف والے خانے میں یہی متن نظر آئے گا۔</p>
+      <label style="display:block;margin-bottom:10px">اردو تعارف<textarea id="i-ur" rows="4"></textarea></label>
+      <label style="display:block;margin-bottom:10px" dir="ltr">English intro<textarea id="i-en" rows="4" dir="ltr"></textarea></label>
+      <label style="display:block;margin-bottom:10px">عربی تعارف<textarea id="i-ar" rows="4"></textarea></label>
+      <div><button type="button" class="primary" id="i-save">محفوظ کریں</button> <button type="button" id="i-reset">نمونہ متن واپس لائیں</button></div>
+      <p class="msg" id="i-msg"></p>
+    </div>
+
+    <div class="panel adm-pane" data-pane="apps" hidden>
+      <p class="hint">💡 آن لائن داخلہ فارم سے آئی ہوئی درخواستیں یہاں آتی ہیں۔ "تفصیل" سے پورا فارم دیکھیں، "منظور کریں" دبانے سے طالب علم سافٹ ویئر کی طلبہ فہرست میں چلا جاتا ہے۔</p>
+      <div class="table-wrap"><table id="adm-apps-table"><thead><tr><th>نمبر</th><th>نام</th><th>والد</th><th>جماعت</th><th>موبائل</th><th>حالت</th><th></th></tr></thead><tbody></tbody></table></div>
+      <p class="empty note" id="adm-apps-empty">ابھی کوئی درخواست نہیں۔</p><p class="msg" id="adm-apps-msg"></p>
+    </div>
+
+    <div class="panel adm-pane" data-pane="results" hidden>
+      <p class="hint">💡 امتحان اور جماعت منتخب کریں، اس جماعت کے سب طلبہ کا نتیجہ ایک ساتھ دیکھیں۔ (نمبر لگانے کے لیے نتیجہ سسٹم ایپ کھولیں۔)</p>
+      <div class="form-grid">
+        <label>امتحان<select id="a-exam"></select></label>
+        <label>جماعت<select id="a-class"></select></label>
+      </div>
+      <div style="margin-top:12px"><button type="button" class="primary" id="a-go">نتیجہ دیکھیں</button></div>
+      <div id="a-out" style="margin-top:10px"></div>
+    </div>
+  </div>
+</section>
 </main>
-<footer>دارلعلوم ذکریا اسلام آباد · ڈیمو ویب سائٹ، نمونہ ڈیٹا کے ساتھ · <a href="#staffapps">(اسٹاف: درخواستیں)</a></footer>
+<footer>دارلعلوم ذکریا اسلام آباد · ڈیمو ویب سائٹ، نمونہ ڈیٹا کے ساتھ · <a href="#admin">(اسٹاف: ایڈمن پینل)</a></footer>
 
 <script>
 // Pure calculation logic for the result system. No DOM here, so it can be tested.
@@ -1340,16 +1430,220 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
   });
 
   // ----- routing -----
-  var ROUTES = ['home', 'about', 'admission', 'result', 'news', 'contact', 'staffapps'];
+  var ROUTES = ['home', 'about', 'admission', 'result', 'news', 'risala', 'contact', 'staffapps', 'admin'];
   function route() {
     var h = (location.hash || '').replace('#', '');
     if (ROUTES.indexOf(h) < 0) h = 'home';
     document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + h); });
     document.querySelectorAll('[data-nav]').forEach(function (a) { if (a.getAttribute('data-nav') === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (h === 'staffapps') drawApps();
+    if (h === 'news') drawNews();
+    if (h === 'risala') drawRisala();
+    if (h === 'admin') drawAdmin();
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
+
+  // ----- site content stores (news / magazine / intro), device-local demo -----
+  var NEWS_KEY = 'natija-site-news-v1', RIS_KEY = 'natija-site-risala-v1', INTRO_KEY = 'natija-site-intro-v1';
+  var DEFAULT_INTRO = { ur: $('intro-ur').textContent.trim(), en: $('intro-en').textContent.trim(), ar: $('intro-ar').textContent.trim() };
+  function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function seedNews() {
+    if (localStorage.getItem(NEWS_KEY) !== null) return;
+    jset(NEWS_KEY, [
+      { id: 1, title: 'داخلے جاری ہیں', body: 'شعبہ قرآن اور شعبہ کتب میں نئے داخلے جاری ہیں۔ آن لائن فارم سے درخواست دیں۔', date: '', sample: true },
+      { id: 2, title: 'سہ ماہی امتحانات', body: 'سہ ماہی امتحان کے نتائج ویب سائٹ پر دیکھے جا سکتے ہیں۔', date: '', sample: true },
+      { id: 3, title: 'اطلاع برائے والدین', body: 'ماہانہ فیس کی ادائیگی کے بارے میں نمونہ اعلامیہ یہاں آئے گا۔', date: '', sample: true }
+    ]);
+  }
+  function drawNews() {
+    var list = jget(NEWS_KEY, []);
+    $('news-empty').hidden = !!list.length;
+    $('news-list').innerHTML = list.map(function (n) {
+      return '<li><b>' + esc(n.title) + ':</b> ' + esc(n.body) + ' <span class="news-date">' + (n.date ? esc(n.date) : '') + (n.sample ? ' (نمونہ)' : '') + '</span></li>';
+    }).join('');
+  }
+  function applyIntro() {
+    var t = jget(INTRO_KEY, null);
+    ['ur', 'en', 'ar'].forEach(function (k) {
+      var el = $('intro-' + k); if (!el) return;
+      var txt = t && t[k] ? t[k] : DEFAULT_INTRO[k];
+      el.innerHTML = esc(txt).replace(/\n/g, '<br>');
+      var badge = $('intro-' + k + '-sample'); if (badge) badge.hidden = !!(t && t[k]);
+    });
+  }
+  function openRisala(i) {
+    var m = jget(RIS_KEY, [])[i]; if (!m || !m.dataUrl) return;
+    var parts = m.dataUrl.split(','), mt = parts[0].match(/:(.*?);/), mime = mt ? mt[1] : 'application/pdf';
+    var bin = atob(parts[1]), arr = new Uint8Array(bin.length);
+    for (var j = 0; j < bin.length; j++) arr[j] = bin.charCodeAt(j);
+    window.open(URL.createObjectURL(new Blob([arr], { type: mime })), '_blank');
+  }
+  function drawRisala() {
+    var list = jget(RIS_KEY, []);
+    $('risala-empty').hidden = !!list.length;
+    $('risala-list').innerHTML = list.map(function (m, i) {
+      return '<div class="n-item m-item"><b>' + esc(m.title) + '</b> <span class="n-date">' + esc(m.month || '') + (m.sample ? ' (نمونہ)' : '') + ' · ' + m.sizeKB + 'KB</span><div class="n-act"><button type="button" class="mini" data-open="' + i + '">کھولیں</button></div></div>';
+    }).join('');
+  }
+  $('risala-list').addEventListener('click', function (e) {
+    var i = e.target.getAttribute && e.target.getAttribute('data-open'); if (i === null || i === undefined) return;
+    openRisala(Number(i));
+  });
+
+  // ----- admin panel (demo passcode 1234, device-local) -----
+  var ADM_FLAG = 'natija-admin-demo';
+  function drawAdmin() {
+    var on = sessionStorage.getItem(ADM_FLAG) === '1';
+    $('adm-gate').hidden = on; $('adm-main').hidden = !on;
+    if (on) { drawAdminNews(); drawAdminRisala(); drawAdminApps(); fillAdminSelects(); loadIntroForm(); }
+  }
+  $('adm-enter').addEventListener('click', function () {
+    if ($('adm-code').value.trim() === '1234') { sessionStorage.setItem(ADM_FLAG, '1'); $('adm-code').value = ''; msg($('adm-gate-msg'), '', ''); drawAdmin(); }
+    else msg($('adm-gate-msg'), 'پاس کوڈ درست نہیں۔ ڈیمو کوڈ 1234 ہے۔', 'err');
+  });
+  $('adm-code').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('adm-enter').click(); } });
+  $('adm-exit').addEventListener('click', function () { sessionStorage.removeItem(ADM_FLAG); drawAdmin(); location.hash = '#home'; });
+  document.querySelectorAll('.adm-tab[data-adm]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.adm-tab[data-adm]').forEach(function (x) { x.classList.toggle('active', x === b); });
+      document.querySelectorAll('.adm-pane').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== b.getAttribute('data-adm'); });
+    });
+  });
+
+  // --- notices ---
+  var editingNews = null;
+  function resetNewsForm() { editingNews = null; $('n-title').value = ''; $('n-body').value = ''; $('n-date').value = ''; $('n-cancel').hidden = true; }
+  function drawAdminNews() {
+    var list = jget(NEWS_KEY, []);
+    $('n-list').innerHTML = list.map(function (n, i) {
+      return '<div class="n-item"><b>' + esc(n.title) + '</b> <span class="n-date">' + esc(n.date || '') + (n.sample ? ' (نمونہ)' : '') + '</span><p style="margin:4px 0 0">' + esc(n.body) + '</p><div class="n-act"><button type="button" class="mini" data-edit="' + i + '">ترمیم</button><button type="button" class="mini danger" data-del="' + i + '">حذف</button></div></div>';
+    }).join('') || '<p class="note">کوئی اعلان نہیں۔</p>';
+  }
+  $('n-save').addEventListener('click', function () {
+    var title = C.cleanText($('n-title').value, 100), body = C.cleanText($('n-body').value, 500), date = $('n-date').value;
+    if (!title) return msg($('n-msg'), 'اعلان کا عنوان لکھیں۔', 'err');
+    if (!body) return msg($('n-msg'), 'اعلان کی تفصیل لکھیں۔', 'err');
+    var list = jget(NEWS_KEY, []);
+    if (editingNews !== null && list[editingNews]) { list[editingNews].title = title; list[editingNews].body = body; list[editingNews].date = date; list[editingNews].sample = false; }
+    else list.unshift({ id: Date.now(), title: title, body: body, date: date });
+    jset(NEWS_KEY, list);
+    resetNewsForm(); drawAdminNews(); drawNews();
+    msg($('n-msg'), 'اعلان محفوظ ہو گیا۔ "خبریں و اعلامیے" صفحے پر دیکھیں۔', 'ok');
+  });
+  $('n-cancel').addEventListener('click', function () { resetNewsForm(); msg($('n-msg'), '', ''); });
+  $('n-list').addEventListener('click', function (e) {
+    var list = jget(NEWS_KEY, []);
+    var ei = e.target.getAttribute && e.target.getAttribute('data-edit');
+    if (ei !== null && ei !== undefined) {
+      var n = list[Number(ei)]; if (!n) return;
+      editingNews = Number(ei); $('n-title').value = n.title; $('n-body').value = n.body; $('n-date').value = n.date || ''; $('n-cancel').hidden = false;
+      msg($('n-msg'), 'اعلان ترمیم کے لیے کھل گیا، بدل کر محفوظ کریں۔', ''); return;
+    }
+    var di = e.target.getAttribute && e.target.getAttribute('data-del');
+    if (di !== null && di !== undefined) {
+      list.splice(Number(di), 1); jset(NEWS_KEY, list); resetNewsForm(); drawAdminNews(); drawNews();
+      msg($('n-msg'), 'اعلان حذف ہو گیا۔', 'ok');
+    }
+  });
+
+  // --- magazine ---
+  function drawAdminRisala() {
+    var list = jget(RIS_KEY, []);
+    $('m-list').innerHTML = list.map(function (m, i) {
+      return '<div class="n-item"><b>' + esc(m.title) + '</b> <span class="n-date">' + esc(m.month || '') + ' · ' + m.sizeKB + 'KB</span><div class="n-act"><button type="button" class="mini" data-mopen="' + i + '">کھولیں</button><button type="button" class="mini danger" data-mdel="' + i + '">حذف</button></div></div>';
+    }).join('') || '<p class="note">ابھی کوئی رسالہ نہیں لگا۔</p>';
+  }
+  $('m-save').addEventListener('click', function () {
+    var f = $('m-file').files && $('m-file').files[0];
+    var title = C.cleanText($('m-title').value, 80), month = C.cleanText($('m-month').value, 40);
+    if (!title) return msg($('m-msg'), 'رسالے کا نام لکھیں۔', 'err');
+    if (!f) return msg($('m-msg'), 'PDF فائل منتخب کریں۔', 'err');
+    if (f.type !== 'application/pdf') return msg($('m-msg'), 'صرف PDF فائل لگائیں۔', 'err');
+    if (f.size > 2500 * 1024) return msg($('m-msg'), 'فائل بہت بڑی ہے۔ ڈیمو میں ۲.۵MB سے چھوٹی فائل رکھیں۔', 'err');
+    var rd = new FileReader();
+    rd.onload = function () {
+      var list = jget(RIS_KEY, []);
+      list.unshift({ id: Date.now(), title: title, month: month, fileName: f.name, sizeKB: Math.round(f.size / 1024), dataUrl: rd.result });
+      if (!jset(RIS_KEY, list)) return msg($('m-msg'), 'جگہ کم ہے۔ پرانا رسالہ حذف کر کے دوبارہ کوشش کریں۔', 'err');
+      $('m-title').value = ''; $('m-month').value = ''; $('m-file').value = '';
+      drawAdminRisala();
+      msg($('m-msg'), 'رسالہ لگ گیا۔ "ماہنامہ" صفحے پر دیکھیں۔', 'ok');
+    };
+    rd.readAsDataURL(f);
+  });
+  $('m-list').addEventListener('click', function (e) {
+    var oi = e.target.getAttribute && e.target.getAttribute('data-mopen');
+    if (oi !== null && oi !== undefined) { openRisala(Number(oi)); return; }
+    var di = e.target.getAttribute && e.target.getAttribute('data-mdel');
+    if (di !== null && di !== undefined) {
+      var list = jget(RIS_KEY, []); list.splice(Number(di), 1); jset(RIS_KEY, list); drawAdminRisala();
+      msg($('m-msg'), 'رسالہ حذف ہو گیا۔', 'ok');
+    }
+  });
+
+  // --- intro editor ---
+  function loadIntroForm() {
+    var t = jget(INTRO_KEY, DEFAULT_INTRO);
+    $('i-ur').value = t.ur || ''; $('i-en').value = t.en || ''; $('i-ar').value = t.ar || '';
+  }
+  $('i-save').addEventListener('click', function () {
+    var t = { ur: C.cleanText($('i-ur').value, 2000), en: C.cleanText($('i-en').value, 2000), ar: C.cleanText($('i-ar').value, 2000) };
+    if (!t.ur) return msg($('i-msg'), 'کم از کم اردو تعارف لکھیں۔', 'err');
+    jset(INTRO_KEY, t); applyIntro();
+    msg($('i-msg'), 'تعارف محفوظ ہو گیا۔ ہوم صفحے پر دیکھیں۔', 'ok');
+  });
+  $('i-reset').addEventListener('click', function () {
+    localStorage.removeItem(INTRO_KEY); loadIntroForm(); applyIntro();
+    msg($('i-msg'), 'نمونہ متن واپس آ گیا۔', 'ok');
+  });
+
+  // --- admission requests (with full detail) ---
+  var REQ_FIELDS = [ ['name', 'نام طالب علم'], ['father', 'ولدیت'], ['dob', 'تاریخ پیدائش'], ['cls', 'مطلوبہ درجہ'], ['year', 'سن داخلہ'], ['phone', 'موبائل (واٹس ایپ)'], ['phone2', 'فون'], ['cnic', 'شناختی کارڈ/ب فارم'], ['fcnic', 'شناختی کارڈ (غیر ملکی)'], ['address', 'مستقل پتہ'], ['pdist', 'ضلع'], ['pprov', 'صوبہ'], ['taddr', 'عارضی پتہ'], ['gname', 'سرپرست کا نام'], ['gfather', 'سرپرست کی ولدیت'], ['grel', 'رشتہ'], ['gmobile', 'سرپرست موبائل'], ['gcnic', 'سرپرست شناختی کارڈ'], ['gaddr', 'خط و کتابت پتہ'], ['pclass', 'گزشتہ درجہ'], ['proll', 'گزشتہ رول نمبر'], ['pmarks', 'حاصل نمبر'], ['prev', 'پچھلا ادارہ'], ['resident', 'رہائش'], ['aided', 'نوعیت'], ['nraddr', 'مقام رہائش کا پتہ'], ['cname', 'رابطہ شخص'], ['cmobile', 'رابطہ موبائل'] ];
+  function drawAdminApps() {
+    var list = apps();
+    $('adm-apps-empty').style.display = list.length ? 'none' : 'block';
+    $('adm-apps-table').querySelector('tbody').innerHTML = list.map(function (a, i) {
+      var det = '<tr class="det-row" data-det="' + i + '" hidden><td colspan="7"><div class="n-item">' +
+        REQ_FIELDS.map(function (f) { return a[f[0]] ? '<div><b>' + f[1] + ':</b> ' + esc(a[f[0]]) + '</div>' : ''; }).join('') + '</div></td></tr>';
+      return '<tr><td dir="ltr">' + esc(a.ref) + '</td><td>' + esc(a.name) + '</td><td>' + esc(a.father) + '</td><td>' + esc(a.cls) + '</td><td dir="ltr">' + esc(a.phone) + '</td><td>' + (STATUS[a.status] || '') + '</td>' +
+        '<td><button type="button" class="mini" data-det-btn="' + i + '">تفصیل</button> ' + (a.status === 'pending' ? '<button type="button" class="primary" data-ok="' + i + '">منظور کریں</button>' : '') + '</td></tr>' + det;
+    }).join('');
+  }
+  $('adm-apps-table').addEventListener('click', function (e) {
+    var tb = e.target.getAttribute && e.target.getAttribute('data-det-btn');
+    if (tb !== null && tb !== undefined) {
+      var row = document.querySelector('tr.det-row[data-det="' + tb + '"]'); if (row) row.hidden = !row.hidden; return;
+    }
+    var i = e.target.getAttribute && e.target.getAttribute('data-ok'); if (i === null || i === undefined) return;
+    var list = apps(); var a = list[Number(i)]; if (!a || a.status !== 'pending') return;
+    var d = loadDb();
+    var r = C.admitStudent(d, { name: a.name, father: a.father, cls: a.cls, adm: C.suggestAdmNo(d), roll: C.suggestRoll(d, a.cls), dob: a.dob, phone: a.phone, address: a.address, admittedOn: a.at });
+    if (!r.ok) { msg($('adm-apps-msg'), r.error, 'err'); return; }
+    saveDb(d); a.status = 'approved'; a.adm = r.student.adm; saveApps(list); drawAdminApps();
+    msg($('adm-apps-msg'), a.name + ' طلبہ فہرست میں شامل ہو گیا (داخلہ نمبر ' + r.student.adm + ')۔', 'ok');
+  });
+
+  // --- results viewer ---
+  function fillAdminSelects() {
+    var d = loadDb();
+    var es = $('a-exam'); es.innerHTML = '';
+    C.examList(d).forEach(function (e2) { es.appendChild(new Option(e2.name, e2.id)); });
+    var cs = $('a-class'); cs.innerHTML = '';
+    C.ensureClasses(d).forEach(function (c) { cs.appendChild(new Option(/^\d/.test(c) ? 'جماعت ' + c : c, c)); });
+  }
+  $('a-go').addEventListener('click', function () {
+    var d = loadDb(), ex = $('a-exam').value, cls = $('a-class').value;
+    var sheet = C.classSheet(cls, d.students || [], ex, d);
+    if (!sheet.rows.length) { $('a-out').innerHTML = '<p class="note">اس جماعت میں کوئی طالب علم نہیں۔</p>'; return; }
+    $('a-out').innerHTML = '<div class="table-wrap"><table><thead><tr><th>رول</th><th>نام</th><th>والد</th><th>حاصل</th><th>کل</th><th>فیصد</th><th>گریڈ</th><th>پوزیشن</th></tr></thead><tbody>' +
+      sheet.rows.map(function (r) {
+        return '<tr><td>' + esc(r.roll) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.father) + '</td><td>' + r.obt + '</td><td>' + r.max + '</td><td>' + (r.pct == null ? '—' : r.pct + '%') + '</td><td>' + esc(r.grade || '—') + '</td><td>' + (r.pos == null ? '—' : r.pos) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  });
+
+  seedNews(); applyIntro();
   seedIfEmpty(); fillSelects(); route();
 })();
 </script>
