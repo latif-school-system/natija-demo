@@ -49,31 +49,90 @@ table { width:100%; border-collapse:collapse; } th,td { border:1px solid var(--l
 .big { font-size:22px; font-weight:700; }
 footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10px 40px; }
 .stat-ok { color:var(--ok); font-weight:700; } .stat-bad { color:var(--bad); font-weight:700; }
+
+/* Deoband-style redesign: masthead, one-line menu bar, intro + tiles */
+.masthead { background:linear-gradient(180deg,#fbf8f1,#f1ebdd); border-bottom:1px solid var(--line); text-align:center; padding:18px 12px 14px; }
+.masthead .m-ur { font-size:40px; font-weight:700; color:var(--brand-dark); line-height:1.6; }
+.masthead .m-en { font-family:Georgia,'Times New Roman',serif; font-size:18px; letter-spacing:3px; text-transform:uppercase; color:#3a4750; direction:ltr; }
+.masthead .m-tag { display:inline-block; margin-top:4px; font-size:12px; background:var(--accent); color:#fff; padding:1px 10px; border-radius:99px; }
+.menubar { position:sticky; top:0; z-index:6; background:#15262e; display:flex; flex-wrap:nowrap; overflow-x:auto; justify-content:center; }
+.menubar a { color:#fff; text-decoration:none; padding:10px 16px; white-space:nowrap; min-height:44px; display:inline-flex; align-items:center; font-size:16px; border-inline-start:1px solid rgba(255,255,255,.08); }
+.menubar a[aria-current="page"] { background:var(--brand); font-weight:700; }
+.menubar a.staff { background:var(--accent); }
+.home-grid { display:grid; gap:14px; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:start; }
+@media (max-width:820px){ .home-grid { grid-template-columns:minmax(0,1fr); } }
+.lang-tabs { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+.lang-tab { min-height:40px; padding:4px 18px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+.lang-tab.active { background:var(--brand-dark); color:#fff; border-color:var(--brand-dark); font-weight:700; }
+.lang-text p { margin:6px 0; }
+.tiles { display:grid; gap:10px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.tile { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 10px; text-align:center; text-decoration:none; color:var(--ink); display:flex; flex-direction:column; gap:2px; align-items:center; box-shadow:0 1px 2px rgba(20,40,50,.06); }
+.tile:hover { box-shadow:0 3px 10px rgba(20,40,50,.14); }
+.tile .t-ic { font-size:26px; }
+.tile .t-ur { font-weight:700; color:var(--brand-dark); font-size:17px; }
+.tile .t-en { font-size:12.5px; color:var(--muted); direction:ltr; }
+.news-list { margin:0; padding-inline-start:20px; }
+.news-list li { margin-bottom:10px; }
+.news-date { font-size:13px; color:var(--muted); }
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand">دارلعلوم ذکریا اسلام آباد <span class="tag">ڈیمو</span></div>
-  <nav class="nav" aria-label="مینو">
-    <a href="#home" data-nav="home">ہوم</a>
-    <a href="#about" data-nav="about">تعارف</a>
-    <a href="#admission" data-nav="admission">آن لائن داخلہ</a>
-    <a href="#result" data-nav="result">نتیجہ دیکھیں</a>
-    <a href="#contact" data-nav="contact">رابطہ</a>
-    <a href="index.html" class="staff">اسٹاف لاگ ان ◂</a>
-  </nav>
+<header class="masthead">
+  <div class="m-ur">دارلعلوم ذکریا اسلام آباد</div>
+  <div class="m-en">Darul Uloom Zakariya Islamabad</div>
+  <span class="m-tag">ڈیمو</span>
 </header>
+<nav class="menubar" aria-label="مینو">
+  <a href="#home" data-nav="home">ہوم</a>
+  <a href="#about" data-nav="about">تعارف</a>
+  <a href="#admission" data-nav="admission">آن لائن داخلہ</a>
+  <a href="#result" data-nav="result">نتائج</a>
+  <a href="#news" data-nav="news">خبریں و اعلامیے</a>
+  <a href="#contact" data-nav="contact">رابطہ</a>
+  <a href="index.html" class="staff">اسٹاف لاگ ان ◂</a>
+</nav>
 <main>
 <section id="view-home" class="view">
-  <div class="hero">
-    <div class="name">دارلعلوم ذکریا اسلام آباد</div>
-    <p>دینی و عصری تعلیم کا مرکز · بستی انوار مدینہ، ڈی-15، اسلام آباد</p>
-    <div class="btns"><a class="btn" href="#admission">آن لائن داخلہ فارم</a><a class="btn" href="#result">نتیجہ دیکھیں</a></div>
+  <div class="home-grid">
+    <div class="panel lang-block">
+      <h2>مدرسے کا تعارف</h2>
+      <div class="lang-tabs" role="tablist" aria-label="زبان منتخب کریں">
+        <button type="button" class="lang-tab active" data-lang="ur" role="tab">اردو</button>
+        <button type="button" class="lang-tab" data-lang="en" role="tab">English</button>
+        <button type="button" class="lang-tab" data-lang="ar" role="tab">العربية</button>
+      </div>
+      <div class="lang-text" data-lang-text="ur">
+        <span class="sample">نمونہ متن، اصل تعارف بعد میں لگے گا</span>
+        <p>دارلعلوم ذکریا اسلام آباد دینی و عصری تعلیم کا ایک مرکز ہے جہاں شعبہ قرآن (حفظ، تجوید، ناظرہ)، شعبہ کتب (درس نظامی) اور اسکول کی جماعتیں پڑھائی جاتی ہیں۔ جو متن آپ دیں گے وہ یہاں لگا دیا جائے گا۔</p>
+      </div>
+      <div class="lang-text" data-lang-text="en" dir="ltr" hidden>
+        <span class="sample">Sample text</span>
+        <p>Darul Uloom Zakariya Islamabad is a centre of religious and modern education, with Quran (Hifz, Tajweed, Nazra), Dars-e-Nizami and school classes. The real introduction will be placed here as provided by the institute.</p>
+      </div>
+      <div class="lang-text" data-lang-text="ar" hidden>
+        <span class="sample">نص تجريبي</span>
+        <p>دار العلوم زكريا إسلام آباد مركز للتعليم الديني والعصري، تُدرَّس فيه القرآن الكريم (الحفظ والتجويد والناظرة) والدرس النظامي والصفوف المدرسية. سيُوضع هنا التعريف الحقيقي كما يصل من المعهد.</p>
+      </div>
+      <a href="#about">مزید پڑھیں ◂</a>
+    </div>
+    <div class="tiles">
+      <a class="tile" href="#admission"><span class="t-ic">📝</span><span class="t-ur">آن لائن داخلہ</span><span class="t-en">Online Admission</span></a>
+      <a class="tile" href="#result"><span class="t-ic">📊</span><span class="t-ur">نتائج امتحانات</span><span class="t-en">Exam Results</span></a>
+      <a class="tile" href="#news"><span class="t-ic">📰</span><span class="t-ur">خبریں و اعلامیے</span><span class="t-en">News &amp; Notices</span></a>
+      <a class="tile" href="#about"><span class="t-ic">📖</span><span class="t-ur">قواعد داخلہ</span><span class="t-en">Admission Rules</span></a>
+      <a class="tile" href="#contact"><span class="t-ic">📞</span><span class="t-ur">رابطہ</span><span class="t-en">Contact</span></a>
+      <a class="tile" href="index.html"><span class="t-ic">💻</span><span class="t-ur">اسٹاف لاگ ان</span><span class="t-en">Staff Login</span></a>
+    </div>
   </div>
-  <div class="cards">
-    <div class="panel"><h2>مدرسے کا تعارف</h2><p class="note">نمونہ متن: یہاں مدرسے کا مختصر تعارف آئے گا۔ جو متن آپ دیں گے وہ لگا دیا جائے گا۔</p><a href="#about">مزید پڑھیں ◂</a></div>
-    <div class="panel"><h2>آن لائن داخلہ</h2><p class="note">گھر بیٹھے داخلے کی درخواست دیں۔ مدرسے کا عملہ اسے دیکھ کر منظور کرتا ہے۔</p><a href="#admission">درخواست دیں ◂</a></div>
-    <div class="panel"><h2>نتیجہ</h2><p class="note">داخلہ یا رول نمبر لکھ کر اپنا نتیجہ دیکھیں۔</p><a href="#result">نتیجہ دیکھیں ◂</a></div>
+</section>
+<section id="view-news" class="view">
+  <h1>خبریں و اعلامیے</h1>
+  <div class="panel"><span class="sample">نمونہ اعلامیے، اصل خبریں بعد میں لگیں گی</span>
+    <ul class="news-list">
+      <li><b>داخلے جاری ہیں:</b> شعبہ قرآن اور شعبہ کتب میں نئے داخلے جاری ہیں۔ آن لائن فارم سے درخواست دیں۔ <span class="news-date">(نمونہ)</span></li>
+      <li><b>سہ ماہی امتحانات:</b> سہ ماہی امتحان کے نتائج ویب سائٹ پر دیکھے جا سکتے ہیں۔ <span class="news-date">(نمونہ)</span></li>
+      <li><b>اطلاع برائے والدین:</b> ماہانہ فیس کی ادائیگی کے بارے میں نمونہ اعلامیہ یہاں آئے گا۔ <span class="news-date">(نمونہ)</span></li>
+    </ul>
   </div>
 </section>
 
@@ -82,6 +141,7 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
   <div class="panel"><span class="sample">نمونہ متن، اصل متن بعد میں لگے گا</span>
     <p>دارلعلوم ذکریا اسلام آباد ایک دینی تعلیمی ادارہ ہے۔ یہاں شعبہ قرآن (حفظ، تجوید، ناظرہ)، شعبہ کتب (درس نظامی) اور عصری تعلیم کی کلاسیں ہیں۔</p>
     <p>قیام کا سال، اساتذہ، نصاب اور دیگر تفصیل یہاں شامل کی جائے گی۔</p></div>
+  <div class="panel"><h2>قواعد داخلہ <span class="sample">نمونہ</span></h2><ul><li>داخلہ فارم مکمل بھر کر جمع کرانا لازم ہے۔</li><li>سن داخلے کے تقاضے جماعت کے مطابق ہیں۔</li><li>دستاویزات کی فہرست داخلہ فارم کے آخر میں درج ہے۔</li></ul></div>
   <div class="panel"><h2>شعبے</h2><ul><li>شعبہ قرآن: حفظ، تجوید، ناظرہ</li><li>شعبہ کتب: درس نظامی</li><li>اسکول کی کلاسیں</li></ul></div>
 </section>
 
@@ -1240,6 +1300,15 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
   window.addEventListener('hashchange', route);
   seedIfEmpty(); fillSelects(); route();
 })();
+</script>
+
+<script>
+document.querySelectorAll('.lang-tab').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('.lang-tab').forEach(function (x) { x.classList.toggle('active', x === b); });
+    document.querySelectorAll('[data-lang-text]').forEach(function (t) { t.hidden = t.getAttribute('data-lang-text') !== b.getAttribute('data-lang'); });
+  });
+});
 </script>
 </body>
 </html>
