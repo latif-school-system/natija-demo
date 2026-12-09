@@ -215,6 +215,17 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
     <div style="margin-top:12px"><button type="submit" class="primary" id="f-send">درخواست جمع کرائیں</button></div>
     <p class="msg" id="f-msg" role="status"></p>
   </form>
+
+  <div class="panel" id="app-status">
+    <h2>اپنی درخواست کی حالت دیکھیں</h2>
+    <p class="note">جمع کرانے کے بعد ملنے والا حوالہ نمبر (مثلاً <span dir="ltr">APP-0001</span>) اور فارم میں دیا گیا موبائل نمبر لکھیں۔</p>
+    <div class="form-grid">
+      <label>حوالہ نمبر<input id="s-ref" dir="ltr" placeholder="APP-0001" autocomplete="off"></label>
+      <label>موبائل نمبر<input id="s-phone" dir="ltr" inputmode="tel" autocomplete="off"></label>
+    </div>
+    <div style="margin-top:12px"><button type="button" class="primary" id="s-go">حالت دیکھیں</button></div>
+    <div id="s-out"></div>
+  </div>
 </section>
 
 <section id="view-result" class="view">
@@ -1420,7 +1431,27 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
     a.ref = 'APP-' + String(list.length + 1).padStart(4, '0'); a.status = 'pending'; a.at = new Date().toISOString().slice(0, 10);
     list.push(a); saveApps(list);
     $('app-form').reset(); fillSelects(); drawAdmissionWindow();
-    msg($('f-msg'), 'درخواست جمع ہو گئی۔ آپ کا حوالہ نمبر: ' + a.ref + '۔ مدرسے کا عملہ رابطہ کرے گا۔', 'ok');
+    msg($('f-msg'), 'درخواست جمع ہو گئی۔ آپ کا حوالہ نمبر: ' + a.ref + '۔ اس نمبر سے آپ نیچے "اپنی درخواست کی حالت دیکھیں" میں حالت معلوم کر سکتے ہیں۔', 'ok');
+  });
+
+  $('s-go').addEventListener('click', function () {
+    var ref = ($('s-ref').value || '').trim().toUpperCase();
+    var ph = ($('s-phone').value || '').replace(/[^0-9]/g, '');
+    var out = $('s-out');
+    if (!ref) { out.innerHTML = '<p class="stat-bad">حوالہ نمبر لکھیں (مثلاً APP-0001)۔</p>'; return; }
+    var a = apps().filter(function (x) { return String(x.ref).toUpperCase() === ref; })[0];
+    if (!a) { out.innerHTML = '<p class="stat-bad">یہ حوالہ نمبر نہیں ملا۔ حوالہ نمبر وہی لکھیں جو جمع کرانے کے بعد ملا تھا۔</p>'; return; }
+    var ph2 = String(a.phone || '').replace(/[^0-9]/g, '');
+    if (ph && ph2 && ph.slice(-10) !== ph2.slice(-10)) { out.innerHTML = '<p class="stat-bad">حوالہ نمبر اور موبائل نمبر آپس میں نہیں ملتے۔</p>'; return; }
+    var stt = STATUS[a.status] || 'زیر غور';
+    var cls = a.status === 'approved' ? 'stat-ok' : (a.status === 'rejected' ? 'stat-bad' : '');
+    var extra = a.status === 'approved'
+      ? '<p class="note">آپ کا داخلہ منظور ہو گیا ہے۔ داخلہ نمبر: <b dir="ltr">' + esc(a.adm || '—') + '</b>۔ رجسٹریشن کے لیے مدرسے کے دفتر سے رابطہ کریں۔</p>'
+      : a.status === 'rejected'
+        ? '<p class="note">آپ کی درخواست مسترد ہو گئی ہے۔' + (a.reason ? ' وجہ: ' + esc(a.reason) : '') + ' تفصیل کے لیے دفتر سے رابطہ کریں۔</p>'
+        : '<p class="note">آپ کی درخواست زیرِ غور ہے۔ منظوری یا مسترد ہونے پر یہیں حالت تبدیل ہو جائے گی۔</p>';
+    out.innerHTML = '<div style="margin-top:14px"><p class="' + cls + '"><b>حالت: ' + esc(stt) + '</b></p>' +
+      '<p class="note">حوالہ نمبر <span dir="ltr">' + esc(a.ref) + '</span> · ' + esc(a.name) + ' ولد ' + esc(a.father || '—') + ' · ' + esc(a.cls || '') + ' · تاریخ ' + esc(a.at || '') + '</p>' + extra + '</div>';
   });
 
   // ----- result check -----
@@ -1440,7 +1471,7 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
   });
 
   // ----- staff: pending applications (demo, no login yet) -----
-  var STATUS = { pending: 'زیر غور', approved: 'منظور' };
+  var STATUS = { pending: 'زیر غور', approved: 'منظور', rejected: 'مسترد' };
   function drawApps() {
     var list = apps();
     $('apps-table').querySelector('tbody').innerHTML = list.map(function (a, i) {
