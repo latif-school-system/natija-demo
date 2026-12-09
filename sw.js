@@ -1,5 +1,5 @@
 /* Natija System demo — offline cache for the installed (PWA) version. */
-var CACHE = 'natija-v4';
+var CACHE = 'natija-v5';
 var ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
