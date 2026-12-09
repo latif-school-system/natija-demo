@@ -4500,9 +4500,23 @@ else setTimeout(boot,0);
     ((db && db.classes) || []).forEach(function (c) { if (list.indexOf(c) < 0) list.push(c); });
     return list;
   }
-  function nextClassOf(order, cls) {
-    var i = order.indexOf(cls);
-    if (i >= 0 && i < order.length - 1) return order[i + 1];
+  // اگلی جماعت اسی شعبے (اسکول / قرآن / کتب / دیگر) کی فہرست میں تلاش ہوتی ہے،
+  // ورنہ اسکول کی آخری جماعت کتب کے درجے میں چلی جاتی۔
+  function groupOrderOf(db, cls) {
+    var tabs = (db && db.classTabs) || null;
+    if (tabs) {
+      var keys = ['school', 'quran', 'kutub', 'other'];
+      for (var i = 0; i < keys.length; i++) {
+        var list = tabs[keys[i]] || [];
+        if (list.indexOf(cls) >= 0) return list;
+      }
+    }
+    return (db && db.classes) || [];
+  }
+  function nextClassOf(db, cls) {
+    var list = groupOrderOf(db, cls);
+    var i = list.indexOf(cls);
+    if (i >= 0 && i < list.length - 1) return list[i + 1];
     var m = /^جماعت\s+(.+)$/.exec(String(cls));
     if (m) {
       var j = URDU_ORD.indexOf(m[1]);
@@ -4558,7 +4572,7 @@ else setTimeout(boot,0);
         return {
           n: s.name, f: s.father || '', cls: s.cls, roll: s.roll || '', adm: s.adm || '',
           out: rep ? 'repeat' : 'promote',
-          next: rep ? s.cls : nextClassOf(order, s.cls)
+          next: rep ? s.cls : nextClassOf(db, s.cls)
         };
       }),
       fees: {
@@ -4583,7 +4597,7 @@ else setTimeout(boot,0);
     // طلبہ کی ترقی، حاضری اور امتحانات صاف
     students.forEach(function (s) {
       s.prevCls = s.cls;
-      if (!(failMap && failMap[s.id])) s.cls = nextClassOf(order, s.cls);
+      if (!(failMap && failMap[s.id])) s.cls = nextClassOf(db, s.cls);
     });
     db.attendance = {};
     db.exams = [];
@@ -4611,7 +4625,7 @@ else setTimeout(boot,0);
       snapshot: {
         closedAt: '2026-03-19', sample: true, classes: order.slice(),
         students: names.map(function (s, i) {
-          return { n: s.name, f: s.father || '', cls: s.cls, roll: s.roll || String(i + 1), adm: s.adm || ('S-1446-' + (i + 1)), out: i === 2 ? 'repeat' : 'promote', next: i === 2 ? s.cls : nextClassOf(order, s.cls) };
+          return { n: s.name, f: s.father || '', cls: s.cls, roll: s.roll || String(i + 1), adm: s.adm || ('S-1446-' + (i + 1)), out: i === 2 ? 'repeat' : 'promote', next: i === 2 ? s.cls : nextClassOf(db, s.cls) };
         }),
         fees: { count: 240, total: 288000, rows: [] },
         att: { days: 196, p: 9400, a: 420, l: 130 },
@@ -4659,7 +4673,7 @@ else setTimeout(boot,0);
     var nid = nextYearId(cur.id);
 
     var promoRows = students.map(function (s) {
-      var nx = nextClassOf(order, s.cls);
+      var nx = nextClassOf(db, s.cls);
       return '<tr data-sid="' + s.id + '"><td class="name">' + esc(s.name) + (s.father ? ' <span class="note">ولد ' + esc(s.father) + '</span>' : '') + '</td>' +
         '<td>' + esc(D.classLabel(s.cls)) + '</td>' +
         '<td class="nx">' + esc(D.classLabel(nx)) + '</td>' +
@@ -4698,7 +4712,7 @@ else setTimeout(boot,0);
         if (!tr) return;
         var s = students.filter(function (x) { return String(x.id) === String(sid); })[0];
         if (!s) return;
-        tr.querySelector('.nx').textContent = cb.checked ? D.classLabel(s.cls) + ' (رہے گا)' : D.classLabel(nextClassOf(order, s.cls));
+        tr.querySelector('.nx').textContent = cb.checked ? D.classLabel(s.cls) + ' (رہے گا)' : D.classLabel(nextClassOf(db, s.cls));
       });
     });
 
