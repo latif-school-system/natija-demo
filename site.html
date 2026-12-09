@@ -91,6 +91,12 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
 .n-date { font-size:12px; color:#777; }
 .m-item a { margin-inline-end:10px; }
 .sample[hidden] { display:none; }
+.photo-top{display:flex;gap:14px;align-items:flex-start;margin:2px 0 14px;padding:10px;border:1px solid #e2e6ea;border-radius:12px;background:#fbfcfd}
+.photo-box{width:104px;height:132px;border:2px dashed #b9c2cb;border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#5b6772;cursor:pointer;overflow:hidden;flex:0 0 auto;background:#fff;line-height:1.5}
+.photo-box:hover{border-color:#1f5c4a}
+.photo-box img{width:100%;height:100%;object-fit:cover}
+.photo-hint{font-size:13px;color:#44505a;line-height:1.7}
+.photo-hint b{display:block;font-size:14px;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -165,6 +171,18 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
   <div id="adm-window-note"></div>
   <form id="app-form" class="panel" novalidate>
     <p class="note">یہ وہی داخلہ فارم ہے جو مدرسے کے درس نظامی فارم پر ہے۔ ستارے والے خانے ضروری ہیں۔ جمع کرانے کے بعد مدرسہ عملہ درخواست دیکھ کر منظور کرتا ہے۔ یہ داخلے کی منظوری نہیں، صرف درخواست ہے۔</p>
+    <div class="photo-top">
+      <label class="photo-box" for="f-photo" title="تصویر لگانے کے لیے دبائیں">
+        <span id="f-photo-txt">📷<br>تصویر لگائیں<br><small>(دبائیں)</small></span>
+        <img id="f-photo-img" alt="طالب علم کی تصویر" hidden>
+      </label>
+      <div class="photo-hint">
+        <b>طالب علم کی تصویر</b>
+        تصویر لگانا اختیاری ہے۔ خانے پر دبائیں، پھر کیمرہ یا گیلری سے تصویر چنیں۔ یہی تصویر داخلہ فارم اور آئی ڈی کارڈ پر لگے گی۔
+        <div><button type="button" id="f-photo-clear" hidden style="margin-top:6px;font-family:var(--urdu);font-size:13px;border:1px solid #e2b3b3;color:#a11;background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer">تصویر ہٹائیں</button></div>
+      </div>
+      <input id="f-photo" type="file" accept="image/*" hidden>
+    </div>
     <div class="form-grid">
       <div class="fsec">۱۔ طالب علم کی معلومات</div>
       <label>نام طالب علم <span class="req">*</span><input id="f-name" autocomplete="off"></label>
@@ -176,8 +194,6 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
       <label>فون نمبر<input id="f-phone2" dir="ltr" inputmode="tel" autocomplete="off"></label>
       <label>شناختی کارڈ / ب فارم نمبر (ملکی)<input id="f-cnic" dir="ltr" inputmode="numeric" maxlength="15" autocomplete="off" placeholder="13 ہندسے"></label>
       <label>شناختی کارڈ نمبر (غیر ملکی)<input id="f-fcnic" dir="ltr" autocomplete="off"></label>
-      <label class="wide">طالب علم کی تصویر (اختیاری — داخلہ فارم اور آئی ڈی کارڈ پر لگے گی)<input id="f-photo" type="file" accept="image/*"></label>
-      <div class="wide" id="f-photo-prev"></div>
 
       <div class="fsec">۲۔ پتہ</div>
       <label class="wide">مستقل پتہ <span class="req">*</span><textarea id="f-addr"></textarea></label>
@@ -1421,13 +1437,21 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
     fr.onerror = function () { cb(''); };
     fr.readAsDataURL(file);
   }
+  function showPhoto() {
+    var img = $('f-photo-img'), txt = $('f-photo-txt'), clr = $('f-photo-clear');
+    if (photoData) { img.src = photoData; img.hidden = false; txt.hidden = true; if (clr) clr.hidden = false; }
+    else { img.removeAttribute('src'); img.hidden = true; txt.hidden = false; if (clr) clr.hidden = true; }
+  }
   $('f-photo').addEventListener('change', function () {
-    var f = this.files && this.files[0], pv = $('f-photo-prev');
-    if (!f) { photoData = ''; pv.innerHTML = ''; return; }
+    var f = this.files && this.files[0];
+    if (!f) { photoData = ''; showPhoto(); return; }
     shrinkPhoto(f, function (d) {
-      photoData = d;
-      pv.innerHTML = d ? '<img src="' + d + '" alt="تصویر" style="max-width:110px;max-height:140px;border:1px solid #ccc;border-radius:8px;margin-top:4px">' : '<p class="stat-bad">یہ تصویر نہیں کھل سکی، دوسری تصویر آزمائیں۔</p>';
+      photoData = d; showPhoto();
+      if (!d) msg($('f-msg'), 'یہ تصویر نہیں کھل سکی، دوسری تصویر آزمائیں۔', 'err');
     });
+  });
+  $('f-photo-clear').addEventListener('click', function (e) {
+    e.preventDefault(); photoData = ''; $('f-photo').value = ''; showPhoto();
   });
   $('app-form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -1458,7 +1482,7 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
     var list = apps();
     a.ref = 'APP-' + String(list.length + 1).padStart(4, '0'); a.status = 'pending'; a.at = new Date().toISOString().slice(0, 10);
     list.push(a); saveApps(list);
-    $('app-form').reset(); photoData = ''; $('f-photo-prev').innerHTML = ''; fillSelects(); drawAdmissionWindow();
+    $('app-form').reset(); photoData = ''; showPhoto(); fillSelects(); drawAdmissionWindow();
     msg($('f-msg'), 'درخواست جمع ہو گئی۔ آپ کا حوالہ نمبر: ' + a.ref + '۔ اس نمبر سے آپ نیچے "اپنی درخواست کی حالت دیکھیں" میں حالت معلوم کر سکتے ہیں۔', 'ok');
   });
 
