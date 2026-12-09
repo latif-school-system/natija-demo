@@ -2798,7 +2798,410 @@ table.marks th { background: #f4f4f4; }
       try { return Array.prototype.map.call(ss.cssRules, function (r) { return r.cssText; }).join('\n'); } catch (e) { return ''; }
     }).join('\n');
     var html = '<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
-      '<head><meta charset="utf-8"><title>نتیجہ کارڈ</title><style>' + css + '</style></head><body dir="rtl">' + card.outerHTML + '</body></html>';
+      '<head><meta charset="utf-8"><title>نتیجہ کارڈ</title><style>' + css + '</style></head><body dir="rtl">' + card.outerHTML + '<style>
+.whint{background:#fff8e1;border:1px solid #f0e0a8;border-radius:10px;padding:10px 12px;font-size:15px;margin:0 0 12px;color:#5b4a12;line-height:1.9}
+.wtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.wtabs button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 16px;font-family:var(--urdu);font-size:15px;cursor:pointer;min-height:38px}
+.wtabs button.on{background:var(--brand-dark);color:#fff;border-color:var(--brand-dark)}
+.witem{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:#fff}
+.witem b{font-size:16px}
+.wthumb{max-height:60px;max-width:110px;border:1px solid var(--line);border-radius:6px;margin-inline-start:8px;vertical-align:middle}
+.wacts{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.wacts button{font-family:var(--urdu);font-size:14px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;min-height:34px}
+.wacts button.danger{color:#a11;border-color:#e2b3b3}
+.who{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.who select{font-family:var(--urdu);font-size:14px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.wlock{max-width:560px;margin:30px auto;text-align:center}
+</style>
+<script>
+/* ================= Website admin inside the software (demo) =================
+   Same device storage as the public site, so whatever is saved here shows on
+   the website. Visible only to the admin role or a user given the "ویب سائٹ ایڈمن"
+   permission on the صارفین screen. */
+(function () {
+  'use strict';
+  var D = window.Demo;
+  if (!D) return;
+  var esc = D.esc;
+  function $(id) { return document.getElementById(id); }
+  function msg(el, t, kind) { if (!el) return; el.textContent = t; el.className = 'msg ' + (kind || ''); }
+
+  var MAIN_KEY = 'islamicschool-preview-v1';
+  var NEWS_KEY = 'natija-site-news-v1', RIS_KEY = 'natija-site-risala-v1', INTRO_KEY = 'natija-site-intro-v1',
+      APPS_KEY = 'islamicschool-applications-v1', ADM_CFG = 'natija-site-adm-v1', CUR_USER = 'natija-current-user-v1';
+
+  function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function mainDb() { return D.readMain() || {}; }
+  function saveMain(db) { try { localStorage.setItem(MAIN_KEY, JSON.stringify(db)); return true; } catch (e) { return false; } }
+  function classList() { return (mainDb().classes || []).slice(); }
+  function apps() { return jget(APPS_KEY, []); }
+  function saveApps(a) { return jset(APPS_KEY, a); }
+  function clean(s, n) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, n || 300); }
+  function label(cls) { return /^\d/.test(cls) ? 'جماعت ' + cls : cls; }
+
+  /* ---------- demo current user + permission ---------- */
+  function allUsers() { return (D.loadDemo().users || []); }
+  function curUser() {
+    var us = allUsers(), id = jget(CUR_USER, null);
+    var u = us.filter(function (x) { return x.id === id; })[0];
+    if (!u) { u = us.filter(function (x) { return x.role === 'admin' && x.active; })[0] || us[0]; if (u) jset(CUR_USER, u.id); }
+    return u;
+  }
+  function roleLabel(u) {
+    var m = { admin: 'ایڈمن', teacher: 'استاد', staff: 'عملہ', parent: 'والدین' };
+    return (u && (u.roleLabel || m[u.role] || u.role)) || '—';
+  }
+  function canSite() {
+    var u = curUser();
+    if (!u || !u.active) return false;
+    if (u.role === 'admin') return true;
+    return (u.perms || []).indexOf('website') >= 0;
+  }
+
+  /* ---------- header: who is using the software (demo) ---------- */
+  function buildWho() {
+    var row = document.querySelector('.top-row');
+    if (!row || $('who-sel')) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'who';
+    wrap.innerHTML = '<span>صارف:</span><select id="who-sel" aria-label="موجودہ صارف"></select>';
+    row.appendChild(wrap);
+    $('who-sel').addEventListener('change', function () {
+      jset(CUR_USER, Number($('who-sel').value));
+      applyNav();
+      var h = location.hash.replace(/^#demo-/, '');
+      if (D.views[h]) D.go(h); else D.go('dashboard');
+    });
+    fillWho();
+  }
+  function fillWho() {
+    var sel = $('who-sel'); if (!sel) return;
+    var u = curUser();
+    sel.innerHTML = allUsers().map(function (x) {
+      return '<option value="' + x.id + '"' + (u && x.id === u.id ? ' selected' : '') + '>' + esc(x.name) + ' — ' + esc(roleLabel(x)) + (x.active ? '' : ' (غیر فعال)') + '</option>';
+    }).join('');
+  }
+  function applyNav() {
+    var a = document.querySelector('[data-demo="website"]');
+    if (a) a.style.display = canSite() ? '' : 'none';
+  }
+
+  /* ---------- seeds (same sample notices as the public site) ---------- */
+  function seedNews() {
+    if (localStorage.getItem(NEWS_KEY) !== null) return;
+    jset(NEWS_KEY, [
+      { id: 1, title: 'داخلے جاری ہیں', body: 'شعبہ قرآن اور شعبہ کتب میں نئے داخلے جاری ہیں۔ آن لائن فارم سے درخواست دیں۔', date: '', sample: true },
+      { id: 2, title: 'سہ ماہی امتحانات', body: 'سہ ماہی امتحان کے نتائج ویب سائٹ پر دیکھے جا سکتے ہیں۔', date: '', sample: true },
+      { id: 3, title: 'اطلاع برائے والدین', body: 'ماہانہ فیس کی ادائیگی کے بارے میں نمونہ اعلامیہ یہاں آئے گا۔', date: '', sample: true }
+    ]);
+  }
+
+  /* ---------- admission settings (shared with the public form) ---------- */
+  function todayIso() { return D.today(); }
+  function daysFromNowIso(n) { return D.iso(D.addDays(n)); }
+  function admCfg() {
+    var c = jget(ADM_CFG, null);
+    if (c && typeof c === 'object') { c.limits = c.limits || {}; return c; }
+    var cls = classList(), limits = {};
+    if (cls.length) limits[cls[0]] = 50;
+    c = { open: true, from: todayIso(), to: daysFromNowIso(60), limits: limits };
+    jset(ADM_CFG, c);
+    return c;
+  }
+  function seatsUsed(cls) { return apps().filter(function (a) { return a.cls === cls; }).length; }
+
+  /* ---------- section ---------- */
+  var TAB = 'news';
+  var editingNews = null;
+
+  D.register('website', 'ایڈمن پنل', '🌐', function (sec) { draw(sec); });
+
+  function draw(sec) {
+    fillWho();
+    if (!canSite()) {
+      sec.innerHTML = D.headerHTML('ایڈمن پنل — ویب سائٹ') +
+        '<div class="panel wlock"><h3>اس حصے کی اجازت نہیں</h3>' +
+        '<p class="note">یہ حصہ صرف ایڈمن کے لیے ہے، یا اُس صارف کے لیے جسے ایڈمن نے اجازت دی ہو۔ اجازت "صارفین" والے صفحے سے دی جاتی ہے (اجازت کا نام: ویب سائٹ ایڈمن)۔</p>' +
+        '<p class="note">ابھی آپ: ' + esc((curUser() || {}).name || '—') + ' — ' + esc(roleLabel(curUser())) + '</p></div>';
+      return;
+    }
+    sec.innerHTML = D.headerHTML('ایڈمن پنل — ویب سائٹ', 'اعلامیے، ماہنامہ، تعارف، داخلہ کی ترتیبات اور داخلہ درخواستیں — یہی مواد ویب سائٹ پر نظر آتا ہے۔') +
+      '<div class="panel">' +
+      '<div class="wtabs" id="w-tabs">' +
+      tabBtn('news', 'اعلامیے') + tabBtn('risala', 'ماہنامہ') + tabBtn('intro', 'تعارف') +
+      tabBtn('admcfg', 'داخلہ کی ترتیبات') + tabBtn('apps', 'داخلہ درخواستیں') +
+      '</div><div id="w-pane"></div></div>';
+    var tabs = $('w-tabs');
+    if (tabs) tabs.addEventListener('click', function (e) {
+      var t = e.target && e.target.getAttribute && e.target.getAttribute('data-wtab');
+      if (!t) return;
+      TAB = t; editingNews = null; draw(sec);
+    });
+    var pane = $('w-pane');
+    if (TAB === 'news') paneNews(pane);
+    else if (TAB === 'risala') paneRisala(pane);
+    else if (TAB === 'intro') paneIntro(pane);
+    else if (TAB === 'admcfg') paneAdmCfg(pane);
+    else paneApps(pane);
+  }
+  function tabBtn(k, t) { return '<button type="button" data-wtab="' + k + '"' + (TAB === k ? ' class="on"' : '') + '>' + esc(t) + '</button>'; }
+
+  /* ---------- notices ---------- */
+  function paneNews(pane) {
+    seedNews();
+    pane.innerHTML = '<p class="whint">💡 نیا اعلان لکھیں، چاہیں تو اشتہار کی تصویر ساتھ لگائیں، اور "محفوظ کریں" دبائیں۔ یہ ویب سائٹ کے "خبریں و اعلامیے" صفحے پر فوراً نظر آئے گا۔ پرانا اعلان "ترمیم" سے بدلیں، تصویر "تصویر ہٹائیں" سے الگ ہٹائیں۔</p>' +
+      '<div class="form-grid">' +
+      '<label>اعلان کا عنوان<input id="w-n-title" autocomplete="off" placeholder="مثلاً داخلے جاری ہیں"></label>' +
+      '<label>تاریخ<input id="w-n-date" type="date"></label>' +
+      '<label style="grid-column:1/-1">تفصیل<textarea id="w-n-body" rows="3" placeholder="اعلان کی تفصیل لکھیں"></textarea></label>' +
+      '<label style="grid-column:1/-1">اشتہار کی تصویر (اختیاری)<input id="w-n-img" type="file" accept="image/*"></label>' +
+      '</div><div id="w-n-prev" class="note" style="margin-top:6px"></div>' +
+      '<div class="wacts"><button class="primary" id="w-n-save">محفوظ کریں</button><button id="w-n-cancel" hidden>ترمیم منسوخ</button></div>' +
+      '<p class="msg" id="w-n-msg"></p><div id="w-n-list" style="margin-top:10px"></div>';
+    paintNews();
+    $('w-n-save').addEventListener('click', function () {
+      var title = clean($('w-n-title').value, 100), body = clean($('w-n-body').value, 500);
+      if (!title) return msg($('w-n-msg'), 'اعلان کا عنوان لکھیں۔', 'err');
+      if (!body) return msg($('w-n-msg'), 'اعلان کی تفصیل لکھیں۔', 'err');
+      var f = $('w-n-img').files && $('w-n-img').files[0];
+      if (!f) return saveNews(null);
+      if (!/^image\//.test(f.type)) return msg($('w-n-msg'), 'صرف تصویر کی فائل لگائیں (JPG یا PNG)۔', 'err');
+      if (f.size > 700 * 1024) return msg($('w-n-msg'), 'تصویر بہت بڑی ہے۔ ڈیمو میں ۷۰۰KB سے چھوٹی تصویر رکھیں۔', 'err');
+      var rd = new FileReader();
+      rd.onload = function () { saveNews(rd.result); };
+      rd.readAsDataURL(f);
+    });
+    $('w-n-cancel').addEventListener('click', function () { editingNews = null; draw($('view-demo-website')); });
+    $('w-n-list').addEventListener('click', function (e) {
+      var g = function (a) { return e.target.getAttribute && e.target.getAttribute(a); };
+      var ei = g('data-wedit'), xi = g('data-wimgdel'), di = g('data-wdel');
+      var list = jget(NEWS_KEY, []);
+      if (ei !== null && ei !== undefined) {
+        var n = list[Number(ei)]; if (!n) return;
+        editingNews = Number(ei);
+        $('w-n-title').value = n.title; $('w-n-body').value = n.body; $('w-n-date').value = n.date || '';
+        $('w-n-cancel').hidden = false;
+        $('w-n-prev').innerHTML = n.img ? 'موجودہ تصویر: <img class="wthumb" src="' + n.img + '" alt=""> (نئی تصویر چننے پر بدل جائے گی)' : '';
+        msg($('w-n-msg'), 'اعلان ترمیم کے لیے کھل گیا، بدل کر محفوظ کریں۔', '');
+        return;
+      }
+      if (xi !== null && xi !== undefined) {
+        var it = list[Number(xi)]; if (!it) return;
+        delete it.img; jset(NEWS_KEY, list); paintNews();
+        msg($('w-n-msg'), 'اعلان کی تصویر ہٹ گئی۔', 'ok');
+        return;
+      }
+      if (di !== null && di !== undefined) {
+        list.splice(Number(di), 1); jset(NEWS_KEY, list); editingNews = null; paintNews();
+        msg($('w-n-msg'), 'اعلان حذف ہو گیا۔', 'ok');
+      }
+    });
+  }
+  function saveNews(img) {
+    var title = clean($('w-n-title').value, 100), body = clean($('w-n-body').value, 500), date = $('w-n-date').value;
+    var list = jget(NEWS_KEY, []);
+    if (editingNews !== null && list[editingNews]) {
+      list[editingNews].title = title; list[editingNews].body = body; list[editingNews].date = date; list[editingNews].sample = false;
+      if (img) list[editingNews].img = img;
+    } else {
+      var item = { id: Date.now(), title: title, body: body, date: date };
+      if (img) item.img = img;
+      list.unshift(item);
+    }
+    if (!jset(NEWS_KEY, list)) { msg($('w-n-msg'), 'جگہ کم ہے۔ پہلے کوئی پرانا اعلان یا تصویر ہٹائیں۔', 'err'); return; }
+    editingNews = null;
+    draw($('view-demo-website'));
+    msg($('w-n-msg'), 'اعلان محفوظ ہو گیا۔ ویب سائٹ کے "خبریں و اعلامیے" صفحے پر دیکھیں۔', 'ok');
+  }
+  function paintNews() {
+    var list = jget(NEWS_KEY, []);
+    $('w-n-list').innerHTML = list.map(function (n, i) {
+      return '<div class="witem"><b>' + esc(n.title) + '</b> <span class="note">' + (n.date ? '<bdi>' + esc(n.date) + '</bdi>' : '') + (n.sample ? ' (نمونہ)' : '') + '</span>' +
+        (n.img ? '<img class="wthumb" src="' + n.img + '" alt="اشتہار">' : '') +
+        '<p style="margin:6px 0 0">' + esc(n.body) + '</p><div class="wacts">' +
+        '<button data-wedit="' + i + '">ترمیم</button>' +
+        (n.img ? '<button data-wimgdel="' + i + '">تصویر ہٹائیں</button>' : '') +
+        '<button class="danger" data-wdel="' + i + '">حذف</button></div></div>';
+    }).join('') || '<p class="note">ابھی کوئی اعلان نہیں۔</p>';
+  }
+
+  /* ---------- monthly magazine (PDF) ---------- */
+  function paneRisala(pane) {
+    pane.innerHTML = '<p class="whint">💡 ہر ماہ کا رسالہ PDF میں یہاں لگائیں۔ ڈیمو میں ۲.۵MB سے چھوٹی فائل رکھیں۔ ویب سائٹ کے "ماہنامہ" صفحے پر لوگ اسے کھول کر پڑھ سکیں گے۔</p>' +
+      '<div class="form-grid">' +
+      '<label>رسالے کا نام<input id="w-m-title" placeholder="مثلاً ماہنامہ اکتوبر ۲۰۲۶"></label>' +
+      '<label>مہینہ<input id="w-m-month" placeholder="اکتوبر ۲۰۲۶"></label>' +
+      '<label style="grid-column:1/-1">PDF فائل<input id="w-m-file" type="file" accept="application/pdf"></label>' +
+      '</div><div class="wacts"><button class="primary" id="w-m-save">رسالہ لگائیں</button></div>' +
+      '<p class="msg" id="w-m-msg"></p><div id="w-m-list"></div>';
+    paintRisala();
+    $('w-m-save').addEventListener('click', function () {
+      var f = $('w-m-file').files && $('w-m-file').files[0];
+      var title = clean($('w-m-title').value, 80), month = clean($('w-m-month').value, 40);
+      if (!title) return msg($('w-m-msg'), 'رسالے کا نام لکھیں۔', 'err');
+      if (!f) return msg($('w-m-msg'), 'PDF فائل منتخب کریں۔', 'err');
+      if (f.type !== 'application/pdf') return msg($('w-m-msg'), 'صرف PDF فائل لگائیں۔', 'err');
+      if (f.size > 2500 * 1024) return msg($('w-m-msg'), 'فائل بہت بڑی ہے۔ ڈیمو میں ۲.۵MB سے چھوٹی فائل رکھیں۔', 'err');
+      var rd = new FileReader();
+      rd.onload = function () {
+        var list = jget(RIS_KEY, []);
+        list.unshift({ id: Date.now(), title: title, month: month, fileName: f.name, sizeKB: Math.round(f.size / 1024), dataUrl: rd.result });
+        if (!jset(RIS_KEY, list)) return msg($('w-m-msg'), 'جگہ کم ہے۔ پرانا رسالہ حذف کر کے دوبارہ کوشش کریں۔', 'err');
+        $('w-m-title').value = ''; $('w-m-month').value = ''; $('w-m-file').value = '';
+        paintRisala(); msg($('w-m-msg'), 'رسالہ لگ گیا۔ ویب سائٹ کے "ماہنامہ" صفحے پر دیکھیں۔', 'ok');
+      };
+      rd.readAsDataURL(f);
+    });
+    $('w-m-list').addEventListener('click', function (e) {
+      var o = e.target.getAttribute && e.target.getAttribute('data-wmopen');
+      var d = e.target.getAttribute && e.target.getAttribute('data-wmdel');
+      var list = jget(RIS_KEY, []);
+      if (o !== null && o !== undefined) {
+        var it = list[Number(o)]; if (!it || !it.dataUrl) return;
+        var w = window.open('', '_blank');
+        if (w) w.location = it.dataUrl; else msg($('w-m-msg'), 'براؤزر نے نئی ونڈو نہیں کھولی۔', 'err');
+        return;
+      }
+      if (d !== null && d !== undefined) {
+        list.splice(Number(d), 1); jset(RIS_KEY, list); paintRisala();
+        msg($('w-m-msg'), 'رسالہ حذف ہو گیا۔', 'ok');
+      }
+    });
+  }
+  function paintRisala() {
+    var list = jget(RIS_KEY, []);
+    $('w-m-list').innerHTML = list.map(function (m, i) {
+      return '<div class="witem"><b>' + esc(m.title) + '</b> <span class="note">' + esc(m.month || '') + ' · ' + m.sizeKB + 'KB</span><div class="wacts">' +
+        '<button data-wmopen="' + i + '">کھولیں</button><button class="danger" data-wmdel="' + i + '">حذف</button></div></div>';
+    }).join('') || '<p class="note">ابھی کوئی رسالہ نہیں لگا۔</p>';
+  }
+
+  /* ---------- introduction ---------- */
+  function paneIntro(pane) {
+    var t = jget(INTRO_KEY, {}) || {};
+    pane.innerHTML = '<p class="whint">💡 مدرسے کا تعارف تینوں زبانوں میں لکھیں اور "محفوظ کریں" دبائیں۔ ویب سائٹ کے ہوم صفحے کے تعارف والے خانے میں یہی متن نظر آئے گا۔</p>' +
+      '<label style="display:block;margin-bottom:10px">اردو تعارف<textarea id="w-i-ur" rows="4"></textarea></label>' +
+      '<label style="display:block;margin-bottom:10px" dir="ltr">English intro<textarea id="w-i-en" rows="4" dir="ltr"></textarea></label>' +
+      '<label style="display:block;margin-bottom:10px">عربی تعارف<textarea id="w-i-ar" rows="4"></textarea></label>' +
+      '<div class="wacts"><button class="primary" id="w-i-save">محفوظ کریں</button><button id="w-i-reset">نمونہ متن واپس لائیں</button></div>' +
+      '<p class="msg" id="w-i-msg"></p>';
+    $('w-i-ur').value = t.ur || ''; $('w-i-en').value = t.en || ''; $('w-i-ar').value = t.ar || '';
+    $('w-i-save').addEventListener('click', function () {
+      var v = { ur: clean($('w-i-ur').value, 2000), en: clean($('w-i-en').value, 2000), ar: clean($('w-i-ar').value, 2000) };
+      if (!v.ur) return msg($('w-i-msg'), 'کم از کم اردو تعارف لکھیں۔', 'err');
+      if (!jset(INTRO_KEY, v)) return msg($('w-i-msg'), 'محفوظ نہیں ہو سکا۔', 'err');
+      msg($('w-i-msg'), 'تعارف محفوظ ہو گیا۔ ویب سائٹ کے ہوم صفحے پر دیکھیں۔', 'ok');
+    });
+    $('w-i-reset').addEventListener('click', function () {
+      localStorage.removeItem(INTRO_KEY);
+      $('w-i-ur').value = ''; $('w-i-en').value = ''; $('w-i-ar').value = '';
+      msg($('w-i-msg'), 'نمونہ متن واپس آ گیا۔', 'ok');
+    });
+  }
+
+  /* ---------- admission settings ---------- */
+  function paneAdmCfg(pane) {
+    var c = admCfg();
+    pane.innerHTML = '<p class="whint">💡 یہاں سے آن لائن داخلے کھولنے اور بند کرنے کی تاریخیں، اور ہر جماعت کی نشستیں (مثلاً حفظ میں ۵۰) مقرر کریں۔ تاریخیں گزرنے پر یا نشستیں پوری ہونے پر ویب سائٹ کا داخلہ فارم خود بند ہو جاتا ہے۔</p>' +
+      '<div class="form-grid">' +
+      '<label>آن لائن داخلے کھلے ہیں<input type="checkbox" id="w-ac-open" style="width:auto;min-height:0"></label>' +
+      '<label>داخلہ شروع ہونے کی تاریخ<input id="w-ac-from" type="date"></label>' +
+      '<label>داخلہ بند ہونے کی تاریخ<input id="w-ac-to" type="date"></label>' +
+      '</div><div class="table-wrap" style="margin-top:10px"><table class="grid-table" id="w-ac-table"><thead><tr><th>جماعت</th><th>نشستیں (حد)</th><th>بھری ہوئی</th><th>باقی</th></tr></thead><tbody></tbody></table></div>' +
+      '<p class="note">نشستوں کا خانہ خالی چھوڑیں تو اس جماعت میں کوئی حد نہیں ہوگی۔</p>' +
+      '<div class="wacts"><button class="primary" id="w-ac-save">محفوظ کریں</button></div><p class="msg" id="w-ac-msg"></p>';
+    $('w-ac-open').checked = !!c.open;
+    $('w-ac-from').value = c.from || '';
+    $('w-ac-to').value = c.to || '';
+    var cls = classList();
+    $('w-ac-table').querySelector('tbody').innerHTML = cls.map(function (x) {
+      var lim = Number(c.limits[x] || 0), used = seatsUsed(x);
+      return '<tr><td>' + esc(label(x)) + '</td><td><input type="number" min="0" max="9999" data-wlim="' + esc(x) + '" value="' + (lim || '') + '" dir="ltr" style="width:96px;min-height:38px"></td>' +
+        '<td>' + used + '</td><td>' + (lim ? Math.max(0, lim - used) : '—') + '</td></tr>';
+    }).join('') || '<tr><td colspan="4">کوئی جماعت نہیں۔</td></tr>';
+    $('w-ac-save').addEventListener('click', function () {
+      var cfg = admCfg();
+      var from = $('w-ac-from').value, to = $('w-ac-to').value;
+      if (from && to && to < from) return msg($('w-ac-msg'), 'بند ہونے کی تاریخ شروع سے پہلے نہیں ہو سکتی۔', 'err');
+      var limits = {};
+      pane.querySelectorAll('#w-ac-table input[data-wlim]').forEach(function (inp) {
+        var n = parseInt(inp.value, 10);
+        if (n > 0) limits[inp.getAttribute('data-wlim')] = n;
+      });
+      cfg.open = $('w-ac-open').checked; cfg.from = from; cfg.to = to; cfg.limits = limits;
+      if (!jset(ADM_CFG, cfg)) return msg($('w-ac-msg'), 'محفوظ نہیں ہو سکا۔', 'err');
+      paneAdmCfg(pane);
+      msg($('w-ac-msg'), 'داخلہ کی ترتیبات محفوظ ہو گئیں۔', 'ok');
+    });
+  }
+
+  /* ---------- admission requests ---------- */
+  var REQ_FIELDS = [['name', 'نام طالب علم'], ['father', 'ولدیت'], ['dob', 'تاریخ پیدائش'], ['cls', 'مطلوبہ درجہ'], ['year', 'سن داخلہ'], ['phone', 'موبائل (واٹس ایپ)'], ['phone2', 'فون'], ['cnic', 'شناختی کارڈ/ب فارم'], ['fcnic', 'شناختی کارڈ (غیر ملکی)'], ['address', 'مستقل پتہ'], ['pdist', 'ضلع'], ['pprov', 'صوبہ'], ['taddr', 'عارضی پتہ'], ['gname', 'سرپرست کا نام'], ['gfather', 'سرپرست کی ولدیت'], ['grel', 'رشتہ'], ['gmobile', 'سرپرست موبائل'], ['gcnic', 'سرپرست شناختی کارڈ'], ['gaddr', 'خط و کتابت پتہ'], ['pclass', 'گزشتہ درجہ'], ['proll', 'گزشتہ رول نمبر'], ['pmarks', 'حاصل نمبر'], ['prev', 'پچھلا ادارہ'], ['resident', 'رہائش'], ['aided', 'نوعیت'], ['nraddr', 'مقام رہائش کا پتہ'], ['cname', 'رابطہ شخص'], ['cmobile', 'رابطہ موبائل']];
+  var STATUS = { pending: 'زیرِ غور', approved: 'منظور', rejected: 'مسترد' };
+
+  function paneApps(pane) {
+    pane.innerHTML = '<p class="whint">💡 ویب سائٹ کے آن لائن داخلہ فارم سے آئی ہوئی درخواستیں یہاں آتی ہیں۔ "تفصیل" سے پورا فارم دیکھیں، "منظور کریں" دبانے سے طالب علم سافٹ ویئر کی طلبہ فہرست میں داخلہ نمبر کے ساتھ چلا جاتا ہے۔</p>' +
+      '<div class="table-wrap"><table class="grid-table" id="w-apps-table"><thead><tr><th>نمبر</th><th>نام</th><th>والد</th><th>جماعت</th><th>موبائل</th><th>حالت</th><th></th></tr></thead><tbody></tbody></table></div>' +
+      '<p class="note" id="w-apps-empty" style="display:none">ابھی کوئی درخواست نہیں۔</p><p class="msg" id="w-apps-msg"></p>';
+    paintApps();
+    $('w-apps-table').addEventListener('click', function (e) {
+      var g = function (a) { return e.target.getAttribute && e.target.getAttribute(a); };
+      var tb = g('data-wdet');
+      if (tb !== null && tb !== undefined) {
+        var row = pane.querySelector('tr[data-wdetrow="' + tb + '"]');
+        if (row) row.hidden = !row.hidden;
+        return;
+      }
+      var ok = g('data-wok');
+      if (ok === null || ok === undefined) return;
+      var list = apps(), a = list[Number(ok)];
+      if (!a || a.status !== 'pending') return;
+      var db = mainDb();
+      db.students = db.students || [];
+      db.classes = db.classes || [];
+      if (db.classes.indexOf(a.cls) < 0) db.classes.push(a.cls);
+      if (!db.nextId) db.nextId = db.students.reduce(function (m, s) { return Math.max(m, s.id || 0); }, 0) + 1;
+      var maxAdm = db.students.reduce(function (m, s) { var n = parseInt(s.adm, 10); return isNaN(n) ? m : Math.max(m, n); }, 1000);
+      var maxRoll = db.students.filter(function (s) { return s.cls === a.cls; }).reduce(function (m, s) { var n = parseInt(s.roll, 10); return isNaN(n) ? m : Math.max(m, n); }, 0);
+      var rec = {
+        id: db.nextId++, name: a.name, father: a.father || '', cls: a.cls,
+        roll: String(maxRoll + 1), adm: String(maxAdm + 1),
+        dob: a.dob || '', phone: a.phone || '', address: a.address || ''
+      };
+      db.students.push(rec);
+      if (!saveMain(db)) return msg($('w-apps-msg'), 'محفوظ نہیں ہو سکا۔', 'err');
+      a.status = 'approved'; a.adm = rec.adm;
+      saveApps(list);
+      paintApps();
+      msg($('w-apps-msg'), a.name + ' طلبہ فہرست میں شامل ہو گیا (داخلہ نمبر ' + rec.adm + ')۔', 'ok');
+    });
+  }
+  function paintApps() {
+    var list = apps();
+    $('w-apps-empty').style.display = list.length ? 'none' : 'block';
+    $('w-apps-table').querySelector('tbody').innerHTML = list.map(function (a, i) {
+      var det = '<tr data-wdetrow="' + i + '" hidden><td colspan="7"><div class="witem">' +
+        REQ_FIELDS.map(function (f) { return a[f[0]] ? '<div><b>' + esc(f[1]) + ':</b> ' + esc(a[f[0]]) + '</div>' : ''; }).join('') + '</div></td></tr>';
+      return '<tr><td dir="ltr">' + esc(a.ref) + '</td><td>' + esc(a.name) + '</td><td>' + esc(a.father || '') + '</td><td>' + esc(label(a.cls)) + '</td><td dir="ltr">' + esc(a.phone || '') + '</td><td>' + esc(STATUS[a.status] || '') + '</td>' +
+        '<td><button class="small" data-wdet="' + i + '">تفصیل</button> ' + (a.status === 'pending' ? '<button class="small" data-wok="' + i + '">منظور کریں</button>' : '') + '</td></tr>' + det;
+    }).join('');
+  }
+
+  /* ---------- boot hooks ---------- */
+  function boot() {
+    buildWho();
+    applyNav();
+    setTimeout(applyNav, 300);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 60); });
+  else setTimeout(boot, 60);
+
+  window.DemoWebsite = { canSite: canSite, curUser: curUser, applyNav: applyNav, fillWho: fillWho };
+})();
+</script>
+
+</body></html>';
     var blob = new Blob(['\ufeff', html], { type: 'application/msword' });
     var a = document.createElement('a');
     var s = db.students.filter(function (x) { return String(x.id) === $('c-student').value; })[0];
@@ -3971,7 +4374,7 @@ table.marks th { background: #f4f4f4; }
   var PERMS = [
     ['students', 'طلبہ'], ['staff', 'اساتذہ'], ['stu-att', 'طلبہ حاضری'], ['staff-att', 'اساتذہ حاضری'],
     ['fees', 'فیس'], ['reports', 'رپورٹ'], ['finance', 'مالی لین دین'], ['ration', 'راشن و دیگر اشیاء'],
-    ['exams', 'امتحان/نتائج'], ['settings', 'ترتیبات']
+    ['exams', 'امتحان/نتائج'], ['settings', 'ترتیبات'], ['website', 'ویب سائٹ ایڈمن']
   ];
   D.register('users', 'صارفین', '👥', function (sec) {
     var demo = D.loadDemo();
@@ -3983,6 +4386,7 @@ table.marks th { background: #f4f4f4; }
           '<td>' + (u.perms || []).length + ' اجازتیں</td>' +
           '<td>' + (u.active ? 'فعال' : 'غیر فعال') + '</td>' +
           '<td><button class="small" data-tg="' + u.id + '">' + (u.active ? 'غیر فعال کریں' : 'فعال کریں') + '</button> ' +
+          '<button class="small" data-uperm="' + u.id + '">اجازتیں</button> ' +
           '<button class="small danger" data-udel="' + u.id + '">حذف</button></td></tr>';
       }).join('');
       var permBoxes = PERMS.map(function (p) {
@@ -3999,7 +4403,8 @@ table.marks th { background: #f4f4f4; }
         '<div class="row"><button id="dm-u-add" class="primary">اکاؤنٹ بنائیں</button></div></div>' +
         '<div class="panel"><h3>یوزر اکاؤنٹ لسٹ</h3><div class="table-wrap"><table class="grid-table">' +
         '<thead><tr><th>نام</th><th>یوزر نیم</th><th>رول</th><th>اجازتیں</th><th>حالت</th><th>کارروائی</th></tr></thead>' +
-        '<tbody>' + trs + '</tbody></table></div></div>';
+        '<tbody>' + trs + '</tbody></table></div></div>' +
+        '<div id="dm-u-permedit"></div>';
       $('dm-u-add').addEventListener('click', function () {
         var name = $('dm-u-name').value.trim(), user = $('dm-u-user').value.trim();
         if (!name || !user) { window.alert('نام اور یوزر نیم لکھیں۔'); return; }
@@ -4023,6 +4428,33 @@ table.marks th { background: #f4f4f4; }
           var d2 = D.loadDemo();
           d2.users = d2.users.filter(function (u) { return u.id !== Number(b.getAttribute('data-udel')); });
           D.saveDemo(d2); demo = d2; draw();
+        });
+      });
+      sec.querySelectorAll('[data-uperm]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var uid = Number(b.getAttribute('data-uperm'));
+          var u = (D.loadDemo().users || []).filter(function (x) { return x.id === uid; })[0];
+          if (!u) return;
+          var box = $('dm-u-permedit');
+          box.innerHTML = '<div class="panel"><h3>اجازتیں: ' + esc(u.name) + '</h3>' +
+            '<p class="note">جس کام کی اجازت دیں، وہ حصہ اس صارف کو نظر آئے گا۔ "ویب سائٹ ایڈمن" دینے سے یہ صارف سافٹ ویئر کے اندر ایڈمن پنل کھول سکے گا۔</p>' +
+            '<div class="perm-grid" id="dm-u-permedit-grid">' +
+            PERMS.map(function (p) {
+              var on = (u.perms || []).indexOf(p[0]) >= 0;
+              return '<label><input type="checkbox" value="' + p[0] + '"' + (on ? ' checked' : '') + '>' + esc(p[1]) + '</label>';
+            }).join('') + '</div>' +
+            '<div class="row"><button id="dm-u-permedit-save" class="primary">اجازتیں محفوظ کریں</button></div></div>';
+          box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          $('dm-u-permedit-save').addEventListener('click', function () {
+            var perms = [];
+            box.querySelectorAll('#dm-u-permedit-grid input:checked').forEach(function (c) { perms.push(c.value); });
+            var d2 = D.loadDemo();
+            d2.users.forEach(function (x) { if (x.id === uid) x.perms = perms; });
+            D.saveDemo(d2);
+            if (window.DemoWebsite && window.DemoWebsite.applyNav) window.DemoWebsite.applyNav();
+            draw();
+            window.alert('اجازتیں محفوظ ہو گئیں۔');
+          });
         });
       });
     }
@@ -4753,6 +5185,409 @@ else setTimeout(boot,0);
     label: function () { var d = ensureYears(D.loadDemo()); return (curYearOf(d) || {}).id || ''; },
     close: closeYear
   };
+})();
+</script>
+
+<style>
+.whint{background:#fff8e1;border:1px solid #f0e0a8;border-radius:10px;padding:10px 12px;font-size:15px;margin:0 0 12px;color:#5b4a12;line-height:1.9}
+.wtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.wtabs button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 16px;font-family:var(--urdu);font-size:15px;cursor:pointer;min-height:38px}
+.wtabs button.on{background:var(--brand-dark);color:#fff;border-color:var(--brand-dark)}
+.witem{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:#fff}
+.witem b{font-size:16px}
+.wthumb{max-height:60px;max-width:110px;border:1px solid var(--line);border-radius:6px;margin-inline-start:8px;vertical-align:middle}
+.wacts{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.wacts button{font-family:var(--urdu);font-size:14px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;min-height:34px}
+.wacts button.danger{color:#a11;border-color:#e2b3b3}
+.who{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.who select{font-family:var(--urdu);font-size:14px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.wlock{max-width:560px;margin:30px auto;text-align:center}
+</style>
+<script>
+/* ================= Website admin inside the software (demo) =================
+   Same device storage as the public site, so whatever is saved here shows on
+   the website. Visible only to the admin role or a user given the "ویب سائٹ ایڈمن"
+   permission on the صارفین screen. */
+(function () {
+  'use strict';
+  var D = window.Demo;
+  if (!D) return;
+  var esc = D.esc;
+  function $(id) { return document.getElementById(id); }
+  function msg(el, t, kind) { if (!el) return; el.textContent = t; el.className = 'msg ' + (kind || ''); }
+
+  var MAIN_KEY = 'islamicschool-preview-v1';
+  var NEWS_KEY = 'natija-site-news-v1', RIS_KEY = 'natija-site-risala-v1', INTRO_KEY = 'natija-site-intro-v1',
+      APPS_KEY = 'islamicschool-applications-v1', ADM_CFG = 'natija-site-adm-v1', CUR_USER = 'natija-current-user-v1';
+
+  function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function mainDb() { return D.readMain() || {}; }
+  function saveMain(db) { try { localStorage.setItem(MAIN_KEY, JSON.stringify(db)); return true; } catch (e) { return false; } }
+  function classList() { return (mainDb().classes || []).slice(); }
+  function apps() { return jget(APPS_KEY, []); }
+  function saveApps(a) { return jset(APPS_KEY, a); }
+  function clean(s, n) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, n || 300); }
+  function label(cls) { return /^\d/.test(cls) ? 'جماعت ' + cls : cls; }
+
+  /* ---------- demo current user + permission ---------- */
+  function allUsers() { return (D.loadDemo().users || []); }
+  function curUser() {
+    var us = allUsers(), id = jget(CUR_USER, null);
+    var u = us.filter(function (x) { return x.id === id; })[0];
+    if (!u) { u = us.filter(function (x) { return x.role === 'admin' && x.active; })[0] || us[0]; if (u) jset(CUR_USER, u.id); }
+    return u;
+  }
+  function roleLabel(u) {
+    var m = { admin: 'ایڈمن', teacher: 'استاد', staff: 'عملہ', parent: 'والدین' };
+    return (u && (u.roleLabel || m[u.role] || u.role)) || '—';
+  }
+  function canSite() {
+    var u = curUser();
+    if (!u || !u.active) return false;
+    if (u.role === 'admin') return true;
+    return (u.perms || []).indexOf('website') >= 0;
+  }
+
+  /* ---------- header: who is using the software (demo) ---------- */
+  function buildWho() {
+    var row = document.querySelector('.top-row');
+    if (!row || $('who-sel')) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'who';
+    wrap.innerHTML = '<span>صارف:</span><select id="who-sel" aria-label="موجودہ صارف"></select>';
+    row.appendChild(wrap);
+    $('who-sel').addEventListener('change', function () {
+      jset(CUR_USER, Number($('who-sel').value));
+      applyNav();
+      var h = location.hash.replace(/^#demo-/, '');
+      if (D.views[h]) D.go(h); else D.go('dashboard');
+    });
+    fillWho();
+  }
+  function fillWho() {
+    var sel = $('who-sel'); if (!sel) return;
+    var u = curUser();
+    sel.innerHTML = allUsers().map(function (x) {
+      return '<option value="' + x.id + '"' + (u && x.id === u.id ? ' selected' : '') + '>' + esc(x.name) + ' — ' + esc(roleLabel(x)) + (x.active ? '' : ' (غیر فعال)') + '</option>';
+    }).join('');
+  }
+  function applyNav() {
+    var a = document.querySelector('[data-demo="website"]');
+    if (a) a.style.display = canSite() ? '' : 'none';
+  }
+
+  /* ---------- seeds (same sample notices as the public site) ---------- */
+  function seedNews() {
+    if (localStorage.getItem(NEWS_KEY) !== null) return;
+    jset(NEWS_KEY, [
+      { id: 1, title: 'داخلے جاری ہیں', body: 'شعبہ قرآن اور شعبہ کتب میں نئے داخلے جاری ہیں۔ آن لائن فارم سے درخواست دیں۔', date: '', sample: true },
+      { id: 2, title: 'سہ ماہی امتحانات', body: 'سہ ماہی امتحان کے نتائج ویب سائٹ پر دیکھے جا سکتے ہیں۔', date: '', sample: true },
+      { id: 3, title: 'اطلاع برائے والدین', body: 'ماہانہ فیس کی ادائیگی کے بارے میں نمونہ اعلامیہ یہاں آئے گا۔', date: '', sample: true }
+    ]);
+  }
+
+  /* ---------- admission settings (shared with the public form) ---------- */
+  function todayIso() { return D.today(); }
+  function daysFromNowIso(n) { return D.iso(D.addDays(n)); }
+  function admCfg() {
+    var c = jget(ADM_CFG, null);
+    if (c && typeof c === 'object') { c.limits = c.limits || {}; return c; }
+    var cls = classList(), limits = {};
+    if (cls.length) limits[cls[0]] = 50;
+    c = { open: true, from: todayIso(), to: daysFromNowIso(60), limits: limits };
+    jset(ADM_CFG, c);
+    return c;
+  }
+  function seatsUsed(cls) { return apps().filter(function (a) { return a.cls === cls; }).length; }
+
+  /* ---------- section ---------- */
+  var TAB = 'news';
+  var editingNews = null;
+
+  D.register('website', 'ایڈمن پنل', '🌐', function (sec) { draw(sec); });
+
+  function draw(sec) {
+    fillWho();
+    if (!canSite()) {
+      sec.innerHTML = D.headerHTML('ایڈمن پنل — ویب سائٹ') +
+        '<div class="panel wlock"><h3>اس حصے کی اجازت نہیں</h3>' +
+        '<p class="note">یہ حصہ صرف ایڈمن کے لیے ہے، یا اُس صارف کے لیے جسے ایڈمن نے اجازت دی ہو۔ اجازت "صارفین" والے صفحے سے دی جاتی ہے (اجازت کا نام: ویب سائٹ ایڈمن)۔</p>' +
+        '<p class="note">ابھی آپ: ' + esc((curUser() || {}).name || '—') + ' — ' + esc(roleLabel(curUser())) + '</p></div>';
+      return;
+    }
+    sec.innerHTML = D.headerHTML('ایڈمن پنل — ویب سائٹ', 'اعلامیے، ماہنامہ، تعارف، داخلہ کی ترتیبات اور داخلہ درخواستیں — یہی مواد ویب سائٹ پر نظر آتا ہے۔') +
+      '<div class="panel">' +
+      '<div class="wtabs" id="w-tabs">' +
+      tabBtn('news', 'اعلامیے') + tabBtn('risala', 'ماہنامہ') + tabBtn('intro', 'تعارف') +
+      tabBtn('admcfg', 'داخلہ کی ترتیبات') + tabBtn('apps', 'داخلہ درخواستیں') +
+      '</div><div id="w-pane"></div></div>';
+    var tabs = $('w-tabs');
+    if (tabs) tabs.addEventListener('click', function (e) {
+      var t = e.target && e.target.getAttribute && e.target.getAttribute('data-wtab');
+      if (!t) return;
+      TAB = t; editingNews = null; draw(sec);
+    });
+    var pane = $('w-pane');
+    if (TAB === 'news') paneNews(pane);
+    else if (TAB === 'risala') paneRisala(pane);
+    else if (TAB === 'intro') paneIntro(pane);
+    else if (TAB === 'admcfg') paneAdmCfg(pane);
+    else paneApps(pane);
+  }
+  function tabBtn(k, t) { return '<button type="button" data-wtab="' + k + '"' + (TAB === k ? ' class="on"' : '') + '>' + esc(t) + '</button>'; }
+
+  /* ---------- notices ---------- */
+  function paneNews(pane) {
+    seedNews();
+    pane.innerHTML = '<p class="whint">💡 نیا اعلان لکھیں، چاہیں تو اشتہار کی تصویر ساتھ لگائیں، اور "محفوظ کریں" دبائیں۔ یہ ویب سائٹ کے "خبریں و اعلامیے" صفحے پر فوراً نظر آئے گا۔ پرانا اعلان "ترمیم" سے بدلیں، تصویر "تصویر ہٹائیں" سے الگ ہٹائیں۔</p>' +
+      '<div class="form-grid">' +
+      '<label>اعلان کا عنوان<input id="w-n-title" autocomplete="off" placeholder="مثلاً داخلے جاری ہیں"></label>' +
+      '<label>تاریخ<input id="w-n-date" type="date"></label>' +
+      '<label style="grid-column:1/-1">تفصیل<textarea id="w-n-body" rows="3" placeholder="اعلان کی تفصیل لکھیں"></textarea></label>' +
+      '<label style="grid-column:1/-1">اشتہار کی تصویر (اختیاری)<input id="w-n-img" type="file" accept="image/*"></label>' +
+      '</div><div id="w-n-prev" class="note" style="margin-top:6px"></div>' +
+      '<div class="wacts"><button class="primary" id="w-n-save">محفوظ کریں</button><button id="w-n-cancel" hidden>ترمیم منسوخ</button></div>' +
+      '<p class="msg" id="w-n-msg"></p><div id="w-n-list" style="margin-top:10px"></div>';
+    paintNews();
+    $('w-n-save').addEventListener('click', function () {
+      var title = clean($('w-n-title').value, 100), body = clean($('w-n-body').value, 500);
+      if (!title) return msg($('w-n-msg'), 'اعلان کا عنوان لکھیں۔', 'err');
+      if (!body) return msg($('w-n-msg'), 'اعلان کی تفصیل لکھیں۔', 'err');
+      var f = $('w-n-img').files && $('w-n-img').files[0];
+      if (!f) return saveNews(null);
+      if (!/^image\//.test(f.type)) return msg($('w-n-msg'), 'صرف تصویر کی فائل لگائیں (JPG یا PNG)۔', 'err');
+      if (f.size > 700 * 1024) return msg($('w-n-msg'), 'تصویر بہت بڑی ہے۔ ڈیمو میں ۷۰۰KB سے چھوٹی تصویر رکھیں۔', 'err');
+      var rd = new FileReader();
+      rd.onload = function () { saveNews(rd.result); };
+      rd.readAsDataURL(f);
+    });
+    $('w-n-cancel').addEventListener('click', function () { editingNews = null; draw($('view-demo-website')); });
+    $('w-n-list').addEventListener('click', function (e) {
+      var g = function (a) { return e.target.getAttribute && e.target.getAttribute(a); };
+      var ei = g('data-wedit'), xi = g('data-wimgdel'), di = g('data-wdel');
+      var list = jget(NEWS_KEY, []);
+      if (ei !== null && ei !== undefined) {
+        var n = list[Number(ei)]; if (!n) return;
+        editingNews = Number(ei);
+        $('w-n-title').value = n.title; $('w-n-body').value = n.body; $('w-n-date').value = n.date || '';
+        $('w-n-cancel').hidden = false;
+        $('w-n-prev').innerHTML = n.img ? 'موجودہ تصویر: <img class="wthumb" src="' + n.img + '" alt=""> (نئی تصویر چننے پر بدل جائے گی)' : '';
+        msg($('w-n-msg'), 'اعلان ترمیم کے لیے کھل گیا، بدل کر محفوظ کریں۔', '');
+        return;
+      }
+      if (xi !== null && xi !== undefined) {
+        var it = list[Number(xi)]; if (!it) return;
+        delete it.img; jset(NEWS_KEY, list); paintNews();
+        msg($('w-n-msg'), 'اعلان کی تصویر ہٹ گئی۔', 'ok');
+        return;
+      }
+      if (di !== null && di !== undefined) {
+        list.splice(Number(di), 1); jset(NEWS_KEY, list); editingNews = null; paintNews();
+        msg($('w-n-msg'), 'اعلان حذف ہو گیا۔', 'ok');
+      }
+    });
+  }
+  function saveNews(img) {
+    var title = clean($('w-n-title').value, 100), body = clean($('w-n-body').value, 500), date = $('w-n-date').value;
+    var list = jget(NEWS_KEY, []);
+    if (editingNews !== null && list[editingNews]) {
+      list[editingNews].title = title; list[editingNews].body = body; list[editingNews].date = date; list[editingNews].sample = false;
+      if (img) list[editingNews].img = img;
+    } else {
+      var item = { id: Date.now(), title: title, body: body, date: date };
+      if (img) item.img = img;
+      list.unshift(item);
+    }
+    if (!jset(NEWS_KEY, list)) { msg($('w-n-msg'), 'جگہ کم ہے۔ پہلے کوئی پرانا اعلان یا تصویر ہٹائیں۔', 'err'); return; }
+    editingNews = null;
+    draw($('view-demo-website'));
+    msg($('w-n-msg'), 'اعلان محفوظ ہو گیا۔ ویب سائٹ کے "خبریں و اعلامیے" صفحے پر دیکھیں۔', 'ok');
+  }
+  function paintNews() {
+    var list = jget(NEWS_KEY, []);
+    $('w-n-list').innerHTML = list.map(function (n, i) {
+      return '<div class="witem"><b>' + esc(n.title) + '</b> <span class="note">' + (n.date ? '<bdi>' + esc(n.date) + '</bdi>' : '') + (n.sample ? ' (نمونہ)' : '') + '</span>' +
+        (n.img ? '<img class="wthumb" src="' + n.img + '" alt="اشتہار">' : '') +
+        '<p style="margin:6px 0 0">' + esc(n.body) + '</p><div class="wacts">' +
+        '<button data-wedit="' + i + '">ترمیم</button>' +
+        (n.img ? '<button data-wimgdel="' + i + '">تصویر ہٹائیں</button>' : '') +
+        '<button class="danger" data-wdel="' + i + '">حذف</button></div></div>';
+    }).join('') || '<p class="note">ابھی کوئی اعلان نہیں۔</p>';
+  }
+
+  /* ---------- monthly magazine (PDF) ---------- */
+  function paneRisala(pane) {
+    pane.innerHTML = '<p class="whint">💡 ہر ماہ کا رسالہ PDF میں یہاں لگائیں۔ ڈیمو میں ۲.۵MB سے چھوٹی فائل رکھیں۔ ویب سائٹ کے "ماہنامہ" صفحے پر لوگ اسے کھول کر پڑھ سکیں گے۔</p>' +
+      '<div class="form-grid">' +
+      '<label>رسالے کا نام<input id="w-m-title" placeholder="مثلاً ماہنامہ اکتوبر ۲۰۲۶"></label>' +
+      '<label>مہینہ<input id="w-m-month" placeholder="اکتوبر ۲۰۲۶"></label>' +
+      '<label style="grid-column:1/-1">PDF فائل<input id="w-m-file" type="file" accept="application/pdf"></label>' +
+      '</div><div class="wacts"><button class="primary" id="w-m-save">رسالہ لگائیں</button></div>' +
+      '<p class="msg" id="w-m-msg"></p><div id="w-m-list"></div>';
+    paintRisala();
+    $('w-m-save').addEventListener('click', function () {
+      var f = $('w-m-file').files && $('w-m-file').files[0];
+      var title = clean($('w-m-title').value, 80), month = clean($('w-m-month').value, 40);
+      if (!title) return msg($('w-m-msg'), 'رسالے کا نام لکھیں۔', 'err');
+      if (!f) return msg($('w-m-msg'), 'PDF فائل منتخب کریں۔', 'err');
+      if (f.type !== 'application/pdf') return msg($('w-m-msg'), 'صرف PDF فائل لگائیں۔', 'err');
+      if (f.size > 2500 * 1024) return msg($('w-m-msg'), 'فائل بہت بڑی ہے۔ ڈیمو میں ۲.۵MB سے چھوٹی فائل رکھیں۔', 'err');
+      var rd = new FileReader();
+      rd.onload = function () {
+        var list = jget(RIS_KEY, []);
+        list.unshift({ id: Date.now(), title: title, month: month, fileName: f.name, sizeKB: Math.round(f.size / 1024), dataUrl: rd.result });
+        if (!jset(RIS_KEY, list)) return msg($('w-m-msg'), 'جگہ کم ہے۔ پرانا رسالہ حذف کر کے دوبارہ کوشش کریں۔', 'err');
+        $('w-m-title').value = ''; $('w-m-month').value = ''; $('w-m-file').value = '';
+        paintRisala(); msg($('w-m-msg'), 'رسالہ لگ گیا۔ ویب سائٹ کے "ماہنامہ" صفحے پر دیکھیں۔', 'ok');
+      };
+      rd.readAsDataURL(f);
+    });
+    $('w-m-list').addEventListener('click', function (e) {
+      var o = e.target.getAttribute && e.target.getAttribute('data-wmopen');
+      var d = e.target.getAttribute && e.target.getAttribute('data-wmdel');
+      var list = jget(RIS_KEY, []);
+      if (o !== null && o !== undefined) {
+        var it = list[Number(o)]; if (!it || !it.dataUrl) return;
+        var w = window.open('', '_blank');
+        if (w) w.location = it.dataUrl; else msg($('w-m-msg'), 'براؤزر نے نئی ونڈو نہیں کھولی۔', 'err');
+        return;
+      }
+      if (d !== null && d !== undefined) {
+        list.splice(Number(d), 1); jset(RIS_KEY, list); paintRisala();
+        msg($('w-m-msg'), 'رسالہ حذف ہو گیا۔', 'ok');
+      }
+    });
+  }
+  function paintRisala() {
+    var list = jget(RIS_KEY, []);
+    $('w-m-list').innerHTML = list.map(function (m, i) {
+      return '<div class="witem"><b>' + esc(m.title) + '</b> <span class="note">' + esc(m.month || '') + ' · ' + m.sizeKB + 'KB</span><div class="wacts">' +
+        '<button data-wmopen="' + i + '">کھولیں</button><button class="danger" data-wmdel="' + i + '">حذف</button></div></div>';
+    }).join('') || '<p class="note">ابھی کوئی رسالہ نہیں لگا۔</p>';
+  }
+
+  /* ---------- introduction ---------- */
+  function paneIntro(pane) {
+    var t = jget(INTRO_KEY, {}) || {};
+    pane.innerHTML = '<p class="whint">💡 مدرسے کا تعارف تینوں زبانوں میں لکھیں اور "محفوظ کریں" دبائیں۔ ویب سائٹ کے ہوم صفحے کے تعارف والے خانے میں یہی متن نظر آئے گا۔</p>' +
+      '<label style="display:block;margin-bottom:10px">اردو تعارف<textarea id="w-i-ur" rows="4"></textarea></label>' +
+      '<label style="display:block;margin-bottom:10px" dir="ltr">English intro<textarea id="w-i-en" rows="4" dir="ltr"></textarea></label>' +
+      '<label style="display:block;margin-bottom:10px">عربی تعارف<textarea id="w-i-ar" rows="4"></textarea></label>' +
+      '<div class="wacts"><button class="primary" id="w-i-save">محفوظ کریں</button><button id="w-i-reset">نمونہ متن واپس لائیں</button></div>' +
+      '<p class="msg" id="w-i-msg"></p>';
+    $('w-i-ur').value = t.ur || ''; $('w-i-en').value = t.en || ''; $('w-i-ar').value = t.ar || '';
+    $('w-i-save').addEventListener('click', function () {
+      var v = { ur: clean($('w-i-ur').value, 2000), en: clean($('w-i-en').value, 2000), ar: clean($('w-i-ar').value, 2000) };
+      if (!v.ur) return msg($('w-i-msg'), 'کم از کم اردو تعارف لکھیں۔', 'err');
+      if (!jset(INTRO_KEY, v)) return msg($('w-i-msg'), 'محفوظ نہیں ہو سکا۔', 'err');
+      msg($('w-i-msg'), 'تعارف محفوظ ہو گیا۔ ویب سائٹ کے ہوم صفحے پر دیکھیں۔', 'ok');
+    });
+    $('w-i-reset').addEventListener('click', function () {
+      localStorage.removeItem(INTRO_KEY);
+      $('w-i-ur').value = ''; $('w-i-en').value = ''; $('w-i-ar').value = '';
+      msg($('w-i-msg'), 'نمونہ متن واپس آ گیا۔', 'ok');
+    });
+  }
+
+  /* ---------- admission settings ---------- */
+  function paneAdmCfg(pane) {
+    var c = admCfg();
+    pane.innerHTML = '<p class="whint">💡 یہاں سے آن لائن داخلے کھولنے اور بند کرنے کی تاریخیں، اور ہر جماعت کی نشستیں (مثلاً حفظ میں ۵۰) مقرر کریں۔ تاریخیں گزرنے پر یا نشستیں پوری ہونے پر ویب سائٹ کا داخلہ فارم خود بند ہو جاتا ہے۔</p>' +
+      '<div class="form-grid">' +
+      '<label>آن لائن داخلے کھلے ہیں<input type="checkbox" id="w-ac-open" style="width:auto;min-height:0"></label>' +
+      '<label>داخلہ شروع ہونے کی تاریخ<input id="w-ac-from" type="date"></label>' +
+      '<label>داخلہ بند ہونے کی تاریخ<input id="w-ac-to" type="date"></label>' +
+      '</div><div class="table-wrap" style="margin-top:10px"><table class="grid-table" id="w-ac-table"><thead><tr><th>جماعت</th><th>نشستیں (حد)</th><th>بھری ہوئی</th><th>باقی</th></tr></thead><tbody></tbody></table></div>' +
+      '<p class="note">نشستوں کا خانہ خالی چھوڑیں تو اس جماعت میں کوئی حد نہیں ہوگی۔</p>' +
+      '<div class="wacts"><button class="primary" id="w-ac-save">محفوظ کریں</button></div><p class="msg" id="w-ac-msg"></p>';
+    $('w-ac-open').checked = !!c.open;
+    $('w-ac-from').value = c.from || '';
+    $('w-ac-to').value = c.to || '';
+    var cls = classList();
+    $('w-ac-table').querySelector('tbody').innerHTML = cls.map(function (x) {
+      var lim = Number(c.limits[x] || 0), used = seatsUsed(x);
+      return '<tr><td>' + esc(label(x)) + '</td><td><input type="number" min="0" max="9999" data-wlim="' + esc(x) + '" value="' + (lim || '') + '" dir="ltr" style="width:96px;min-height:38px"></td>' +
+        '<td>' + used + '</td><td>' + (lim ? Math.max(0, lim - used) : '—') + '</td></tr>';
+    }).join('') || '<tr><td colspan="4">کوئی جماعت نہیں۔</td></tr>';
+    $('w-ac-save').addEventListener('click', function () {
+      var cfg = admCfg();
+      var from = $('w-ac-from').value, to = $('w-ac-to').value;
+      if (from && to && to < from) return msg($('w-ac-msg'), 'بند ہونے کی تاریخ شروع سے پہلے نہیں ہو سکتی۔', 'err');
+      var limits = {};
+      pane.querySelectorAll('#w-ac-table input[data-wlim]').forEach(function (inp) {
+        var n = parseInt(inp.value, 10);
+        if (n > 0) limits[inp.getAttribute('data-wlim')] = n;
+      });
+      cfg.open = $('w-ac-open').checked; cfg.from = from; cfg.to = to; cfg.limits = limits;
+      if (!jset(ADM_CFG, cfg)) return msg($('w-ac-msg'), 'محفوظ نہیں ہو سکا۔', 'err');
+      paneAdmCfg(pane);
+      msg($('w-ac-msg'), 'داخلہ کی ترتیبات محفوظ ہو گئیں۔', 'ok');
+    });
+  }
+
+  /* ---------- admission requests ---------- */
+  var REQ_FIELDS = [['name', 'نام طالب علم'], ['father', 'ولدیت'], ['dob', 'تاریخ پیدائش'], ['cls', 'مطلوبہ درجہ'], ['year', 'سن داخلہ'], ['phone', 'موبائل (واٹس ایپ)'], ['phone2', 'فون'], ['cnic', 'شناختی کارڈ/ب فارم'], ['fcnic', 'شناختی کارڈ (غیر ملکی)'], ['address', 'مستقل پتہ'], ['pdist', 'ضلع'], ['pprov', 'صوبہ'], ['taddr', 'عارضی پتہ'], ['gname', 'سرپرست کا نام'], ['gfather', 'سرپرست کی ولدیت'], ['grel', 'رشتہ'], ['gmobile', 'سرپرست موبائل'], ['gcnic', 'سرپرست شناختی کارڈ'], ['gaddr', 'خط و کتابت پتہ'], ['pclass', 'گزشتہ درجہ'], ['proll', 'گزشتہ رول نمبر'], ['pmarks', 'حاصل نمبر'], ['prev', 'پچھلا ادارہ'], ['resident', 'رہائش'], ['aided', 'نوعیت'], ['nraddr', 'مقام رہائش کا پتہ'], ['cname', 'رابطہ شخص'], ['cmobile', 'رابطہ موبائل']];
+  var STATUS = { pending: 'زیرِ غور', approved: 'منظور', rejected: 'مسترد' };
+
+  function paneApps(pane) {
+    pane.innerHTML = '<p class="whint">💡 ویب سائٹ کے آن لائن داخلہ فارم سے آئی ہوئی درخواستیں یہاں آتی ہیں۔ "تفصیل" سے پورا فارم دیکھیں، "منظور کریں" دبانے سے طالب علم سافٹ ویئر کی طلبہ فہرست میں داخلہ نمبر کے ساتھ چلا جاتا ہے۔</p>' +
+      '<div class="table-wrap"><table class="grid-table" id="w-apps-table"><thead><tr><th>نمبر</th><th>نام</th><th>والد</th><th>جماعت</th><th>موبائل</th><th>حالت</th><th></th></tr></thead><tbody></tbody></table></div>' +
+      '<p class="note" id="w-apps-empty" style="display:none">ابھی کوئی درخواست نہیں۔</p><p class="msg" id="w-apps-msg"></p>';
+    paintApps();
+    $('w-apps-table').addEventListener('click', function (e) {
+      var g = function (a) { return e.target.getAttribute && e.target.getAttribute(a); };
+      var tb = g('data-wdet');
+      if (tb !== null && tb !== undefined) {
+        var row = pane.querySelector('tr[data-wdetrow="' + tb + '"]');
+        if (row) row.hidden = !row.hidden;
+        return;
+      }
+      var ok = g('data-wok');
+      if (ok === null || ok === undefined) return;
+      var list = apps(), a = list[Number(ok)];
+      if (!a || a.status !== 'pending') return;
+      var db = mainDb();
+      db.students = db.students || [];
+      db.classes = db.classes || [];
+      if (db.classes.indexOf(a.cls) < 0) db.classes.push(a.cls);
+      if (!db.nextId) db.nextId = db.students.reduce(function (m, s) { return Math.max(m, s.id || 0); }, 0) + 1;
+      var maxAdm = db.students.reduce(function (m, s) { var n = parseInt(s.adm, 10); return isNaN(n) ? m : Math.max(m, n); }, 1000);
+      var maxRoll = db.students.filter(function (s) { return s.cls === a.cls; }).reduce(function (m, s) { var n = parseInt(s.roll, 10); return isNaN(n) ? m : Math.max(m, n); }, 0);
+      var rec = {
+        id: db.nextId++, name: a.name, father: a.father || '', cls: a.cls,
+        roll: String(maxRoll + 1), adm: String(maxAdm + 1),
+        dob: a.dob || '', phone: a.phone || '', address: a.address || ''
+      };
+      db.students.push(rec);
+      if (!saveMain(db)) return msg($('w-apps-msg'), 'محفوظ نہیں ہو سکا۔', 'err');
+      a.status = 'approved'; a.adm = rec.adm;
+      saveApps(list);
+      paintApps();
+      msg($('w-apps-msg'), a.name + ' طلبہ فہرست میں شامل ہو گیا (داخلہ نمبر ' + rec.adm + ')۔', 'ok');
+    });
+  }
+  function paintApps() {
+    var list = apps();
+    $('w-apps-empty').style.display = list.length ? 'none' : 'block';
+    $('w-apps-table').querySelector('tbody').innerHTML = list.map(function (a, i) {
+      var det = '<tr data-wdetrow="' + i + '" hidden><td colspan="7"><div class="witem">' +
+        REQ_FIELDS.map(function (f) { return a[f[0]] ? '<div><b>' + esc(f[1]) + ':</b> ' + esc(a[f[0]]) + '</div>' : ''; }).join('') + '</div></td></tr>';
+      return '<tr><td dir="ltr">' + esc(a.ref) + '</td><td>' + esc(a.name) + '</td><td>' + esc(a.father || '') + '</td><td>' + esc(label(a.cls)) + '</td><td dir="ltr">' + esc(a.phone || '') + '</td><td>' + esc(STATUS[a.status] || '') + '</td>' +
+        '<td><button class="small" data-wdet="' + i + '">تفصیل</button> ' + (a.status === 'pending' ? '<button class="small" data-wok="' + i + '">منظور کریں</button>' : '') + '</td></tr>' + det;
+    }).join('');
+  }
+
+  /* ---------- boot hooks ---------- */
+  function boot() {
+    buildWho();
+    applyNav();
+    setTimeout(applyNav, 300);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 60); });
+  else setTimeout(boot, 60);
+
+  window.DemoWebsite = { canSite: canSite, curUser: curUser, applyNav: applyNav, fillWho: fillWho };
 })();
 </script>
 
