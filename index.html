@@ -3492,8 +3492,9 @@ table.marks th { background: #f4f4f4; }
   }
 
   function headerHTML(title, note) {
-    return '<div class="card-head"><h2 class="card-title">' + esc(title) + '</h2>' +
-      (note ? '<p class="note">' + esc(note) + '</p>' : '') + '</div>';
+    // The print .card-head is a 3-column grid; on screen the page title needs the full width.
+    return '<div class="card-head" style="display:block"><h2 class="card-title">' + esc(title) + '</h2>' +
+      (note ? '<p class="note" style="text-align:center;margin:6px 0 0">' + esc(note) + '</p>' : '') + '</div>';
   }
 
   /* ---------- accounting helpers shared by modules ---------- */
