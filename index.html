@@ -4650,8 +4650,8 @@ else setTimeout(boot,0);
     }).join('') || '<tr><td colspan="4">کوئی طالب علم محفوظ نہیں۔</td></tr>';
     var examTxt = (s.exams || []).map(function (e) { return esc(e.name) + ' (' + fmt(e.students) + ')'; }).join(' · ') || '—';
     return '<details class="panel"><summary style="cursor:pointer;font-weight:700;font-size:17px">' +
-      esc(y.id) + ' — محفوظ شدہ سال' + (y.sample ? ' <span class="note">(نمونہ)</span>' : '') + '</summary>' +
-      '<p class="note">' + esc(y.startLabel || '') + ' تا ' + esc(y.endLabel || '') + ' · بند ہوا: ' + esc(y.closedAt || s.closedAt || '—') + ' · صرف دیکھنے کے لیے، تبدیلی نہیں ہو سکتی۔</p>' +
+      '<bdi>' + esc(y.id) + '</bdi> — محفوظ شدہ سال' + (y.sample ? ' <span class="note">(نمونہ)</span>' : '') + '</summary>' +
+      '<p class="note"><bdi>' + esc(y.startLabel || '') + '</bdi> تا <bdi>' + esc(y.endLabel || '') + '</bdi> · بند ہوا: <bdi>' + esc(y.closedAt || s.closedAt || '—') + '</bdi> · صرف دیکھنے کے لیے، تبدیلی نہیں ہو سکتی۔</p>' +
       '<div class="stats">' + statCard(fmt((s.students || []).length), 'طلبہ') + statCard(fmt((s.fees || {}).total || 0), 'کل فیس وصولی') +
       statCard(fmt((s.att || {}).days || 0), 'حاضری کے دن') + statCard(fmt((s.exams || []).length), 'امتحانات') + '</div>' +
       '<p class="note">حاضری: حاضر ' + fmt((s.att || {}).p || 0) + ' · غیر حاضر ' + fmt((s.att || {}).a || 0) + ' · رخصت ' + fmt((s.att || {}).l || 0) + ' · امتحانات: ' + examTxt + '</p>' +
@@ -4683,7 +4683,7 @@ else setTimeout(boot,0);
     }).join('') || '<tr><td colspan="4">ابھی کوئی طالب علم نہیں۔ پہلے <b>طلبہ</b> والے ٹیب سے نمونہ ڈیٹا بنائیں۔</td></tr>';
 
     sec.innerHTML = '<div class="card-head" style="display:block"><h2 class="card-title">تعلیمی سال — شوال سے رمضان</h2></div>' +
-      '<p class="note" style="text-align:center;margin:0 0 12px">سال شوال سے شروع ہو کر رمضان پر ختم ہوتا ہے، جیسے ' + esc(cur.id) + '۔</p>' +
+      '<p class="note" style="text-align:center;margin:0 0 12px">سال شوال سے شروع ہو کر رمضان پر ختم ہوتا ہے، جیسے <bdi>' + esc(cur.id) + '</bdi>۔</p>' +
       '<div class="panel"><h3>جاری سال</h3>' +
       '<div class="stats">' +
       statCard(cur.id, 'تعلیمی سال', 'in') +
@@ -4691,11 +4691,11 @@ else setTimeout(boot,0);
       statCard(fmt(feeTotal), 'فیس وصولی (روپے)', 'in') +
       statCard(fmt(att.days), 'حاضری کے دن') +
       '</div>' +
-      '<p class="note">' + esc(cur.startLabel) + ' تا ' + esc(cur.endLabel) + ' · شروع: ' + esc(cur.startedAt || '—') + '</p>' +
+      '<p class="note"><bdi>' + esc(cur.startLabel) + '</bdi> تا <bdi>' + esc(cur.endLabel) + '</bdi> · شروع: <bdi>' + esc(cur.startedAt || '—') + '</bdi></p>' +
       '<p class="note">اس سال کی ہر چیز (طلبہ کی جماعت، حاضری، فیس، امتحانات اور نتائج) اسی سال کے ساتھ جڑی ہے۔ سال بند ہونے پر پورا ریکارڈ محفوظ ہو کر صرف دیکھنے کے لیے رہ جاتا ہے، اور نیا سال صاف شروع ہوتا ہے۔</p></div>' +
 
-      '<div class="panel"><h3>نیا سال شروع کریں — ' + esc(nid) + '</h3>' +
-      '<p class="note">سال بند کرنے پر: (1) ' + esc(cur.id) + ' کا پورا ریکارڈ محفوظ ہو جائے گا، (2) طلبہ اگلی جماعت میں چلے جائیں گے، جو فیل ہیں وہ اسی جماعت میں رہیں گے، (3) حاضری، فیس اور امتحانات نئے سال کے لیے خالی ہو جائیں گے۔</p>' +
+      '<div class="panel"><h3>نیا سال شروع کریں — <bdi>' + esc(nid) + '</bdi></h3>' +
+      '<p class="note">سال بند کرنے پر: (1) <bdi>' + esc(cur.id) + '</bdi> کا پورا ریکارڈ محفوظ ہو جائے گا، (2) طلبہ اگلی جماعت میں چلے جائیں گے، جو فیل ہیں وہ اسی جماعت میں رہیں گے، (3) حاضری، فیس اور امتحانات نئے سال کے لیے خالی ہو جائیں گے۔</p>' +
       '<div class="table-wrap"><table class="grid-table"><thead><tr><th>طالب علم</th><th>ابھی</th><th>اگلے سال</th><th>فیل — اسی جماعت میں رہے</th></tr></thead><tbody>' + promoRows + '</tbody></table></div>' +
       '<div class="row" style="margin-top:10px"><button id="dm-y-start" class="primary">سال بند کریں اور نیا سال شروع کریں</button>' +
       '<button id="dm-y-sample" class="small">ڈیمو: نمونہ محفوظ سال دکھائیں</button></div>' +
