@@ -1419,7 +1419,7 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
     var list = apps();
     a.ref = 'APP-' + String(list.length + 1).padStart(4, '0'); a.status = 'pending'; a.at = new Date().toISOString().slice(0, 10);
     list.push(a); saveApps(list);
-    $('app-form').reset();
+    $('app-form').reset(); fillSelects(); drawAdmissionWindow();
     msg($('f-msg'), 'درخواست جمع ہو گئی۔ آپ کا حوالہ نمبر: ' + a.ref + '۔ مدرسے کا عملہ رابطہ کرے گا۔', 'ok');
   });
 
