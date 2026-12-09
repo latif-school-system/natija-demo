@@ -176,6 +176,8 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
       <label>فون نمبر<input id="f-phone2" dir="ltr" inputmode="tel" autocomplete="off"></label>
       <label>شناختی کارڈ / ب فارم نمبر (ملکی)<input id="f-cnic" dir="ltr" inputmode="numeric" maxlength="15" autocomplete="off" placeholder="13 ہندسے"></label>
       <label>شناختی کارڈ نمبر (غیر ملکی)<input id="f-fcnic" dir="ltr" autocomplete="off"></label>
+      <label class="wide">طالب علم کی تصویر (اختیاری — داخلہ فارم اور آئی ڈی کارڈ پر لگے گی)<input id="f-photo" type="file" accept="image/*"></label>
+      <div class="wide" id="f-photo-prev"></div>
 
       <div class="fsec">۲۔ پتہ</div>
       <label class="wide">مستقل پتہ <span class="req">*</span><textarea id="f-addr"></textarea></label>
@@ -1401,12 +1403,38 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
   }
 
   // ----- admission request -----
+  var photoData = '';
+  function shrinkPhoto(file, cb) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 480, w = img.width, h = img.height;
+        if (w > max || h > max) { var k = Math.min(max / w, max / h); w = Math.round(w * k); h = Math.round(h * k); }
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        cb(cv.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = function () { cb(''); };
+      img.src = fr.result;
+    };
+    fr.onerror = function () { cb(''); };
+    fr.readAsDataURL(file);
+  }
+  $('f-photo').addEventListener('change', function () {
+    var f = this.files && this.files[0], pv = $('f-photo-prev');
+    if (!f) { photoData = ''; pv.innerHTML = ''; return; }
+    shrinkPhoto(f, function (d) {
+      photoData = d;
+      pv.innerHTML = d ? '<img src="' + d + '" alt="تصویر" style="max-width:110px;max-height:140px;border:1px solid #ccc;border-radius:8px;margin-top:4px">' : '<p class="stat-bad">یہ تصویر نہیں کھل سکی، دوسری تصویر آزمائیں۔</p>';
+    });
+  });
   $('app-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var st = admState();
     if (!st.open) { msg($('f-msg'), st.text, 'err'); return; }
     var radio = function (n) { var r = document.querySelector('input[name="' + n + '"]:checked'); return r ? r.value : ''; };
-    var a = { name: C.cleanText($('f-name').value, 80), father: C.cleanText($('f-father').value, 80), dob: $('f-dob').value,
+    var a = { photo: photoData || '', name: C.cleanText($('f-name').value, 80), father: C.cleanText($('f-father').value, 80), dob: $('f-dob').value,
       cls: $('f-class').value, phone: C.cleanText($('f-phone').value, 25), prev: C.cleanText($('f-prev').value, 100), address: C.cleanText($('f-addr').value, 200),
       year: C.cleanText($('f-year').value, 12), phone2: C.cleanText($('f-phone2').value, 25), cnic: C.cleanText($('f-cnic').value, 20), fcnic: C.cleanText($('f-fcnic').value, 25),
       pdist: C.cleanText($('f-pdist').value, 40), pprov: C.cleanText($('f-pprov').value, 40), taddr: C.cleanText($('f-taddr').value, 200),
@@ -1430,7 +1458,7 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
     var list = apps();
     a.ref = 'APP-' + String(list.length + 1).padStart(4, '0'); a.status = 'pending'; a.at = new Date().toISOString().slice(0, 10);
     list.push(a); saveApps(list);
-    $('app-form').reset(); fillSelects(); drawAdmissionWindow();
+    $('app-form').reset(); photoData = ''; $('f-photo-prev').innerHTML = ''; fillSelects(); drawAdmissionWindow();
     msg($('f-msg'), 'درخواست جمع ہو گئی۔ آپ کا حوالہ نمبر: ' + a.ref + '۔ اس نمبر سے آپ نیچے "اپنی درخواست کی حالت دیکھیں" میں حالت معلوم کر سکتے ہیں۔', 'ok');
   });
 
@@ -1765,6 +1793,7 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
     $('adm-apps-empty').style.display = list.length ? 'none' : 'block';
     $('adm-apps-table').querySelector('tbody').innerHTML = list.map(function (a, i) {
       var det = '<tr class="det-row" data-det="' + i + '" hidden><td colspan="7"><div class="n-item">' +
+        (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(a.photo || '') ? '<div><img src="' + a.photo + '" alt="تصویر" style="max-width:120px;max-height:150px;border:1px solid #ccc;border-radius:8px"></div>' : '') +
         REQ_FIELDS.map(function (f) { return a[f[0]] ? '<div><b>' + f[1] + ':</b> ' + esc(a[f[0]]) + '</div>' : ''; }).join('') + '</div></td></tr>';
       return '<tr><td dir="ltr">' + esc(a.ref) + '</td><td>' + esc(a.name) + '</td><td>' + esc(a.father) + '</td><td>' + esc(a.cls) + '</td><td dir="ltr">' + esc(a.phone) + '</td><td>' + (STATUS[a.status] || '') + '</td>' +
         '<td><button type="button" class="mini" data-det-btn="' + i + '">تفصیل</button> ' + (a.status === 'pending' ? '<button type="button" class="primary" data-ok="' + i + '">منظور کریں</button>' : '') + '</td></tr>' + det;
