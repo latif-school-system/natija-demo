@@ -74,6 +74,8 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
 .news-list { margin:0; padding-inline-start:20px; }
 .news-list li { margin-bottom:10px; }
 .news-date { font-size:13px; color:var(--muted); }
+.news-img { display:block; max-width:100%; border-radius:10px; margin:8px 0 0; border:1px solid var(--line); }
+.news-thumb { max-height:54px; max-width:96px; border-radius:6px; border:1px solid var(--line); vertical-align:middle; margin-inline-start:8px; }
 .fsec { grid-column:1/-1; font-weight:700; color:var(--brand-dark); font-size:17px; border-top:1px solid var(--line); padding-top:10px; margin-top:2px; }
 .radios { display:flex; gap:14px; flex-wrap:wrap; align-items:center; min-height:44px; }
 .radios label { display:inline-flex; align-items:center; gap:6px; font-weight:400; }
@@ -160,6 +162,7 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
 
 <section id="view-admission" class="view">
   <h1>آن لائن داخلہ</h1>
+  <div id="adm-window-note"></div>
   <form id="app-form" class="panel" novalidate>
     <p class="note">یہ وہی داخلہ فارم ہے جو مدرسے کے درس نظامی فارم پر ہے۔ ستارے والے خانے ضروری ہیں۔ جمع کرانے کے بعد مدرسہ عملہ درخواست دیکھ کر منظور کرتا ہے۔ یہ داخلے کی منظوری نہیں، صرف درخواست ہے۔</p>
     <div class="form-grid">
@@ -266,18 +269,21 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
       <button type="button" class="adm-tab active" data-adm="news">اعلامیے</button>
       <button type="button" class="adm-tab" data-adm="risala">ماہنامہ</button>
       <button type="button" class="adm-tab" data-adm="intro">تعارف</button>
+      <button type="button" class="adm-tab" data-adm="admcfg">داخلہ کی ترتیبات</button>
       <button type="button" class="adm-tab" data-adm="apps">داخلہ درخواستیں</button>
       <button type="button" class="adm-tab" data-adm="results">نتائج</button>
       <button type="button" class="adm-tab" id="adm-exit">باہر نکلیں</button>
     </div>
 
     <div class="panel adm-pane" data-pane="news">
-      <p class="hint">💡 نیا اعلان لکھیں اور "محفوظ کریں" دبائیں۔ یہ ویب سائٹ کے "خبریں و اعلامیے" صفحے پر فوراً نظر آنے لگے گا۔ پرانا اعلان "ترمیم" سے بدلیں یا "حذف" سے ہٹائیں۔</p>
+      <p class="hint">💡 نیا اعلان لکھیں اور "محفوظ کریں" دبائیں۔ یہ ویب سائٹ کے "خبریں و اعلامیے" صفحے پر فوراً نظر آنے لگے گا۔ اشتہار کی تصویر بھی ساتھ لگا سکتے ہیں (ڈیمو میں تصویر ۷۰۰KB سے چھوٹی رکھیں)۔ پرانا اعلان "ترمیم" سے بدلیں یا "حذف" سے ہٹائیں۔</p>
       <div class="form-grid">
         <label>اعلان کا عنوان<input id="n-title" autocomplete="off" placeholder="مثلاً داخلے جاری ہیں"></label>
         <label>تاریخ<input id="n-date" type="date"></label>
         <label class="wide">تفصیل<textarea id="n-body" placeholder="اعلان کی تفصیل لکھیں"></textarea></label>
+        <label class="wide">اشتہار کی تصویر (اختیاری)<input id="n-img" type="file" accept="image/*"></label>
       </div>
+      <div id="n-img-prev" class="note" style="margin-top:6px"></div>
       <div style="margin-top:12px"><button type="button" class="primary" id="n-save">محفوظ کریں</button> <button type="button" id="n-cancel" hidden>ترمیم منسوخ</button></div>
       <p class="msg" id="n-msg"></p>
       <div id="n-list" style="margin-top:10px"></div>
@@ -302,6 +308,19 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
       <label style="display:block;margin-bottom:10px">عربی تعارف<textarea id="i-ar" rows="4"></textarea></label>
       <div><button type="button" class="primary" id="i-save">محفوظ کریں</button> <button type="button" id="i-reset">نمونہ متن واپس لائیں</button></div>
       <p class="msg" id="i-msg"></p>
+    </div>
+
+    <div class="panel adm-pane" data-pane="admcfg" hidden>
+      <p class="hint">💡 یہاں سے آن لائن داخلے کھولنے اور بند کرنے کی تاریخیں، اور ہر جماعت کی نشستیں (مثلاً حفظ میں ۵۰) مقرر کریں۔ تاریخیں گزرنے پر یا نشستیں پوری ہونے پر داخلہ فارم خود بند ہو جاتا ہے۔</p>
+      <div class="form-grid">
+        <label>آن لائن داخلے کھلے ہیں<input type="checkbox" id="ac-open" style="width:auto;min-height:0"></label>
+        <label>داخلہ شروع ہونے کی تاریخ<input id="ac-from" type="date"></label>
+        <label>داخلہ بند ہونے کی تاریخ<input id="ac-to" type="date"></label>
+      </div>
+      <div class="table-wrap" style="margin-top:10px"><table id="ac-table"><thead><tr><th>جماعت</th><th>نشستیں (حد)</th><th>بھری ہوئی</th><th>باقی</th></tr></thead><tbody></tbody></table></div>
+      <p class="note">نشستوں کا خانہ خالی چھوڑیں تو اس جماعت میں کوئی حد نہیں ہوگی۔</p>
+      <div style="margin-top:12px"><button type="button" class="primary" id="ac-save">محفوظ کریں</button></div>
+      <p class="msg" id="ac-msg"></p>
     </div>
 
     <div class="panel adm-pane" data-pane="apps" hidden>
@@ -1357,8 +1376,15 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
 
   function fillSelects() {
     var d = loadDb();
+    var cfg = admCfg();
     var cs = $('f-class'); cs.innerHTML = '<option value="">جماعت منتخب کریں</option>';
-    C.ensureClasses(d).forEach(function (c) { cs.appendChild(new Option(/^\d/.test(c) ? 'جماعت ' + c : c, c)); });
+    C.ensureClasses(d).forEach(function (c) {
+      var lim = Number(cfg.limits[c] || 0), used = seatsUsed(c), full = !!lim && used >= lim;
+      var lbl = (/^\d/.test(c) ? 'جماعت ' + c : c) + (lim ? ' — باقی نشستیں ' + Math.max(0, lim - used) : '') + (full ? ' (داخلے مکمل)' : '');
+      var o = new Option(lbl, c);
+      if (full) o.disabled = true;
+      cs.appendChild(o);
+    });
     var es = $('r-exam'); es.innerHTML = '';
     C.examList(d).forEach(function (e) { es.appendChild(new Option(e.name, e.id)); });
   }
@@ -1366,6 +1392,8 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
   // ----- admission request -----
   $('app-form').addEventListener('submit', function (e) {
     e.preventDefault();
+    var st = admState();
+    if (!st.open) { msg($('f-msg'), st.text, 'err'); return; }
     var radio = function (n) { var r = document.querySelector('input[name="' + n + '"]:checked'); return r ? r.value : ''; };
     var a = { name: C.cleanText($('f-name').value, 80), father: C.cleanText($('f-father').value, 80), dob: $('f-dob').value,
       cls: $('f-class').value, phone: C.cleanText($('f-phone').value, 25), prev: C.cleanText($('f-prev').value, 100), address: C.cleanText($('f-addr').value, 200),
@@ -1386,6 +1414,8 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
     else if (!a.gname) bad = 'سرپرست کا نام لکھیں۔';
     else if (!a.grel) bad = 'طالب علم سے رشتہ لکھیں۔';
     if (bad) { msg($('f-msg'), bad, 'err'); return; }
+    var lim0 = Number(admCfg().limits[a.cls] || 0);
+    if (lim0 && seatsUsed(a.cls) >= lim0) { msg($('f-msg'), 'اس جماعت میں نشستیں پوری ہو گئی ہیں، اس لیے یہاں داخلہ بند ہے۔', 'err'); return; }
     var list = apps();
     a.ref = 'APP-' + String(list.length + 1).padStart(4, '0'); a.status = 'pending'; a.at = new Date().toISOString().slice(0, 10);
     list.push(a); saveApps(list);
@@ -1438,6 +1468,7 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
     document.querySelectorAll('[data-nav]').forEach(function (a) { if (a.getAttribute('data-nav') === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (h === 'staffapps') drawApps();
     if (h === 'news') drawNews();
+    if (h === 'admission') drawAdmissionWindow();
     if (h === 'risala') drawRisala();
     if (h === 'admin') drawAdmin();
     window.scrollTo(0, 0);
@@ -1461,7 +1492,8 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
     var list = jget(NEWS_KEY, []);
     $('news-empty').hidden = !!list.length;
     $('news-list').innerHTML = list.map(function (n) {
-      return '<li><b>' + esc(n.title) + ':</b> ' + esc(n.body) + ' <span class="news-date">' + (n.date ? esc(n.date) : '') + (n.sample ? ' (نمونہ)' : '') + '</span></li>';
+      return '<li><b>' + esc(n.title) + ':</b> ' + esc(n.body) + ' <span class="news-date">' + (n.date ? '<bdi>' + esc(n.date) + '</bdi>' : '') + (n.sample ? ' (نمونہ)' : '') + '</span>' +
+        (n.img ? '<img class="news-img" src="' + n.img + '" alt="اشتہار">' : '') + '</li>';
     }).join('');
   }
   function applyIntro() {
@@ -1497,7 +1529,7 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
   function drawAdmin() {
     var on = sessionStorage.getItem(ADM_FLAG) === '1';
     $('adm-gate').hidden = on; $('adm-main').hidden = !on;
-    if (on) { drawAdminNews(); drawAdminRisala(); drawAdminApps(); fillAdminSelects(); loadIntroForm(); }
+    if (on) { drawAdminNews(); drawAdminRisala(); drawAdminAdmCfg(); drawAdminApps(); fillAdminSelects(); loadIntroForm(); }
   }
   $('adm-enter').addEventListener('click', function () {
     if ($('adm-code').value.trim() === '1234') { sessionStorage.setItem(ADM_FLAG, '1'); $('adm-code').value = ''; msg($('adm-gate-msg'), '', ''); drawAdmin(); }
@@ -1514,23 +1546,46 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
 
   // --- notices ---
   var editingNews = null;
-  function resetNewsForm() { editingNews = null; $('n-title').value = ''; $('n-body').value = ''; $('n-date').value = ''; $('n-cancel').hidden = true; }
+  function resetNewsForm() {
+    editingNews = null; $('n-title').value = ''; $('n-body').value = ''; $('n-date').value = '';
+    $('n-img').value = ''; $('n-img-prev').innerHTML = ''; $('n-cancel').hidden = true;
+  }
   function drawAdminNews() {
     var list = jget(NEWS_KEY, []);
     $('n-list').innerHTML = list.map(function (n, i) {
-      return '<div class="n-item"><b>' + esc(n.title) + '</b> <span class="n-date">' + esc(n.date || '') + (n.sample ? ' (نمونہ)' : '') + '</span><p style="margin:4px 0 0">' + esc(n.body) + '</p><div class="n-act"><button type="button" class="mini" data-edit="' + i + '">ترمیم</button><button type="button" class="mini danger" data-del="' + i + '">حذف</button></div></div>';
+      return '<div class="n-item"><b>' + esc(n.title) + '</b> <span class="n-date">' + (n.date ? '<bdi>' + esc(n.date) + '</bdi>' : '') + (n.sample ? ' (نمونہ)' : '') + '</span>' +
+        (n.img ? '<img class="news-thumb" src="' + n.img + '" alt="اشتہار">' : '') +
+        '<p style="margin:4px 0 0">' + esc(n.body) + '</p><div class="n-act"><button type="button" class="mini" data-edit="' + i + '">ترمیم</button>' +
+        (n.img ? '<button type="button" class="mini" data-imgdel="' + i + '">تصویر ہٹائیں</button>' : '') +
+        '<button type="button" class="mini danger" data-del="' + i + '">حذف</button></div></div>';
     }).join('') || '<p class="note">کوئی اعلان نہیں۔</p>';
   }
-  $('n-save').addEventListener('click', function () {
+  function saveNews(img) {
     var title = C.cleanText($('n-title').value, 100), body = C.cleanText($('n-body').value, 500), date = $('n-date').value;
-    if (!title) return msg($('n-msg'), 'اعلان کا عنوان لکھیں۔', 'err');
-    if (!body) return msg($('n-msg'), 'اعلان کی تفصیل لکھیں۔', 'err');
     var list = jget(NEWS_KEY, []);
-    if (editingNews !== null && list[editingNews]) { list[editingNews].title = title; list[editingNews].body = body; list[editingNews].date = date; list[editingNews].sample = false; }
-    else list.unshift({ id: Date.now(), title: title, body: body, date: date });
-    jset(NEWS_KEY, list);
+    if (editingNews !== null && list[editingNews]) {
+      list[editingNews].title = title; list[editingNews].body = body; list[editingNews].date = date; list[editingNews].sample = false;
+      if (img) list[editingNews].img = img;
+    } else {
+      var item = { id: Date.now(), title: title, body: body, date: date };
+      if (img) item.img = img;
+      list.unshift(item);
+    }
+    if (!jset(NEWS_KEY, list)) { msg($('n-msg'), 'جگہ کم ہے۔ پہلے کوئی پرانا اعلان یا تصویر ہٹائیں۔', 'err'); return; }
     resetNewsForm(); drawAdminNews(); drawNews();
     msg($('n-msg'), 'اعلان محفوظ ہو گیا۔ "خبریں و اعلامیے" صفحے پر دیکھیں۔', 'ok');
+  }
+  $('n-save').addEventListener('click', function () {
+    var title = C.cleanText($('n-title').value, 100), body = C.cleanText($('n-body').value, 500);
+    if (!title) return msg($('n-msg'), 'اعلان کا عنوان لکھیں۔', 'err');
+    if (!body) return msg($('n-msg'), 'اعلان کی تفصیل لکھیں۔', 'err');
+    var f = $('n-img').files && $('n-img').files[0];
+    if (!f) return saveNews(null);
+    if (!/^image\//.test(f.type)) return msg($('n-msg'), 'صرف تصویر کی فائل لگائیں (JPG یا PNG)۔', 'err');
+    if (f.size > 700 * 1024) return msg($('n-msg'), 'تصویر بہت بڑی ہے۔ ڈیمو میں ۷۰۰KB سے چھوٹی تصویر رکھیں۔', 'err');
+    var rd = new FileReader();
+    rd.onload = function () { saveNews(rd.result); };
+    rd.readAsDataURL(f);
   });
   $('n-cancel').addEventListener('click', function () { resetNewsForm(); msg($('n-msg'), '', ''); });
   $('n-list').addEventListener('click', function (e) {
@@ -1539,7 +1594,14 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
     if (ei !== null && ei !== undefined) {
       var n = list[Number(ei)]; if (!n) return;
       editingNews = Number(ei); $('n-title').value = n.title; $('n-body').value = n.body; $('n-date').value = n.date || ''; $('n-cancel').hidden = false;
+      $('n-img-prev').innerHTML = n.img ? 'موجودہ تصویر: <img class="news-thumb" src="' + n.img + '" alt=""> (نئی تصویر چننے پر بدل جائے گی)' : '';
       msg($('n-msg'), 'اعلان ترمیم کے لیے کھل گیا، بدل کر محفوظ کریں۔', ''); return;
+    }
+    var xi = e.target.getAttribute && e.target.getAttribute('data-imgdel');
+    if (xi !== null && xi !== undefined) {
+      var it = list[Number(xi)]; if (!it) return;
+      delete it.img; jset(NEWS_KEY, list); drawAdminNews(); drawNews();
+      msg($('n-msg'), 'اعلان کی تصویر ہٹ گئی۔', 'ok'); return;
     }
     var di = e.target.getAttribute && e.target.getAttribute('data-del');
     if (di !== null && di !== undefined) {
@@ -1599,6 +1661,72 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
     msg($('i-msg'), 'نمونہ متن واپس آ گیا۔', 'ok');
   });
 
+  // ----- online admission window: dates + seats per class (demo, device-local) -----
+  var ADM_CFG = 'natija-site-adm-v1';
+  function todayIso() { return new Date().toISOString().slice(0, 10); }
+  function daysFromNowIso(n) { var d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+  function admCfg() {
+    var c = jget(ADM_CFG, null);
+    if (c && typeof c === 'object') { c.limits = c.limits || {}; return c; }
+    var cls = C.ensureClasses(loadDb());
+    var limits = {};
+    if (cls.length) limits[cls[0]] = 50; // نمونہ: پہلی جماعت میں ۵۰ نشستیں
+    c = { open: true, from: todayIso(), to: daysFromNowIso(60), limits: limits };
+    jset(ADM_CFG, c);
+    return c;
+  }
+  function seatsUsed(cls) { return apps().filter(function (a) { return a.cls === cls; }).length; }
+  function admState() {
+    var c = admCfg(), t = todayIso();
+    if (!c.open) return { open: false, text: 'آن لائن داخلے ابھی بند ہیں۔', html: 'آن لائن داخلے ابھی بند ہیں۔ کھلنے کا اعلان "خبریں و اعلامیے" میں آئے گا۔' };
+    if (c.from && t < c.from) return { open: false, text: 'آن لائن داخلے ابھی شروع نہیں ہوئے۔', html: 'آن لائن داخلے <bdi>' + esc(c.from) + '</bdi> سے شروع ہوں گے۔' };
+    if (c.to && t > c.to) return { open: false, text: 'آن لائن داخلے بند ہو گئے ہیں۔', html: 'آن لائن داخلے <bdi>' + esc(c.to) + '</bdi> کو بند ہو گئے۔ اگلے داخلے کا اعلان بعد میں آئے گا۔' };
+    return { open: true, text: '', html: 'آن لائن داخلے جاری ہیں' + (c.from ? ': <bdi>' + esc(c.from) + '</bdi>' : '') + (c.to ? ' تا <bdi>' + esc(c.to) + '</bdi>' : '') + '۔' };
+  }
+  function seatsTableHTML(cfg) {
+    var rows = C.ensureClasses(loadDb()).map(function (cls) {
+      var lim = Number(cfg.limits[cls] || 0); if (!lim) return '';
+      var used = seatsUsed(cls), left = Math.max(0, lim - used);
+      return '<tr><td>' + esc(/^\d/.test(cls) ? 'جماعت ' + cls : cls) + '</td><td>' + lim + '</td><td>' + used + '</td><td>' + (left ? left : 'مکمل') + '</td></tr>';
+    }).filter(Boolean).join('');
+    if (!rows) return '';
+    return '<div class="table-wrap"><table><thead><tr><th>جماعت</th><th>نشستیں</th><th>بھری ہوئی</th><th>باقی</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  function drawAdmissionWindow() {
+    var box = $('adm-window-note'), form = $('app-form');
+    if (!box || !form) return;
+    var st = admState();
+    box.innerHTML = '<div class="panel"><p class="' + (st.open ? 'stat-ok' : 'stat-bad') + '">' + (st.open ? '✅ ' : '⛔ ') + st.html + '</p>' + seatsTableHTML(admCfg()) + '</div>';
+    form.hidden = !st.open;
+  }
+  function drawAdminAdmCfg() {
+    var c = admCfg();
+    $('ac-open').checked = !!c.open;
+    $('ac-from').value = c.from || '';
+    $('ac-to').value = c.to || '';
+    var cls = C.ensureClasses(loadDb());
+    $('ac-table').querySelector('tbody').innerHTML = cls.map(function (x) {
+      var lim = Number(c.limits[x] || 0), used = seatsUsed(x);
+      return '<tr><td>' + esc(/^\d/.test(x) ? 'جماعت ' + x : x) + '</td>' +
+        '<td><input type="number" min="0" max="9999" data-lim="' + esc(x) + '" value="' + (lim || '') + '" dir="ltr" style="width:96px;min-height:38px"></td>' +
+        '<td>' + used + '</td><td>' + (lim ? Math.max(0, lim - used) : '—') + '</td></tr>';
+    }).join('') || '<tr><td colspan="4">کوئی جماعت نہیں۔</td></tr>';
+  }
+  $('ac-save').addEventListener('click', function () {
+    var c = admCfg();
+    var from = $('ac-from').value, to = $('ac-to').value;
+    if (from && to && to < from) return msg($('ac-msg'), 'بند ہونے کی تاریخ شروع سے پہلے نہیں ہو سکتی۔', 'err');
+    var limits = {};
+    document.querySelectorAll('#ac-table input[data-lim]').forEach(function (inp) {
+      var n = parseInt(inp.value, 10);
+      if (n > 0) limits[inp.getAttribute('data-lim')] = n;
+    });
+    c.open = $('ac-open').checked; c.from = from; c.to = to; c.limits = limits;
+    if (!jset(ADM_CFG, c)) return msg($('ac-msg'), 'محفوظ نہیں ہو سکا۔', 'err');
+    drawAdminAdmCfg(); drawAdmissionWindow(); fillSelects();
+    msg($('ac-msg'), 'داخلہ کی ترتیبات محفوظ ہو گئیں۔', 'ok');
+  });
+
   // --- admission requests (with full detail) ---
   var REQ_FIELDS = [ ['name', 'نام طالب علم'], ['father', 'ولدیت'], ['dob', 'تاریخ پیدائش'], ['cls', 'مطلوبہ درجہ'], ['year', 'سن داخلہ'], ['phone', 'موبائل (واٹس ایپ)'], ['phone2', 'فون'], ['cnic', 'شناختی کارڈ/ب فارم'], ['fcnic', 'شناختی کارڈ (غیر ملکی)'], ['address', 'مستقل پتہ'], ['pdist', 'ضلع'], ['pprov', 'صوبہ'], ['taddr', 'عارضی پتہ'], ['gname', 'سرپرست کا نام'], ['gfather', 'سرپرست کی ولدیت'], ['grel', 'رشتہ'], ['gmobile', 'سرپرست موبائل'], ['gcnic', 'سرپرست شناختی کارڈ'], ['gaddr', 'خط و کتابت پتہ'], ['pclass', 'گزشتہ درجہ'], ['proll', 'گزشتہ رول نمبر'], ['pmarks', 'حاصل نمبر'], ['prev', 'پچھلا ادارہ'], ['resident', 'رہائش'], ['aided', 'نوعیت'], ['nraddr', 'مقام رہائش کا پتہ'], ['cname', 'رابطہ شخص'], ['cmobile', 'رابطہ موبائل'] ];
   function drawAdminApps() {
@@ -1644,7 +1772,7 @@ footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 10p
   });
 
   seedNews(); applyIntro();
-  seedIfEmpty(); fillSelects(); route();
+  seedIfEmpty(); fillSelects(); drawAdmissionWindow(); route();
 })();
 </script>
 
