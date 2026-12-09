@@ -4904,6 +4904,12 @@ else setTimeout(boot,0);
 
   D.register('website', 'ایڈمن پنل', '🌐', function (sec) { draw(sec); });
 
+  // صارفین اور ترتیبات اب اسی ایڈمن پنل کے اندر ہیں، مینو سے الگ نہیں
+  ['users', 'settings'].forEach(function (n) {
+    var i = D.ORDER.indexOf(n);
+    if (i >= 0) D.ORDER.splice(i, 1);
+  });
+
   function draw(sec) {
     fillWho();
     if (!canSite()) {
@@ -4918,6 +4924,7 @@ else setTimeout(boot,0);
       '<div class="wtabs" id="w-tabs">' +
       tabBtn('news', 'اعلامیے') + tabBtn('risala', 'ماہنامہ') + tabBtn('intro', 'تعارف') +
       tabBtn('admcfg', 'داخلہ کی ترتیبات') + tabBtn('apps', 'داخلہ درخواستیں') +
+      tabBtn('users', 'صارفین') + tabBtn('settings', 'ترتیبات') +
       '</div><div id="w-pane"></div></div>';
     var tabs = $('w-tabs');
     if (tabs) tabs.addEventListener('click', function (e) {
@@ -4930,7 +4937,8 @@ else setTimeout(boot,0);
     else if (TAB === 'risala') paneRisala(pane);
     else if (TAB === 'intro') paneIntro(pane);
     else if (TAB === 'admcfg') paneAdmCfg(pane);
-    else paneApps(pane);
+    else if (TAB === 'apps') paneApps(pane);
+    else if ((TAB === 'users' || TAB === 'settings') && D.views[TAB] && D.views[TAB].render) D.views[TAB].render(pane);
   }
   function tabBtn(k, t) { return '<button type="button" data-wtab="' + k + '"' + (TAB === k ? ' class="on"' : '') + '>' + esc(t) + '</button>'; }
 
@@ -5180,6 +5188,8 @@ else setTimeout(boot,0);
     buildWho();
     applyNav();
     setTimeout(applyNav, 300);
+    var h = location.hash.replace(/^#demo-/, '');
+    if (h === 'users' || h === 'settings') { TAB = h; D.go('website'); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 60); });
   else setTimeout(boot, 60);
