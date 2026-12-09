@@ -4681,8 +4681,8 @@ else setTimeout(boot,0);
         '<input type="checkbox" class="failbox" data-sid="' + s.id + '"> فیل</label></td></tr>';
     }).join('') || '<tr><td colspan="4">ابھی کوئی طالب علم نہیں۔ پہلے <b>طلبہ</b> والے ٹیب سے نمونہ ڈیٹا بنائیں۔</td></tr>';
 
-    sec.innerHTML = D.headerHTML('تعلیمی سال — شوال سے رمضان',
-      'سال شوال سے شروع ہو کر رمضان پر ختم ہوتا ہے، جیسے ' + cur.id + '۔') +
+    sec.innerHTML = '<div class="card-head" style="display:block"><h2 class="card-title">تعلیمی سال — شوال سے رمضان</h2></div>' +
+      '<p class="note" style="text-align:center;margin:0 0 12px">سال شوال سے شروع ہو کر رمضان پر ختم ہوتا ہے، جیسے ' + esc(cur.id) + '۔</p>' +
       '<div class="panel"><h3>جاری سال</h3>' +
       '<div class="stats">' +
       statCard(cur.id, 'تعلیمی سال', 'in') +
