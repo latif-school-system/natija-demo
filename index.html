@@ -5176,6 +5176,22 @@ else setTimeout(boot,0);
         if (ap) printAppForm(ap);
         return;
       }
+      var rj = g('data-wrj');
+      if (rj !== null && rj !== undefined) {
+        var list3 = apps(), a3 = list3[Number(rj)];
+        if (!a3 || a3.status !== 'pending') return;
+        var why = window.prompt('درخواست مسترد کرنے کی وجہ (اختیاری):', '');
+        if (why === null) return;
+        a3.status = 'rejected';
+        a3.reason = String(why || '').slice(0, 200);
+        a3.decidedAt = new Date().toISOString().slice(0, 10);
+        var cu = curUser() || {};
+        a3.decidedBy = cu.name || '';
+        if (!saveApps(list3)) return msg($('w-apps-msg'), 'محفوظ نہیں ہو سکا۔', 'err');
+        paintApps();
+        msg($('w-apps-msg'), a3.name + ' کی درخواست مسترد کر دی گئی۔', 'ok');
+        return;
+      }
       var ok = g('data-wok');
       if (ok === null || ok === undefined) return;
       var list = apps(), a = list[Number(ok)];
@@ -5198,22 +5214,6 @@ else setTimeout(boot,0);
       saveApps(list);
       paintApps();
       msg($('w-apps-msg'), a.name + ' طلبہ فہرست میں شامل ہو گیا (داخلہ نمبر ' + rec.adm + ')۔', 'ok');
-
-      var rj = g('data-wrj');
-    if (rj !== null && rj !== undefined) {
-      var list3 = apps(), a3 = list3[Number(rj)];
-      if (!a3 || a3.status !== 'pending') return;
-      var why = window.prompt('درخواست مسترد کرنے کی وجہ (اختیاری):', '');
-      if (why === null) return;
-      a3.status = 'rejected';
-      a3.reason = String(why || '').slice(0, 200);
-      a3.decidedAt = new Date().toISOString().slice(0, 10);
-      var cu = curUser() || {};
-      a3.decidedBy = cu.name || '';
-      if (!saveApps(list3)) return msg($('w-apps-msg'), 'محفوظ نہیں ہو سکا۔', 'err');
-      paintApps();
-      msg($('w-apps-msg'), a3.name + ' کی درخواست مسترد کر دی گئی۔', 'ok');
-      }
     });
   }
   function wfRow(lbl, val, big) {
