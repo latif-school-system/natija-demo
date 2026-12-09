@@ -3560,8 +3560,8 @@ table.marks th { background: #f4f4f4; }
       '<div class="dtile hijri"><div class="dt-ic">📅</div><div class="dt-lbl">آج کی ہجری تاریخ</div><div class="dt-hijri">' + esc(hijri) + '</div></div>';
 
     sec.innerHTML =
-      '<div class="card-head"><h2 class="card-title" style="font-size:22px">' + esc(demo.settings.schoolName) + '</h2>' +
-      '<p class="note">نمونہ ڈیٹا کے ساتھ لائیو ڈیمو' + (window.DemoYear && window.DemoYear.label ? ' · تعلیمی سال ' + esc(window.DemoYear.label()) : '') + '</p></div>' + hint +
+      '<div class="card-head" style="display:block"><h2 class="card-title" style="font-size:22px">' + esc(demo.settings.schoolName) + '</h2>' +
+      '<p class="note" style="text-align:center;margin:6px 0 0">نمونہ ڈیٹا کے ساتھ لائیو ڈیمو' + (window.DemoYear && window.DemoYear.label ? ' · تعلیمی سال ' + esc(window.DemoYear.label()) : '') + '</p></div>' + hint +
       '<div class="dstats">' +
       '<div class="dstat teal"><div class="ds-lbl">کل فعال طلبہ</div><div class="ds-num">' + fmt(students.length) + '</div><div class="ds-sub">جماعتیں: ' + fmt(classes.length) + ' · اساتذہ و عملہ: ' + fmt(demo.staff.length) + '</div></div>' +
       '<div class="dstat green"><div class="ds-lbl">آج کی حاضری</div><div class="ds-num">' + fmt(p) + ' <small>حاضر</small></div><div class="ds-sub">غیر حاضر: ' + fmt(a) + ' · رخصت: ' + fmt(l) + '</div></div>' +
@@ -4176,8 +4176,8 @@ table.marks th { background: #f4f4f4; }
         return '<tr><td>' + esc(x.name) + '</td><td>' + x.max + '</td><td>' + (x.obt === null ? '—' : x.obt) + '</td></tr>';
       }).join('');
       out.innerHTML = '<div class="result-card" style="margin-top:14px">' +
-        '<div class="card-head"><h3 class="card-title">' + esc(st.name) + (st.father ? ' ولد ' + esc(st.father) : '') + '</h3>' +
-        '<p class="note">' + esc(D.classLabel(st.cls)) + ' · رول ' + esc(st.roll || '—') + ' · ' + esc(exam.name || '') + '</p></div>' +
+        '<div class="card-head" style="display:block"><h3 class="card-title">' + esc(st.name) + (st.father ? ' ولد ' + esc(st.father) : '') + '</h3>' +
+        '<p class="note" style="text-align:center;margin:6px 0 0">' + esc(D.classLabel(st.cls)) + ' · رول ' + esc(st.roll || '—') + ' · ' + esc(exam.name || '') + '</p></div>' +
         '<div class="table-wrap"><table class="grid-table"><thead><tr><th>مضمون</th><th>کل نمبر</th><th>حاصل نمبر</th></tr></thead>' +
         '<tbody>' + rows + '<tr><td><b>میزان</b></td><td><b>' + r.max + '</b></td><td><b>' + r.obt + '</b></td></tr>' +
         '<tr><td><b>فیصد</b></td><td colspan="2"><b>' + (r.pct === null ? '—' : r.pct + '%') + '</b></td></tr>' +
