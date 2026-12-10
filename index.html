@@ -3689,6 +3689,7 @@ table.marks th { background: #f4f4f4; }
       '<div class="dstat green"><div class="ds-lbl">آج کی حاضری</div><div class="ds-num">' + fmt(p) + ' <small>حاضر</small></div><div class="ds-sub">غیر حاضر: ' + fmt(a) + ' · رخصت: ' + fmt(l) + '</div></div>' +
       '<div class="dstat amber"><div class="ds-lbl">ماہانہ فیس وصول</div><div class="ds-num">' + fmt(feeIn) + ' <small>روپے</small></div><div class="ds-sub">رواں ماہ کا خرچ: ' + fmt(mOut) + ' روپے</div></div>' +
       '</div>' +
+      '<div id="daily-host"></div>' +
       '<div class="dash-sec"><h3>📌 شعبہ جات و انتظامی اختصارات</h3><span class="dash-sec-note">تمام بنیادی سہولیات تک فوری رسائی</span></div>' +
       '<div class="dtiles">' + tiles + '</div>';
 
@@ -3702,6 +3703,7 @@ table.marks th { background: #f4f4f4; }
         if (link) link.click();
       });
     });
+    if (window.NatijaDaily) window.NatijaDaily.mount(sec.querySelector('#daily-host'));
   });
 
   /* ================= MODULE: settings ================= */
@@ -5581,7 +5583,7 @@ else setTimeout(boot,0);
     return null;
   }
 
-  var SKIP = { 'view-students': 1, 'view-card': 1, 'view-attendance': 1, 'view-demo-accounts': 1, 'view-demo-idcards': 1 };
+  var SKIP = { 'view-students': 1, 'view-card': 1, 'view-attendance': 1, 'view-demo-accounts': 1, 'view-demo-idcards': 1, 'view-demo-dashboard': 1 };
   var TITLES = {
     'view-marks': 'نمبر لگائیں — نشاندہی شیٹ',
     'view-attendance': 'حاضری رجسٹر',
@@ -5694,5 +5696,264 @@ else setTimeout(boot,0);
 })();
 </script>
 
+<style>
+.dy-box{display:flex;flex-wrap:wrap;gap:6px 14px}
+.dy-chk{display:inline-flex;align-items:center;gap:5px;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:4px 9px;background:#fff}
+.dy-chk input{margin:0}
+</style>
+<script>
+/* روزنامچہ — روزانہ خلاصہ: one A4 page of the day's figures, with the sections the user ticks. */
+(function () {
+  'use strict';
+  var KEY = 'natija-daily-v1';
+  var D = window.Demo;
+  function esc(t) { return D.esc(t); }
+  function fmt(n) { return D.fmt(n); }
+
+  var SECTIONS = [
+    { k: 'totals', t: 'خلاصہ اعداد' },
+    { k: 'attendance', t: 'جماعت وار حاضری' },
+    { k: 'absent', t: 'غیر حاضر طلبہ' },
+    { k: 'fees', t: 'آج کی فیس وصولی' },
+    { k: 'expense', t: 'آج کے اخراجات' },
+    { k: 'income', t: 'آج کی آمدنی' },
+    { k: 'staff', t: 'اساتذہ و عملہ کی حاضری' }
+  ];
+  var DEFAULT_ON = { totals: 1, attendance: 1, absent: 1, fees: 1, expense: 1 };
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      return o && o.sections instanceof Array ? o : null;
+    } catch (e) { return null; }
+  }
+  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function state() {
+    var o = load() || { sections: Object.keys(DEFAULT_ON) };
+    o.sections = o.sections.filter(function (k) {
+      return SECTIONS.some(function (s) { return s.k === k; });
+    });
+    return o;
+  }
+  function enabled() { return state().sections; }
+
+  function data(date) {
+    var db = D.readMain(), demo = D.loadDemo();
+    var students = db.students || [], classes = db.classes || [];
+    var day = (db.attendance && db.attendance[date]) || {};
+    var month = String(date).slice(0, 7);
+    var feeToday = 0, outToday = 0, inToday = 0, feeMonth = 0, outMonth = 0;
+    (demo.payments || []).forEach(function (x) {
+      if (x.date === date) feeToday += Number(x.amount) || 0;
+      if (String(x.date).slice(0, 7) === month) feeMonth += Number(x.amount) || 0;
+    });
+    (demo.expenses || []).forEach(function (x) {
+      if (x.date === date) outToday += Number(x.amount) || 0;
+      if (String(x.date).slice(0, 7) === month) outMonth += Number(x.amount) || 0;
+    });
+    (demo.incomes || []).forEach(function (x) { if (x.date === date) inToday += Number(x.amount) || 0; });
+    return { db: db, demo: demo, students: students, classes: classes, day: day, date: date,
+      feeToday: feeToday, outToday: outToday, inToday: inToday, feeMonth: feeMonth, outMonth: outMonth };
+  }
+
+  function blocks(date) {
+    var d = data(date);
+    var out = {};
+
+    var p = 0, a = 0, l = 0;
+    Object.keys(d.day).forEach(function (c) {
+      var row = d.day[c] || {};
+      Object.keys(row).forEach(function (id) {
+        var v = row[id];
+        if (v === 'p') p++; else if (v === 'a') a++; else if (v === 'l') l++;
+      });
+    });
+
+    out.totals = {
+      heading: 'خلاصہ اعداد',
+      cols: ['تفصیل', 'عدد'],
+      rows: [
+        ['کل طلبہ', fmt(d.students.length)],
+        ['جماعتیں', fmt(d.classes.length)],
+        ['اساتذہ و عملہ', fmt((d.demo.staff || []).length)],
+        ['آج حاضر', fmt(p)],
+        ['آج غیر حاضر', fmt(a)],
+        ['آج رخصت', fmt(l)],
+        ['آج کی فیس وصولی', fmt(d.feeToday) + ' روپے'],
+        ['آج کے اخراجات', fmt(d.outToday) + ' روپے'],
+        ['آج کی دیگر آمدنی', fmt(d.inToday) + ' روپے'],
+        ['رواں ماہ فیس وصول', fmt(d.feeMonth) + ' روپے'],
+        ['رواں ماہ اخراجات', fmt(d.outMonth) + ' روپے']
+      ]
+    };
+
+    var arows = [];
+    d.classes.forEach(function (c) {
+      var roster = d.students.filter(function (s) { return s.cls === c; }).length;
+      if (!roster) return;
+      var row = d.day[c] || {};
+      var cp = 0, ca = 0, cl = 0;
+      Object.keys(row).forEach(function (id) {
+        var v = row[id];
+        if (v === 'p') cp++; else if (v === 'a') ca++; else if (v === 'l') cl++;
+      });
+      arows.push([D.classLabel(c), fmt(roster), fmt(cp), fmt(ca), fmt(cl),
+        Object.keys(row).length ? 'لگی' : 'نہیں لگی']);
+    });
+    out.attendance = { heading: 'جماعت وار حاضری', cols: ['جماعت', 'طلبہ', 'حاضر', 'غیر حاضر', 'رخصت', 'حاضری'],
+      rows: arows, empty: 'کوئی جماعت یا طالب علم موجود نہیں۔' };
+
+    var abs = [];
+    d.classes.forEach(function (c) {
+      var row = d.day[c] || {};
+      d.students.filter(function (s) { return s.cls === c && row[s.id] === 'a'; }).forEach(function (s) {
+        abs.push([s.name, s.father || '—', D.classLabel(c), s.roll || '—']);
+      });
+    });
+    out.absent = { heading: 'غیر حاضر طلبہ', cols: ['نام', 'والد کا نام', 'جماعت', 'رول'],
+      rows: abs, empty: 'آج کوئی طالب علم غیر حاضر نہیں۔' };
+
+    var stById = {};
+    d.students.forEach(function (s) { stById[s.id] = s; });
+    var fees = (d.demo.payments || []).filter(function (x) { return x.date === date; }).map(function (x) {
+      var s = stById[x.studentId];
+      return [x.receipt || '—', s ? s.name : '—', s ? D.classLabel(s.cls) : '—',
+        x.title || '—', fmt(x.amount) + ' روپے', x.method || '—'];
+    });
+    out.fees = { heading: 'آج کی فیس وصولی', cols: ['رسید', 'طالب علم', 'جماعت', 'مد', 'رقم', 'طریقہ'],
+      rows: fees, empty: 'آج کوئی فیس وصول نہیں ہوئی۔',
+      note: fees.length ? 'کل وصولی: ' + fmt(d.feeToday) + ' روپے' : '' };
+
+    var exps = (d.demo.expenses || []).filter(function (x) { return x.date === date; }).map(function (x) {
+      return [x.cat || '—', x.title || '—', fmt(x.amount) + ' روپے'];
+    });
+    out.expense = { heading: 'آج کے اخراجات', cols: ['قسم', 'عنوان', 'رقم'],
+      rows: exps, empty: 'آج کوئی خرچ درج نہیں۔',
+      note: exps.length ? 'کل خرچ: ' + fmt(d.outToday) + ' روپے' : '' };
+
+    var incs = (d.demo.incomes || []).filter(function (x) { return x.date === date; }).map(function (x) {
+      return [x.type || '—', x.title || '—', fmt(x.amount) + ' روپے'];
+    });
+    out.income = { heading: 'آج کی دیگر آمدنی', cols: ['قسم', 'عنوان', 'رقم'],
+      rows: incs, empty: 'آج کوئی آمدنی درج نہیں۔',
+      note: incs.length ? 'کل آمدنی: ' + fmt(d.inToday) + ' روپے' : '' };
+
+    var sday = (d.demo.staffAtt && d.demo.staffAtt[date]) || {};
+    var stRows = (d.demo.staff || []).map(function (s) {
+      var m = sday[s.id] || {};
+      var lbl = m.s === 'p' ? 'حاضر' : m.s === 'a' ? 'غیر حاضر' : m.s === 'l' ? 'رخصت' : 'درج نہیں';
+      return [s.name, s.role || '—', lbl];
+    });
+    out.staff = { heading: 'اساتذہ و عملہ کی حاضری', cols: ['نام', 'عہدہ', 'حاضری'],
+      rows: stRows, empty: 'اساتذہ و عملہ کی فہرست خالی ہے۔' };
+
+    return out;
+  }
+
+  function tableHTML(b) {
+    var head = '<tr>' + b.cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>';
+    var body = b.rows.length
+      ? b.rows.map(function (r) {
+          return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>';
+        }).join('')
+      : '<tr><td colspan="' + b.cols.length + '" style="text-align:center">' + esc(b.empty || '—') + '</td></tr>';
+    return '<table class="sheet-table" cellspacing="0" cellpadding="3" border="1" style="border-collapse:collapse;width:100%;margin:0 0 2px">' +
+      '<thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
+  }
+
+  function blockHTML(b) {
+    var n = b.cols.length;
+    var title = '<tr><th colspan="' + n + '" style="text-align:right;background:#eef2ee">' + esc(b.heading) + '</th></tr>';
+    var head = '<tr>' + b.cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>';
+    var body = b.rows.length
+      ? b.rows.map(function (r) {
+          return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>';
+        }).join('')
+      : '<tr><td colspan="' + n + '" style="text-align:center">' + esc(b.empty || '—') + '</td></tr>';
+    var note = b.note ? '<tr><td colspan="' + n + '" style="text-align:right;font-size:11px">' + esc(b.note) + '</td></tr>' : '';
+    return '<table class="sheet-table" cellspacing="0" cellpadding="3" border="1" style="border-collapse:collapse;width:100%;margin:0 0 7px">' +
+      '<thead>' + title + head + '</thead><tbody>' + body + note + '</tbody></table>';
+  }
+
+  function docHTML(date) {
+    var on = enabled();
+    var b = blocks(date);
+    var body = SECTIONS.filter(function (s) { return on.indexOf(s.k) >= 0; })
+      .map(function (s) { return blockHTML(b[s.k]); }).join('');
+    var dd = String(date).split('-').reverse().join('/');
+    return '<article class="class-sheet ns-sheet" dir="rtl" style="width:190mm">' +
+      '<table class="st-head" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>' +
+        '<td width="84" align="center" valign="middle"><img src="' + window.LOCKUP_URI + '" width="76" height="76" style="width:76px;height:76px" alt="دارلعلوم ذکریا اسلام آباد"></td>' +
+        '<td align="center" valign="middle">' +
+          '<div class="st-name"><img src="' + window.NAME_URI + '" height="28" style="height:28px;width:auto" alt="دارلعلوم ذکریا اسلام آباد"></div>' +
+          '<div class="st-title">روزنامچہ — روزانہ خلاصہ</div>' +
+          '<div class="st-line">تاریخ: ' + esc(dd) + '</div>' +
+          '<div class="st-sample">نمونہ — فرضی ڈیٹا</div>' +
+        '</td>' +
+        '<td width="84"></td>' +
+      '</tr></table>' + body +
+      '<div class="sheet-sign"><span>ناظم کے دستخط: ________</span><span>تاریخ: ________</span></div>' +
+      '</article>';
+  }
+
+  function previewHTML(date) {
+    var on = enabled();
+    var b = blocks(date);
+    var html = SECTIONS.filter(function (s) { return on.indexOf(s.k) >= 0; })
+      .map(function (s) { return blockHTML(b[s.k]); }).join('');
+    return html || '<p class="note">کوئی حصہ منتخب نہیں۔ اوپر سے جو حصے چاہیں منتخب کریں۔</p>';
+  }
+
+  function panelHTML() {
+    var on = enabled();
+    var boxes = SECTIONS.map(function (s) {
+      return '<label class="dy-chk"><input type="checkbox" id="dy-sec-' + s.k + '"' +
+        (on.indexOf(s.k) >= 0 ? ' checked' : '') + '> ' + esc(s.t) + '</label>';
+    }).join('');
+    return '<div class="panel"><div class="card-head" style="display:block">' +
+      '<h3 class="card-title" style="font-size:18px">🗒 روزنامچہ — روزانہ خلاصہ</h3>' +
+      '<p class="note" style="margin:4px 0 0">حساب کتاب والا روزنامچہ نقدی بہی کھاتہ ہے (جمع و خرچ)۔ یہ صفحہ دن کا خلاصہ ہے: جو حصے نیچے نشان زد کریں گے، صرف وہی پرنٹ ہوں گے۔</p></div>' +
+      '<div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">' +
+      '<label>تاریخ <input type="date" id="dy-date" dir="ltr" value="' + esc(D.today()) + '"></label>' +
+      '<div class="dy-box">' + boxes + '</div></div>' +
+      '<div class="row" style="margin-top:8px"><button class="primary" id="dy-print">🖨 روزنامچہ پرنٹ / PDF</button>' +
+      '<button id="dy-word">Word میں کھولیں</button></div>' +
+      '<div id="dy-prev" style="margin-top:10px"></div></div>';
+  }
+
+  function mount(host) {
+    if (!host) return;
+    host.innerHTML = panelHTML();
+    var prev = host.querySelector('#dy-prev');
+    var dateEl = host.querySelector('#dy-date');
+    function paint() { prev.innerHTML = previewHTML(dateEl.value || D.today()); }
+    function commit() {
+      var list = SECTIONS.map(function (s) { return s.k; }).filter(function (k) {
+        var el = host.querySelector('#dy-sec-' + k);
+        return el && el.checked;
+      });
+      save({ sections: list });
+      paint();
+    }
+    SECTIONS.forEach(function (s) {
+      host.querySelector('#dy-sec-' + s.k).addEventListener('change', commit);
+    });
+    dateEl.addEventListener('change', paint);
+    host.querySelector('#dy-print').addEventListener('click', function () {
+      if (!enabled().length) { alert('پہلے کوئی حصہ منتخب کریں۔'); return; }
+      window.NatijaSheet.print(docHTML(dateEl.value || D.today()));
+    });
+    host.querySelector('#dy-word').addEventListener('click', function () {
+      if (!enabled().length) { alert('پہلے کوئی حصہ منتخب کریں۔'); return; }
+      window.NatijaSheet.word(docHTML(dateEl.value || D.today()), 'روزنامچہ');
+    });
+    paint();
+  }
+
+  window.NatijaDaily = { mount: mount, doc: docHTML, sections: SECTIONS, enabled: enabled, blocks: blocks };
+})();
+</script>
 </body>
 </html>
