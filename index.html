@@ -3686,7 +3686,7 @@ table.marks th { background: #f4f4f4; }
       '<p class="note" style="text-align:center;margin:6px 0 0">نمونہ ڈیٹا کے ساتھ لائیو ڈیمو' + (window.DemoYear && window.DemoYear.label ? ' · تعلیمی سال ' + esc(window.DemoYear.label()) : '') + '</p></div>' + hint +
       '<div class="dstats">' +
       '<div class="dstat teal"><div class="ds-lbl">کل فعال طلبہ</div><div class="ds-num">' + fmt(students.length) + '</div><div class="ds-sub">جماعتیں: ' + fmt(classes.length) + ' · اساتذہ و عملہ: ' + fmt(demo.staff.length) + '</div></div>' +
-      '<div class="dstat green"><div class="ds-lbl">آج کی حاضری</div><div class="ds-num">' + fmt(p) + ' <small>حاضر</small></div><div class="ds-sub">غیر حاضر: ' + fmt(a) + ' · رخصت: ' + fmt(l) + '</div></div>' +
+      '<div class="dstat green"><div class="ds-lbl">آج کی حاضری</div><div class="ds-num">' + (p + a + l ? fmt(p) + ' <small>حاضر</small>' : '—') + '</div><div class="ds-sub">' + (p + a + l ? 'غیر حاضر: ' + fmt(a) + ' · رخصت: ' + fmt(l) : 'آج حاضری نہیں لگی') + '</div></div>' +
       '<div class="dstat amber"><div class="ds-lbl">ماہانہ فیس وصول</div><div class="ds-num">' + fmt(feeIn) + ' <small>روپے</small></div><div class="ds-sub">رواں ماہ کا خرچ: ' + fmt(mOut) + ' روپے</div></div>' +
       '</div>' +
       '<div id="daily-host"></div>' +
@@ -5762,58 +5762,75 @@ else setTimeout(boot,0);
     var d = data(date);
     var out = {};
 
-    var p = 0, a = 0, l = 0;
-    Object.keys(d.day).forEach(function (c) {
+    var clsStat = [];
+    d.classes.forEach(function (c) {
+      var roster = d.students.filter(function (s) { return s.cls === c; });
+      if (!roster.length) return;
       var row = d.day[c] || {};
+      var cp = 0, ca = 0, cl = 0, marked = 0;
       Object.keys(row).forEach(function (id) {
         var v = row[id];
-        if (v === 'p') p++; else if (v === 'a') a++; else if (v === 'l') l++;
+        if (v === 'p') { cp++; marked++; } else if (v === 'a') { ca++; marked++; } else if (v === 'l') { cl++; marked++; }
       });
+      clsStat.push({ cls: c, roster: roster.length, p: cp, a: ca, l: cl, marked: marked });
     });
+    var markedC = clsStat.filter(function (x) { return x.marked > 0; });
+    var unmarkedC = clsStat.filter(function (x) { return x.marked === 0; });
+    var unmarkedNames = unmarkedC.map(function (x) { return D.classLabel(x.cls); }).join('، ');
+    var p = 0, a = 0, l = 0;
+    clsStat.forEach(function (x) { p += x.p; a += x.a; l += x.l; });
+
+    var T = (date === D.today()) ? 'آج' : 'اس دن';
+    var attRows;
+    if (!clsStat.length) attRows = [[T + ' حاضری', 'کوئی جماعت یا طالب علم موجود نہیں']];
+    else if (!markedC.length) attRows = [[T + ' حاضری', 'اس دن کسی جماعت کی حاضری نہیں لگی']];
+    else {
+      attRows = [[T + ' حاضر', fmt(p)], [T + ' غیر حاضر', fmt(a)], [T + ' رخصت', fmt(l)]];
+      if (unmarkedC.length) attRows.push(['حاضری نہیں لگی', unmarkedNames]);
+    }
 
     out.totals = {
       heading: 'خلاصہ اعداد',
       cols: ['تفصیل', 'عدد'],
-      rows: [
-        ['کل طلبہ', fmt(d.students.length)],
+      rows: [['کل طلبہ', fmt(d.students.length)],
         ['جماعتیں', fmt(d.classes.length)],
-        ['اساتذہ و عملہ', fmt((d.demo.staff || []).length)],
-        ['آج حاضر', fmt(p)],
-        ['آج غیر حاضر', fmt(a)],
-        ['آج رخصت', fmt(l)],
-        ['آج کی فیس وصولی', fmt(d.feeToday) + ' روپے'],
-        ['آج کے اخراجات', fmt(d.outToday) + ' روپے'],
-        ['آج کی دیگر آمدنی', fmt(d.inToday) + ' روپے'],
-        ['رواں ماہ فیس وصول', fmt(d.feeMonth) + ' روپے'],
-        ['رواں ماہ اخراجات', fmt(d.outMonth) + ' روپے']
-      ]
+        ['اساتذہ و عملہ', fmt((d.demo.staff || []).length)]]
+        .concat(attRows)
+        .concat([
+          [T + ' کی فیس وصولی', fmt(d.feeToday) + ' روپے'],
+          [T + ' کے اخراجات', fmt(d.outToday) + ' روپے'],
+          [T + ' کی دیگر آمدنی', fmt(d.inToday) + ' روپے'],
+          ['رواں ماہ فیس وصول (پورا مہینہ)', fmt(d.feeMonth) + ' روپے'],
+          ['رواں ماہ اخراجات (پورا مہینہ)', fmt(d.outMonth) + ' روپے']
+        ])
     };
 
-    var arows = [];
-    d.classes.forEach(function (c) {
-      var roster = d.students.filter(function (s) { return s.cls === c; }).length;
-      if (!roster) return;
-      var row = d.day[c] || {};
-      var cp = 0, ca = 0, cl = 0;
-      Object.keys(row).forEach(function (id) {
-        var v = row[id];
-        if (v === 'p') cp++; else if (v === 'a') ca++; else if (v === 'l') cl++;
-      });
-      arows.push([D.classLabel(c), fmt(roster), fmt(cp), fmt(ca), fmt(cl),
-        Object.keys(row).length ? 'لگی' : 'نہیں لگی']);
-    });
-    out.attendance = { heading: 'جماعت وار حاضری', cols: ['جماعت', 'طلبہ', 'حاضر', 'غیر حاضر', 'رخصت', 'حاضری'],
-      rows: arows, empty: 'کوئی جماعت یا طالب علم موجود نہیں۔' };
+    out.attendance = {
+      heading: 'جماعت وار حاضری',
+      cols: ['جماعت', 'طلبہ', 'حاضر', 'غیر حاضر', 'رخصت', 'حاضری'],
+      rows: clsStat.map(function (x) {
+        return [D.classLabel(x.cls), fmt(x.roster), fmt(x.p), fmt(x.a), fmt(x.l), x.marked ? 'لگی' : 'نہیں لگی'];
+      }),
+      empty: 'کوئی جماعت یا طالب علم موجود نہیں۔',
+      note: unmarkedC.length && markedC.length ? 'حاضری نہیں لگی: ' + unmarkedNames : ''
+    };
 
     var abs = [];
-    d.classes.forEach(function (c) {
-      var row = d.day[c] || {};
-      d.students.filter(function (s) { return s.cls === c && row[s.id] === 'a'; }).forEach(function (s) {
-        abs.push([s.name, s.father || '—', D.classLabel(c), s.roll || '—']);
+    markedC.forEach(function (x) {
+      var row = d.day[x.cls] || {};
+      d.students.filter(function (s) { return s.cls === x.cls && row[s.id] === 'a'; }).forEach(function (s) {
+        abs.push([s.name, s.father || '—', D.classLabel(x.cls), s.roll || '—']);
       });
     });
-    out.absent = { heading: 'غیر حاضر طلبہ', cols: ['نام', 'والد کا نام', 'جماعت', 'رول'],
-      rows: abs, empty: 'آج کوئی طالب علم غیر حاضر نہیں۔' };
+    out.absent = {
+      heading: 'غیر حاضر طلبہ',
+      cols: ['نام', 'والد کا نام', 'جماعت', 'رول'],
+      rows: abs,
+      empty: !clsStat.length ? 'کوئی جماعت یا طالب علم موجود نہیں۔'
+        : !markedC.length ? 'اس دن کسی جماعت کی حاضری نہیں لگی، اس لیے غیر حاضری معلوم نہیں۔'
+        : 'لگی ہوئی جماعتوں میں کوئی غیر حاضر نہیں۔',
+      note: markedC.length && unmarkedC.length ? 'حاضری نہیں لگی: ' + unmarkedNames : ''
+    };
 
     var stById = {};
     d.students.forEach(function (s) { stById[s.id] = s; });
@@ -5822,22 +5839,22 @@ else setTimeout(boot,0);
       return [x.receipt || '—', s ? s.name : '—', s ? D.classLabel(s.cls) : '—',
         x.title || '—', fmt(x.amount) + ' روپے', x.method || '—'];
     });
-    out.fees = { heading: 'آج کی فیس وصولی', cols: ['رسید', 'طالب علم', 'جماعت', 'مد', 'رقم', 'طریقہ'],
-      rows: fees, empty: 'آج کوئی فیس وصول نہیں ہوئی۔',
+    out.fees = { heading: T + ' کی فیس وصولی', cols: ['رسید', 'طالب علم', 'جماعت', 'مد', 'رقم', 'طریقہ'],
+      rows: fees, empty: T + ' کوئی فیس وصول نہیں ہوئی۔',
       note: fees.length ? 'کل وصولی: ' + fmt(d.feeToday) + ' روپے' : '' };
 
     var exps = (d.demo.expenses || []).filter(function (x) { return x.date === date; }).map(function (x) {
       return [x.cat || '—', x.title || '—', fmt(x.amount) + ' روپے'];
     });
-    out.expense = { heading: 'آج کے اخراجات', cols: ['قسم', 'عنوان', 'رقم'],
-      rows: exps, empty: 'آج کوئی خرچ درج نہیں۔',
+    out.expense = { heading: T + ' کے اخراجات', cols: ['قسم', 'عنوان', 'رقم'],
+      rows: exps, empty: T + ' کوئی خرچ درج نہیں۔',
       note: exps.length ? 'کل خرچ: ' + fmt(d.outToday) + ' روپے' : '' };
 
     var incs = (d.demo.incomes || []).filter(function (x) { return x.date === date; }).map(function (x) {
       return [x.type || '—', x.title || '—', fmt(x.amount) + ' روپے'];
     });
-    out.income = { heading: 'آج کی دیگر آمدنی', cols: ['قسم', 'عنوان', 'رقم'],
-      rows: incs, empty: 'آج کوئی آمدنی درج نہیں۔',
+    out.income = { heading: T + ' کی دیگر آمدنی', cols: ['قسم', 'عنوان', 'رقم'],
+      rows: incs, empty: T + ' کوئی آمدنی درج نہیں۔',
       note: incs.length ? 'کل آمدنی: ' + fmt(d.inToday) + ' روپے' : '' };
 
     var sday = (d.demo.staffAtt && d.demo.staffAtt[date]) || {};
