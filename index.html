@@ -151,6 +151,12 @@ table.marks-print tfoot th { font-family: var(--urdu); }
   border-bottom: 1.5px solid #222; padding-bottom: 2mm; margin-bottom: 2.5mm; line-height: 1.5;
 }
 .sheet-head .logo-box { width: 20mm; height: 20mm; font-size: 7pt; line-height: 1.2; }
+.sheet-head .logo-box.has-logo { width: 20mm; height: 20mm; }
+.sheet-head .logo-box.has-logo img { width: 20mm; height: 20mm; object-fit: contain; display: block; }
+.sheet-head .school .name-img { display: block; height: 7mm; width: auto; margin: 0 auto; }
+.sheet-head .card-title { font-size: 14pt; margin: 1mm 0 0; line-height: 2.1; }
+.sheet-head .exam-line { font-size: 9pt; margin-top: 0.5mm; line-height: 1.8; }
+.sheet-head .sample-tag { font-size: 8pt; margin: 0.5mm 0 0; line-height: 1.8; }
 .sheet-head .school { font-size: 13pt; }
 .sheet-head .card-title { font-size: 14pt; margin: 0; }
 .sheet-head .exam-line { font-size: 10pt; }
@@ -181,6 +187,13 @@ table.sheet-table tbody tr:nth-child(even) td { background: #fafafa; }
   #card-out { display: block; }
   body.print-class #card-out, body:not(.print-class) #class-out { display: none !important; }
   body.print-class #class-out { display: block !important; }
+  body.print-students header, body.print-students .no-print { display: none !important; }
+  body.print-students .view { display: none !important; }
+  body.print-students #view-card { display: none !important; }
+  body.print-students #view-students { display: block !important; }
+  body.print-students #view-students > *:not(#st-out) { display: none !important; }
+  body.print-students #st-out { display: block !important; }
+  body.print-students .students-sheet { border: 1.5px solid #000; box-shadow: none; padding: 0; width: 190mm; }
   .sheet-scroll { overflow: visible; }
   .class-sheet { border: 1.5px solid #000; box-shadow: none; padding: 0; width: 190mm; }
   .result-card { border: 2px solid #000; max-width: none; box-shadow: none; }
@@ -188,6 +201,18 @@ table.sheet-table tbody tr:nth-child(even) td { background: #fafafa; }
   table.sheet-table tbody tr { break-inside: avoid; }
 }
 
+
+/* ---------- Students list sheet (print / PDF / Word) ---------- */
+.students-sheet .st-head { width: 100%; border-collapse: collapse; margin: 0 0 2mm; border-bottom: 1.5px solid #222; }
+.students-sheet .st-head td { border: none; padding: 3mm 1mm 2mm; text-align: center; vertical-align: middle; }
+.students-sheet .st-name img { display: block; margin: 0 auto; height: 7mm; width: auto; }
+.students-sheet .st-title { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", serif; font-size: 14pt; font-weight: 700; line-height: 1.9; }
+.students-sheet .st-line { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", serif; font-size: 9pt; line-height: 1.7; }
+.students-sheet .st-sample { color: #b42318; font-weight: 700; font-size: 8pt; line-height: 1.6; }
+.students-sheet .sheet-table th, .students-sheet .sheet-table td { padding: 0.7mm 1.5mm; border: 1px solid #555; }
+.students-sheet .sheet-table td { text-align: center; }
+.students-sheet .sheet-table td.nm { text-align: right; }
+.students-sheet .sheet-table th { text-align: center; }
 
 /* ---------- Admission: the paper form, on screen and printed on one A4 page ---------- */
 .adm-screen { display: none; }
@@ -732,6 +757,11 @@ table.marks th { background: #f4f4f4; }
       <button type="button" id="load-demo">نمونہ ڈیٹا لوڈ کریں</button>
     </div>
 
+    <div class="toolbar no-print" id="st-tools" role="group" aria-label="فہرست پرنٹ">
+      <button type="button" class="primary" id="st-print">طلبہ کی فہرست پرنٹ / PDF</button>
+      <button type="button" id="st-word">Word میں کھولیں</button>
+    </div>
+
     <div class="table-wrap">
       <table class="grid-table" id="student-table">
         <thead><tr><th>رول</th><th>نام</th><th>والد کا نام</th><th>جماعت</th><th>داخلہ نمبر</th><th>عمل</th></tr></thead>
@@ -739,6 +769,7 @@ table.marks th { background: #f4f4f4; }
       </table>
     </div>
     <p class="empty" id="students-empty">ابھی کوئی طالب علم درج نہیں۔ اوپر فارم سے شامل کریں۔</p>
+    <div id="st-out" class="sheet-scroll" style="display:none"></div>
   </section>
 
   <section id="view-marks" class="view" aria-labelledby="h-marks">
@@ -2400,14 +2431,18 @@ table.marks th { background: #f4f4f4; }
   });
   newClassInput.addEventListener('input', function () { recheckGroup('newclass'); });
 
-  function renderStudents() {
+  function studentsFiltered() {
     var q = ($('search').value || '').trim();
     var cls = $('filter-class').value;
-    var list = db.students.filter(function (s) {
+    return db.students.filter(function (s) {
       if (cls && s.cls !== cls) return false;
       if (q && (s.name.indexOf(q) < 0) && String(s.roll || '').indexOf(q) < 0) return false;
       return true;
     }).sort(function (a, b) { return classIndex(a.cls) - classIndex(b.cls) || rollNum(a.roll) - rollNum(b.roll) || a.name.localeCompare(b.name); });
+  }
+
+  function renderStudents() {
+    var list = studentsFiltered();
     var tb = $('student-table').querySelector('tbody');
     tb.innerHTML = list.map(function (s) {
       return '<tr>' +
@@ -2422,6 +2457,68 @@ table.marks th { background: #f4f4f4; }
     }).join('');
     $('students-empty').style.display = db.students.length ? 'none' : 'block';
   }
+
+  // ---------- Students list sheet: print / PDF and Word, with the same A4 header as the other sheets ----------
+  function sheetDate() {
+    var d = new Date();
+    return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear();
+  }
+  function studentsSheetHTML() {
+    var list = studentsFiltered();
+    var cls = $('filter-class').value;
+    var allClasses = !cls;
+    var sample = list.some(function (s) { return s.adm && String(s.adm).indexOf('DEMO-') === 0; });
+    var cols = allClasses
+      ? '<col style="width:6%"><col style="width:9%"><col style="width:32%"><col style="width:32%"><col style="width:12%"><col style="width:9%">'
+      : '<col style="width:7%"><col style="width:10%"><col style="width:41.5%"><col style="width:41.5%">';
+    var head = allClasses
+      ? '<tr><th>#</th><th>رول</th><th>نام</th><th>والد کا نام</th><th>جماعت</th><th>داخلہ نمبر</th></tr>'
+      : '<tr><th>#</th><th>رول</th><th>نام</th><th>والد کا نام</th></tr>';
+    var body = list.map(function (s, i) {
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(s.roll || '—') + '</td>' +
+        '<td class="nm" style="white-space:nowrap">' + esc(s.name) + '</td><td class="nm" style="white-space:nowrap">' + esc(s.father || '—') + '</td>' +
+        (allClasses ? '<td>' + esc(s.cls) + '</td><td>' + esc(s.adm || '—') + '</td>' : '') +
+        '</tr>';
+    }).join('');
+    return '<article class="class-sheet students-sheet" dir="rtl" style="width:190mm" aria-label="طلبہ کی فہرست">' +
+      '<table class="st-head" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>' +
+        '<td width="84" align="center" valign="middle"><img src="' + LOCKUP_URI + '" width="76" height="76" style="width:76px;height:76px" alt="دارلعلوم ذکریا اسلام آباد"></td>' +
+        '<td align="center" valign="middle">' +
+          '<div class="st-name"><img src="' + NAME_URI + '" height="28" style="height:28px;width:auto" alt="دارلعلوم ذکریا اسلام آباد"></div>' +
+          '<div class="st-title">طلبہ کی فہرست — ' + esc(allClasses ? 'سب جماعتیں' : classLabel(cls)) + '</div>' +
+          '<div class="st-line">طلبہ: ' + list.length + ' · تاریخ: ' + sheetDate() + '</div>' +
+          (sample ? '<div class="st-sample">نمونہ — فرضی ڈیٹا</div>' : '') +
+        '</td>' +
+        '<td width="84"></td>' +
+      '</tr></table>' +
+      '<table class="sheet-table" cellspacing="0" cellpadding="3" border="1" style="border-collapse:collapse;width:100%"><colgroup>' + cols + '</colgroup><thead>' + head + '</thead><tbody>' + body + '</tbody></table>' +
+      '<div class="sheet-sign"><span>پرنسپل کے دستخط: ________</span><span>تاریخ: ________</span></div>' +
+    '</article>';
+  }
+  function wordDocHTML(title, bodyHTML) {
+    var css = Array.prototype.map.call(document.styleSheets, function (ss) {
+      try { return Array.prototype.map.call(ss.cssRules, function (r) { return r.cssText; }).join('\n'); } catch (e) { return ''; }
+    }).join('\n');
+    return '<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+      '<head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' + css + '</style></head><body dir="rtl">' + bodyHTML + '</body></html>';
+  }
+  var stPrintPending = false;
+  $('st-print').addEventListener('click', function () {
+    if (!studentsFiltered().length) { alert('اس فہرست میں ابھی کوئی طالب علم نہیں۔'); return; }
+    $('st-out').innerHTML = studentsSheetHTML();
+    stPrintPending = true;
+    window.print();
+  });
+  $('st-word').addEventListener('click', function () {
+    if (!studentsFiltered().length) { alert('اس فہرست میں ابھی کوئی طالب علم نہیں۔'); return; }
+    var html = wordDocHTML('طلبہ کی فہرست', studentsSheetHTML());
+    var blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'natija-students-list.doc';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
 
   function clearStudentForm() {
     clearGroup('student');
@@ -2776,12 +2873,16 @@ table.marks th { background: #f4f4f4; }
   function setMode(m) { printMode = m === 'class' ? 'class' : 'one'; applyMode(); }
   window.addEventListener('beforeprint', function () {
     document.body.classList.toggle('print-class', printMode === 'class');
+    document.body.classList.toggle('print-students', stPrintPending);
     document.body.classList.toggle('print-adm', $('adm-print').classList.contains('active'));
     document.body.classList.toggle('print-att-month', attPrint === 'month');
     document.body.classList.toggle('print-att-week', attPrint === 'week');
   });
   window.addEventListener('afterprint', function () {
     document.body.classList.remove('print-class');
+    document.body.classList.remove('print-students');
+    stPrintPending = false;
+    if ($('st-out')) $('st-out').innerHTML = '';
     document.body.classList.remove('print-adm');
     document.body.classList.remove('print-att-month');
     document.body.classList.remove('print-att-week');
