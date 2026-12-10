@@ -193,7 +193,10 @@ table.sheet-table tbody tr:nth-child(even) td { background: #fafafa; }
   body.print-students #view-students { display: block !important; }
   body.print-students #view-students > *:not(#st-out) { display: none !important; }
   body.print-students #st-out { display: block !important; }
-  body.print-students .students-sheet { border: 1.5px solid #000; box-shadow: none; padding: 0; width: 190mm; }
+  body.print-students .ns-sheet { border: 1.5px solid #000; box-shadow: none; padding: 0; width: 190mm; }
+  body.print-sheet main, body.print-sheet header, body.print-sheet nav, body.print-sheet #demo-print-out { display: none !important; }
+  body.print-sheet #ns-print-out { display: block !important; }
+  body.print-sheet #ns-print-out .ns-sheet { border: 1.5px solid #000; box-shadow: none; padding: 0; width: 190mm; }
   .sheet-scroll { overflow: visible; }
   .class-sheet { border: 1.5px solid #000; box-shadow: none; padding: 0; width: 190mm; }
   .result-card { border: 2px solid #000; max-width: none; box-shadow: none; }
@@ -203,16 +206,18 @@ table.sheet-table tbody tr:nth-child(even) td { background: #fafafa; }
 
 
 /* ---------- Students list sheet (print / PDF / Word) ---------- */
-.students-sheet .st-head { width: 100%; border-collapse: collapse; margin: 0 0 2mm; border-bottom: 1.5px solid #222; }
-.students-sheet .st-head td { border: none; padding: 3mm 1mm 2mm; text-align: center; vertical-align: middle; }
-.students-sheet .st-name img { display: block; margin: 0 auto; height: 7mm; width: auto; }
-.students-sheet .st-title { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", serif; font-size: 14pt; font-weight: 700; line-height: 1.9; }
-.students-sheet .st-line { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", serif; font-size: 9pt; line-height: 1.7; }
-.students-sheet .st-sample { color: #b42318; font-weight: 700; font-size: 8pt; line-height: 1.6; }
-.students-sheet .sheet-table th, .students-sheet .sheet-table td { padding: 0.7mm 1.5mm; border: 1px solid #555; }
-.students-sheet .sheet-table td { text-align: center; }
-.students-sheet .sheet-table td.nm { text-align: right; }
-.students-sheet .sheet-table th { text-align: center; }
+#ns-print-out { display: none; }
+.ns-note { font-size: 8pt; color: #444; margin: 2mm 0 0; }
+.ns-sheet .st-head { width: 100%; border-collapse: collapse; margin: 0 0 2mm; border-bottom: 1.5px solid #222; }
+.ns-sheet .st-head td { border: none; padding: 3mm 1mm 2mm; text-align: center; vertical-align: middle; }
+.ns-sheet .st-name img { display: block; margin: 0 auto; height: 7mm; width: auto; }
+.ns-sheet .st-title { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", serif; font-size: 14pt; font-weight: 700; line-height: 1.9; }
+.ns-sheet .st-line { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", serif; font-size: 9pt; line-height: 1.7; }
+.ns-sheet .st-sample { color: #b42318; font-weight: 700; font-size: 8pt; line-height: 1.6; }
+.ns-sheet .sheet-table th, .ns-sheet .sheet-table td { padding: 0.7mm 1.5mm; border: 1px solid #555; }
+.ns-sheet .sheet-table td { text-align: center; }
+.ns-sheet .sheet-table td.nm { text-align: right; }
+.ns-sheet .sheet-table th { text-align: center; }
 
 /* ---------- Admission: the paper form, on screen and printed on one A4 page ---------- */
 .adm-screen { display: none; }
@@ -2480,7 +2485,7 @@ table.marks th { background: #f4f4f4; }
         (allClasses ? '<td>' + esc(s.cls) + '</td><td>' + esc(s.adm || '—') + '</td>' : '') +
         '</tr>';
     }).join('');
-    return '<article class="class-sheet students-sheet" dir="rtl" style="width:190mm" aria-label="طلبہ کی فہرست">' +
+    return '<article class="class-sheet ns-sheet" dir="rtl" style="width:190mm" aria-label="طلبہ کی فہرست">' +
       '<table class="st-head" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>' +
         '<td width="84" align="center" valign="middle"><img src="' + LOCKUP_URI + '" width="76" height="76" style="width:76px;height:76px" alt="دارلعلوم ذکریا اسلام آباد"></td>' +
         '<td align="center" valign="middle">' +
@@ -3958,6 +3963,19 @@ table.marks th { background: #f4f4f4; }
       else renderExpense(body);
     }
 
+    function printGrid(o) {
+      if (!window.NatijaSheet) return;
+      if (!o.rows || !o.rows.length) { window.alert('اس صفحے پر ابھی کوئی ڈیٹا نہیں۔'); return; }
+      o.tag = 'نمونہ — فرضی ڈیٹا';
+      o.right = o.right || [];
+      window.NatijaSheet.print(window.NatijaSheet.build(o));
+    }
+    function printTable(tbl, title, sub) {
+      if (!window.NatijaSheet || !tbl) return;
+      var d = window.NatijaSheet.fromTable(tbl);
+      printGrid({ cols: d.cols, rows: d.rows, title: title, sub: sub || '' });
+    }
+
     function renderDaybook(body, rows) {
       var date = D.today();
       function draw() {
@@ -3982,12 +4000,10 @@ table.marks th { background: #f4f4f4; }
           '</tbody></table></div></div>';
         $('dm-db-date').addEventListener('change', function () { date = $('dm-db-date').value; draw(); });
         $('dm-db-print').addEventListener('click', function () {
-          var st = demo.settings;
-          D.printArea('<div class="receipt" style="max-width:640px"><div class="r-head"><div class="r-school"><img class="name-img" src="' + NAME_URI + '" alt="' + esc(st.schoolName) + '"></div><div class="r-sub">روزنامچہ — ' + esc(date) + '</div></div>' +
-            '<table><thead><tr><th>ذریعہ</th><th>عنوان</th><th>جمع</th><th>خرچ</th></tr></thead><tbody>' + trs +
-            '<tr><td colspan="2"><b>سابقہ بیلنس</b></td><td colspan="2">' + fmt(opening) + '</td></tr>' +
-            '<tr><td colspan="2"><b>اختتامی بیلنس</b></td><td colspan="2"><b>' + fmt(opening + s.inn - s.out) + '</b></td></tr>' +
-            '</tbody></table></div>');
+          var dr = lines.map(function (r) { return [r.src, r.title, r.inn ? fmt(r.inn) : '', r.out ? fmt(r.out) : '']; });
+          dr.unshift(['', 'سابقہ بیلنس', fmt(opening), '']);
+          dr.push(['', 'اختتامی بیلنس', fmt(opening + s.inn - s.out), '']);
+          printGrid({ cols: ['ذریعہ', 'عنوان', 'جمع', 'خرچ'], rows: dr, title: 'روزنامچہ — جمع و خرچ', sub: '', date: date.split('-').reverse().join('/'), right: [2, 3] });
         });
       }
       draw();
@@ -4007,7 +4023,7 @@ table.marks th { background: #f4f4f4; }
           '<label>رقم<input id="dm-i-amt" type="number" min="0" dir="ltr"></label>' +
           '<label>تاریخ' + dateInput('dm-i-date') + '</label></div>' +
           '<div class="row"><button id="dm-i-add" class="primary">محفوظ کریں</button></div></div>' +
-          '<div class="panel"><h3>آمدنی کے اندراجات</h3><div class="table-wrap"><table class="grid-table">' +
+          '<div class="panel"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">آمدنی کے اندراجات</h3><button class="small" id="dm-i-print">پرنٹ / PDF</button></div><div class="table-wrap"><table class="grid-table" id="dm-i-table">' +
           '<thead><tr><th>تاریخ</th><th>قسم</th><th>عنوان</th><th>رقم</th><th></th></tr></thead>' +
           '<tbody>' + trs + '</tbody></table></div></div>';
         $('dm-i-add').addEventListener('click', function () {
@@ -4018,6 +4034,7 @@ table.marks th { background: #f4f4f4; }
           d2.incomes.push({ id: D.nextId(d2.incomes), title: title, type: $('dm-i-type').value, amount: amt, date: $('dm-i-date').value, scope: 'academy', note: '' });
           D.saveDemo(d2); demo = d2; draw();
         });
+        $('dm-i-print').addEventListener('click', function () { printTable($('dm-i-table'), 'آمدنی کے اندراجات', ''); });
         body.querySelectorAll('[data-idel]').forEach(function (b) {
           b.addEventListener('click', function () {
             var d2 = D.loadDemo();
@@ -4044,7 +4061,7 @@ table.marks th { background: #f4f4f4; }
           '<label>رقم<input id="dm-x-amt" type="number" min="0" dir="ltr"></label>' +
           '<label>تاریخ' + dateInput('dm-x-date') + '</label></div>' +
           '<div class="row"><button id="dm-x-add" class="primary">محفوظ کریں</button></div></div>' +
-          '<div class="panel"><h3>اخراجات</h3><div class="table-wrap"><table class="grid-table">' +
+          '<div class="panel"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">اخراجات</h3><button class="small" id="dm-x-print">پرنٹ / PDF</button></div><div class="table-wrap"><table class="grid-table" id="dm-x-table">' +
           '<thead><tr><th>تاریخ</th><th>قسم</th><th>عنوان</th><th>رقم</th><th></th></tr></thead>' +
           '<tbody>' + trs + '</tbody></table></div></div>';
         $('dm-x-add').addEventListener('click', function () {
@@ -4055,6 +4072,7 @@ table.marks th { background: #f4f4f4; }
           d2.expenses.push({ id: D.nextId(d2.expenses), cat: $('dm-x-cat').value, title: title, amount: amt, date: $('dm-x-date').value, note: '' });
           D.saveDemo(d2); demo = d2; draw();
         });
+        $('dm-x-print').addEventListener('click', function () { printTable($('dm-x-table'), 'اخراجات', ''); });
         body.querySelectorAll('[data-ev]').forEach(function (b) {
           b.addEventListener('click', function () {
             var x = demo.expenses.filter(function (v) { return v.id === Number(b.getAttribute('data-ev')); })[0];
@@ -5445,6 +5463,234 @@ else setTimeout(boot,0);
   else setTimeout(boot, 60);
 
   window.DemoWebsite = { canSite: canSite, curUser: curUser, applyNav: applyNav, fillWho: fillWho };
+})();
+</script>
+
+<script>
+/* Print / PDF for every data screen: one A4 sheet with the lockup logo and the calligraphy name. */
+(function () {
+  'use strict';
+  var LOCKUP = window.LOCKUP_URI, NAME = window.NAME_URI;
+  function esc(t) {
+    return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function sheetDate() { var d = new Date(); return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear(); }
+
+  function build(o) {
+    var n = Math.max(1, o.cols.length);
+    var widths = o.widths || o.cols.map(function () { return (100 / n).toFixed(2) + '%'; });
+    var cols = widths.map(function (w) { return '<col style="width:' + w + '">'; }).join('');
+    var head = '<tr>' + o.cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>';
+    var body = o.rows.map(function (r) {
+      return '<tr>' + r.map(function (cell, i) {
+        var right = o.right && o.right.indexOf(i) >= 0;
+        return '<td' + (right ? ' class="nm" style="white-space:nowrap"' : '') + '>' + esc(cell) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    var sub = o.sub ? esc(o.sub) + ' · ' : '';
+    return '<article class="class-sheet ns-sheet" dir="rtl" style="width:190mm">' +
+      '<table class="st-head" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>' +
+        '<td width="84" align="center" valign="middle"><img src="' + LOCKUP + '" width="76" height="76" style="width:76px;height:76px" alt="دارلعلوم ذکریا اسلام آباد"></td>' +
+        '<td align="center" valign="middle">' +
+          '<div class="st-name"><img src="' + NAME + '" height="28" style="height:28px;width:auto" alt="دارلعلوم ذکریا اسلام آباد"></div>' +
+          '<div class="st-title">' + esc(o.title) + '</div>' +
+          '<div class="st-line">' + sub + 'تاریخ: ' + esc(o.date || sheetDate()) + '</div>' +
+          (o.tag ? '<div class="st-sample">' + esc(o.tag) + '</div>' : '') +
+        '</td>' +
+        '<td width="84"></td>' +
+      '</tr></table>' +
+      '<table class="sheet-table" cellspacing="0" cellpadding="3" border="1" style="border-collapse:collapse;width:100%">' +
+        '<colgroup>' + cols + '</colgroup><thead>' + head + '</thead><tbody>' + body + '</tbody></table>' +
+      (o.note ? '<p class="ns-note">' + esc(o.note) + '</p>' : '') +
+      '<div class="sheet-sign"><span>پرنسپل کے دستخط: ________</span><span>تاریخ: ________</span></div>' +
+    '</article>';
+  }
+
+  function printSheet(html) {
+    var host = document.getElementById('ns-print-out');
+    if (!host) { host = document.createElement('div'); host.id = 'ns-print-out'; document.body.appendChild(host); }
+    host.innerHTML = html;
+    document.body.classList.add('print-sheet');
+    window.print();
+  }
+
+  function wordSheet(html, name) {
+    var css = Array.prototype.map.call(document.styleSheets, function (ss) {
+      try { return Array.prototype.map.call(ss.cssRules, function (r) { return r.cssText; }).join('\n'); } catch (e) { return ''; }
+    }).join('\n');
+    var doc = '<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+      '<head><meta charset="utf-8"><title>' + esc(name) + '</title><style>' + css + '</style></head><body dir="rtl">' + html + '</body></html>';
+    var blob = new Blob(['\ufeff', doc], { type: 'application/msword' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'natija-' + name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() + '.doc';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+
+  function cellText(td) {
+    var f = td.querySelector('input,select,textarea');
+    if (f) {
+      if (f.type === 'checkbox' || f.type === 'radio') return f.checked ? 'ہاں' : 'نہیں';
+      return String(f.value || '').trim();
+    }
+    var btns = td.querySelectorAll('button');
+    if (btns.length) {
+      var on = null;
+      for (var i = 0; i < btns.length; i++) {
+        var b = btns[i];
+        if (b.classList.contains('on') || b.classList.contains('active') || b.getAttribute('aria-pressed') === 'true') { on = b; break; }
+      }
+      return on ? String(on.innerText || '').trim() : '';
+    }
+    return String(td.innerText || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function fromTable(t) {
+    var heads = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) {
+      return String(th.innerText || '').replace(/\s+/g, ' ').trim();
+    });
+    var raw = [], all = [];
+    Array.prototype.forEach.call(t.querySelectorAll('tbody tr'), function (tr) {
+      if (tr.hidden) return;
+      var cells = Array.prototype.map.call(tr.cells, cellText);
+      all.push(cells);
+      if (!heads.length || cells.length === heads.length) raw.push(cells);
+    });
+    if (!raw.length) raw = all;
+    var keep = [];
+    heads.forEach(function (h, i) { if (h && h !== 'عمل' && h !== 'کارروائی') keep.push(i); });
+    return {
+      cols: keep.map(function (i) { return heads[i]; }),
+      rows: raw.map(function (r) { return keep.map(function (i) { return r[i] || ''; }); })
+    };
+  }
+
+  function visibleTable(v) {
+    var ts = v.querySelectorAll('table');
+    for (var i = 0; i < ts.length; i++) {
+      var t = ts[i];
+      if (t.offsetParent === null) continue;
+      if (!t.querySelectorAll('thead th').length) continue;
+      if (!t.querySelectorAll('tbody tr').length) continue;
+      return t;
+    }
+    return null;
+  }
+
+  var SKIP = { 'view-students': 1, 'view-card': 1, 'view-attendance': 1, 'view-demo-accounts': 1, 'view-demo-idcards': 1 };
+  var TITLES = {
+    'view-marks': 'نمبر لگائیں — نشاندہی شیٹ',
+    'view-attendance': 'حاضری رجسٹر',
+    'view-admission': 'داخلہ رجسٹر',
+    'view-demo-fees': 'فیس کی وصولیاں',
+    'view-demo-staff': 'اساتذہ و عملہ',
+    'view-demo-year': 'تعلیمی سال — پروموشن ریکارڈ',
+    'view-demo-users': 'صارفین اور اجازتیں',
+    'view-demo-portal': 'نتیجہ کارڈ',
+    'view-demo-website': 'داخلہ درخواستیں'
+  };
+
+  function subLine(v) {
+    var sels = v.querySelectorAll('select');
+    for (var i = 0; i < sels.length; i++) {
+      var s = sels[i];
+      if (s.offsetParent === null || !s.value) continue;
+      if (!/(class|cls|جماعت)/i.test(s.id)) continue;
+      if (s.options[s.selectedIndex]) return String(s.options[s.selectedIndex].text).trim();
+    }
+    return '';
+  }
+
+  function subFor(v) {
+    if (v.id === 'view-demo-portal') {
+      var bits = [];
+      var ct = v.querySelector('.result-card .card-title');
+      if (ct) bits.push(String(ct.innerText || '').replace(/\s+/g, ' ').trim());
+      var ex = v.querySelector('#dm-p-exam');
+      if (ex && ex.options[ex.selectedIndex]) bits.push(ex.options[ex.selectedIndex].text);
+      return bits.join(' · ');
+    }
+    return subLine(v);
+  }
+
+  function optionsFor(v, t) {
+    var data = fromTable(t);
+    if (!data.cols.length || !data.rows.length) return null;
+    var demo = null;
+    try { demo = window.Demo && window.Demo.loadDemo ? window.Demo.loadDemo() : null; } catch (e) { demo = null; }
+    var isDemo = false;
+    try { isDemo = data.rows.some(function (r) { return r.join(' ').indexOf('فرضی') >= 0 || r.join(' ').indexOf('DEMO-') >= 0; }); } catch (e) {}
+    return {
+      title: (t.id === 'w-apps-table' ? 'داخلہ درخواستیں' : (TITLES[v.id] || (v.querySelector('h1,h2') || {}).innerText || 'رپورٹ')),
+      sub: subFor(v),
+      cols: data.cols,
+      rows: data.rows,
+      tag: isDemo ? 'نمونہ — فرضی ڈیٹا' : '',
+      right: data.cols.map(function (c, i) { return /نام/.test(c) ? i : -1; }).filter(function (i) { return i >= 0; })
+    };
+  }
+
+  function inject() {
+    var v = document.querySelector('.view.active');
+    var host = document.querySelector('.ns-tools');
+    if (!v || SKIP[v.id]) { if (host) host.remove(); return; }
+    var t = visibleTable(v);
+    if (!t) { if (host) host.remove(); return; }
+    if (host) { if (host.parentNode === v) return; host.remove(); }
+    var d = document.createElement('div');
+    d.className = 'toolbar no-print ns-tools';
+    d.innerHTML = '<button type="button" class="primary" id="ns-print">🖨 اس صفحے کا پرنٹ / PDF</button>' +
+      '<button type="button" id="ns-word">Word میں کھولیں</button>';
+    var anchor = v.querySelector('.card-head') || v.querySelector('h1') || null;
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(d, anchor.nextSibling);
+    else v.insertBefore(d, v.firstChild);
+    d.querySelector('#ns-print').addEventListener('click', function () {
+      var tbl = visibleTable(v);
+      var o = tbl && optionsFor(v, tbl);
+      if (!o) { alert('اس صفحے پر ابھی کوئی ڈیٹا نہیں۔ پہلے جماعت یا ریکارڈ منتخب کریں۔'); return; }
+      printSheet(build(o));
+    });
+    d.querySelector('#ns-word').addEventListener('click', function () {
+      var tbl = visibleTable(v);
+      var o = tbl && optionsFor(v, tbl);
+      if (!o) { alert('اس صفحے پر ابھی کوئی ڈیٹا نہیں۔ پہلے جماعت یا ریکارڈ منتخب کریں۔'); return; }
+      wordSheet(build(o), (TITLES[v.id] || 'report'));
+    });
+  }
+
+  var timer = null;
+  function later() { if (timer) return; timer = setTimeout(function () { timer = null; inject(); }, 80); }
+  window.addEventListener('afterprint', function () {
+    document.body.classList.remove('print-sheet');
+    var host = document.getElementById('ns-print-out');
+    if (host) host.innerHTML = '';
+  });
+  window.addEventListener('hashchange', later);
+  document.addEventListener('click', function () { setTimeout(later, 120); }, true);
+  function ensureSections() {
+    var main = document.querySelector('main');
+    if (!main) return;
+    ['dashboard', 'settings', 'fees', 'accounts', 'users', 'staff', 'idcards', 'portal', 'year', 'website'].forEach(function (n) {
+      if (document.getElementById('view-demo-' + n)) return;
+      var sec = document.createElement('section');
+      sec.className = 'view';
+      sec.id = 'view-demo-' + n;
+      main.appendChild(sec);
+    });
+  }
+
+  function start() {
+    ensureSections();
+    var main = document.querySelector('main');
+    if (main) new MutationObserver(later).observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    later();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  window.NatijaSheet = { build: build, print: printSheet, word: wordSheet, fromTable: fromTable };
 })();
 </script>
 
