@@ -5987,17 +5987,14 @@ body.cr80-mode #cr80-out{display:block !important}
 .cr80-card .ch .nm{height:4.2mm;width:auto;display:block;margin:0 auto}
 .cr80-card .ch .sub{font-size:1.9mm;line-height:2.2mm;color:#444;font-family:sans-serif;margin-top:0.2mm}
 .cr80-card .cb{display:flex;gap:1.8mm;flex:1;min-height:0;align-items:center}
-.cr80-card .ph{width:15mm;height:18mm;border:0.2mm solid #999;border-radius:1.2mm;display:flex;align-items:center;
+.cr80-card .ph{width:13.5mm;height:17mm;border:0.2mm solid #999;border-radius:1.2mm;display:flex;align-items:center;
   justify-content:center;color:#aaa;font-size:2.1mm;flex-shrink:0;overflow:hidden}
 .cr80-card .ph img{width:100%;height:100%;object-fit:cover}
 .cr80-card .rows{flex:1;font-size:2.6mm;line-height:3.8mm}
 .cr80-card .rows b{color:#1f4b3f}
-.cr80-card .bar{margin-top:0.5mm;text-align:center}
-.cr80-card .barcode{height:4.4mm;padding:0;align-items:stretch;justify-content:center;background:transparent}
-.cr80-card .barcode i{height:4.4mm}
-.cr80-card .barcode i.n,.cr80-card .barcode i.s{width:0.2mm}
-.cr80-card .barcode i.w,.cr80-card .barcode i.s.w{width:0.6mm}
-.cr80-card .bar small{display:block;font-size:1.9mm;line-height:2.2mm;letter-spacing:0.5mm;font-family:sans-serif;color:#222}
+.cr80-card .qr{width:20mm;height:20mm;flex-shrink:0;background:#fff}
+.cr80-card .qr svg{width:20mm;height:20mm;display:block}
+.cr80-card .rows{font-size:2.5mm;line-height:3.7mm}
 .cal-sheet{position:relative;width:210mm;height:297mm;background:#fff;overflow:hidden;font-family:sans-serif;color:#b3261e}
 .cal-sheet .edge{position:absolute;inset:0;border:0.3mm solid #888}
 .cal-box{position:absolute;width:85.6mm;height:54mm;box-sizing:border-box;border:0.35mm dashed #b3261e}
@@ -6008,6 +6005,273 @@ body.cr80-mode #cr80-out{display:block !important}
 .cal-tick span{position:absolute;font-size:2mm;color:#555;direction:ltr}
 .cal-note{position:absolute;right:8mm;bottom:6mm;left:8mm;font-size:2.8mm;line-height:4mm;color:#333;font-family:var(--urdu);text-align:center}
 </style>
+<script>
+/* QR encoder (byte mode, versions 1-10, ECC M) - no network, no library. */
+/* Minimal QR encoder: byte mode, versions 1-10, ECC level M, automatic mask. */
+(function (global) {
+  'use strict';
+  var EXP = new Array(512), LOG = new Array(256);
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+    for (var j = 255; j < 512; j++) EXP[j] = EXP[j - 255];
+  })();
+  function gmul(a, b) { return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]]; }
+  function rsGen(n) {
+    var g = [1];
+    for (var i = 0; i < n; i++) {
+      var a = EXP[i], ng = new Array(g.length + 1);
+      for (var k = 0; k < ng.length; k++) ng[k] = 0;
+      for (var j = 0; j < g.length; j++) { ng[j] ^= gmul(g[j], a); ng[j + 1] ^= g[j]; }
+      g = ng;
+    }
+    return g;
+  }
+  function rsEcc(data, n) {
+    var g = rsGen(n).slice().reverse(), res = data.concat(new Array(n));
+    for (var i = 0; i < data.length; i++) {
+      var f = res[i];
+      if (!f) continue;
+      for (var j = 0; j < g.length; j++) res[i + j] ^= gmul(g[j], f);
+    }
+    return res.slice(data.length);
+  }
+  var TAB = {
+    1: { d: 16, e: 10, b: 1 }, 2: { d: 28, e: 16, b: 1 }, 3: { d: 44, e: 26, b: 1 },
+    4: { d: 64, e: 18, b: 2 }, 5: { d: 86, e: 24, b: 2 }, 6: { d: 108, e: 16, b: 4 },
+    7: { d: 124, e: 18, b: 4 }, 8: { d: 154, e: 22, b: 4 }, 9: { d: 182, e: 22, b: 5 },
+    10: { d: 216, e: 26, b: 5 }
+  };
+  var ALIGN = { 1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34],
+    7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50] };
+
+  function utf8(s) {
+    var out = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      else if (c >= 0xd800 && c < 0xdc00) {
+        var c2 = s.charCodeAt(++i), cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+        out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+      } else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return out;
+  }
+
+  function bitsPush(bits, val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); }
+
+  function pickVersion(byteLen) {
+    for (var v = 1; v <= 10; v++) {
+      var t = TAB[v], ccBits = v < 10 ? 8 : 16;
+      var need = Math.ceil((4 + ccBits + byteLen * 8) / 8);
+      if (need <= t.d) return v;
+    }
+    return 0;
+  }
+
+  function encodeData(text) {
+    var bytes = utf8(text), v = pickVersion(bytes.length);
+    if (!v) return null;
+    var t = TAB[v], ccBits = v < 10 ? 8 : 16, bits = [];
+    bitsPush(bits, 4, 4);
+    bitsPush(bits, bytes.length, ccBits);
+    for (var i = 0; i < bytes.length; i++) bitsPush(bits, bytes[i], 8);
+    var cap = t.d * 8;
+    for (var k = 0; k < 4 && bits.length < cap; k++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    var data = [];
+    for (var j = 0; j < bits.length; j += 8) {
+      var b = 0;
+      for (var m = 0; m < 8; m++) b = (b << 1) | bits[j + m];
+      data.push(b);
+    }
+    var pad = [0xec, 0x11], p = 0;
+    while (data.length < t.d) data.push(pad[p++ % 2]);
+
+    var nb = t.b, shortLen = Math.floor(t.d / nb), longCount = t.d % nb;
+    var blocks = [], e = 0;
+    for (var bi = 0; bi < nb; bi++) {
+      var len = shortLen + (bi >= nb - longCount ? 1 : 0);
+      var chunk = data.slice(e, e + len); e += len;
+      blocks.push({ d: chunk, e: rsEcc(chunk, t.e) });
+    }
+    var maxLen = shortLen + (longCount ? 1 : 0), out = [];
+    for (var ci = 0; ci < maxLen; ci++) blocks.forEach(function (bl) { if (ci < bl.d.length) out.push(bl.d[ci]); });
+    for (var ei = 0; ei < t.e; ei++) blocks.forEach(function (bl) { out.push(bl.e[ei]); });
+    return { version: v, codewords: out };
+  }
+
+  function bchFormat(data) {
+    var d = data << 10;
+    for (var i = 4; i >= 0; i--) if (d & (1 << (i + 10))) d ^= 0x537 << i;
+    return ((data << 10) | d) ^ 0x5412;
+  }
+  function bchVersion(v) {
+    var d = v << 12;
+    for (var i = 5; i >= 0; i--) if (d & (1 << (i + 12))) d ^= 0x1f25 << i;
+    return (v << 12) | d;
+  }
+
+  function build(v, codewords, mask) {
+    var size = 17 + 4 * v, n = size;
+    var m = [], fn = [];
+    for (var i = 0; i < n; i++) { m.push(new Array(n).fill(0)); fn.push(new Array(n).fill(0)); }
+    function set(r, c, val) { m[r][c] = val ? 1 : 0; fn[r][c] = 1; }
+    function finder(r, c) {
+      for (var dr = -1; dr <= 7; dr++) for (var dc = -1; dc <= 7; dc++) {
+        var rr = r + dr, cc = c + dc;
+        if (rr < 0 || cc < 0 || rr >= n || cc >= n) continue;
+        var inside = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+        var dark = inside && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+        set(rr, cc, dark);
+      }
+    }
+    finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+    for (var t = 8; t < n - 8; t++) { set(6, t, t % 2 === 0); set(t, 6, t % 2 === 0); }
+    var al = ALIGN[v];
+    for (var a = 0; a < al.length; a++) for (var b2 = 0; b2 < al.length; b2++) {
+      var ar = al[a], ac = al[b2];
+      if ((ar === 6 && ac === 6) || (ar === 6 && ac === n - 7) || (ar === n - 7 && ac === 6)) continue;
+      for (var dr2 = -2; dr2 <= 2; dr2++) for (var dc2 = -2; dc2 <= 2; dc2++) {
+        var dark2 = Math.max(Math.abs(dr2), Math.abs(dc2)) !== 1;
+        set(ar + dr2, ac + dc2, dark2);
+      }
+    }
+    set(n - 8, 8, 1);
+    for (var k = 0; k <= 8; k++) {
+      if (k !== 6) { if (!fn[8][k]) set(8, k, 0); if (!fn[k][8]) set(k, 8, 0); }
+    }
+    for (var k2 = 0; k2 < 7; k2++) { set(8, n - 1 - k2, 0); set(n - 1 - k2, 8, 0); }
+    if (v >= 7) {
+      var vb = bchVersion(v);
+      for (var i2 = 0; i2 < 18; i2++) {
+        var bit = (vb >> i2) & 1;
+        set(n - 11 + (i2 % 3), Math.floor(i2 / 3), bit);
+        set(Math.floor(i2 / 3), n - 11 + (i2 % 3), bit);
+      }
+    }
+    var fmt = bchFormat((0 << 3) | mask); /* 00 = level M */
+    for (var i3 = 0; i3 < 15; i3++) {
+      var fbit = (fmt >> i3) & 1;
+      if (i3 < 6) set(i3, 8, fbit);
+      else if (i3 < 8) set(i3 + 1, 8, fbit);
+      else set(n - 15 + i3, 8, fbit);
+      if (i3 < 8) set(8, n - 1 - i3, fbit);
+      else if (i3 < 9) set(8, 7, fbit);
+      else set(8, 14 - i3, fbit);
+    }
+    /* data placement */
+    var idx = 0, total = codewords.length * 8, up = true;
+    for (var col = n - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      for (var i4 = 0; i4 < n; i4++) {
+        var row = up ? n - 1 - i4 : i4;
+        for (var c4 = 0; c4 < 2; c4++) {
+          var cc2 = col - c4;
+          if (fn[row][cc2]) continue;
+          var bitv = 0;
+          if (idx < total) {
+            var byteIdx = idx >> 3;
+            bitv = (codewords[byteIdx] >> (7 - (idx & 7))) & 1;
+          }
+          idx++;
+          if (maskFn(mask, row, cc2)) bitv ^= 1;
+          m[row][cc2] = bitv;
+        }
+      }
+      up = !up;
+    }
+    return m;
+  }
+  function maskFn(mask, r, c) {
+    switch (mask) {
+      case 0: return (r + c) % 2 === 0;
+      case 1: return r % 2 === 0;
+      case 2: return c % 3 === 0;
+      case 3: return (r + c) % 3 === 0;
+      case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+      case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+      case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+      case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+    }
+    return false;
+  }
+  function penalty(m) {
+    var n = m.length, score = 0, r, c, i;
+    for (r = 0; r < n; r++) {
+      var run = 1;
+      for (c = 1; c < n; c++) {
+        if (m[r][c] === m[r][c - 1]) { run++; if (run === 5) score += 3; else if (run > 5) score++; }
+        else run = 1;
+      }
+    }
+    for (c = 0; c < n; c++) {
+      var run2 = 1;
+      for (r = 1; r < n; r++) {
+        if (m[r][c] === m[r - 1][c]) { run2++; if (run2 === 5) score += 3; else if (run2 > 5) score++; }
+        else run2 = 1;
+      }
+    }
+    for (r = 0; r < n - 1; r++) for (c = 0; c < n - 1; c++) {
+      var v = m[r][c];
+      if (v === m[r][c + 1] && v === m[r + 1][c] && v === m[r + 1][c + 1]) score += 3;
+    }
+    var pat = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0], pat2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+    for (r = 0; r < n; r++) for (c = 0; c <= n - 11; c++) {
+      var ok1 = true, ok2 = true;
+      for (i = 0; i < 11; i++) { if (m[r][c + i] !== pat[i]) ok1 = false; if (m[r][c + i] !== pat2[i]) ok2 = false; }
+      if (ok1) score += 40; if (ok2) score += 40;
+    }
+    for (c = 0; c < n; c++) for (r = 0; r <= n - 11; r++) {
+      var ok3 = true, ok4 = true;
+      for (i = 0; i < 11; i++) { if (m[r + i][c] !== pat[i]) ok3 = false; if (m[r + i][c] !== pat2[i]) ok4 = false; }
+      if (ok3) score += 40; if (ok4) score += 40;
+    }
+    var dark = 0;
+    for (r = 0; r < n; r++) for (c = 0; c < n; c++) dark += m[r][c];
+    var ratio = Math.abs(dark * 100 / (n * n) - 50);
+    score += Math.floor(ratio / 5) * 10;
+    return score;
+  }
+
+  function matrix(text, opts) {
+    var enc = encodeData(text);
+    if (!enc) return null;
+    opts = opts || {};
+    if (opts.mask != null) {
+      var mm = build(enc.version, enc.codewords, opts.mask);
+      return { modules: mm, version: enc.version, size: mm.length, mask: opts.mask };
+    }
+    var best = null, bestScore = Infinity, bestMask = 0;
+    for (var mask = 0; mask < 8; mask++) {
+      var m = build(enc.version, enc.codewords, mask);
+      var sc = penalty(m);
+      if (sc < bestScore) { bestScore = sc; best = m; bestMask = mask; }
+    }
+    return { modules: best, version: enc.version, size: best.length, mask: bestMask };
+  }
+
+  function svg(text, opts) {
+    opts = opts || {};
+    var res = matrix(text);
+    if (!res) return '';
+    var n = res.size, quiet = opts.quiet == null ? 2 : opts.quiet, total = n + quiet * 2;
+    var d = '';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+      if (res.modules[r][c]) d += 'M' + (c + quiet) + ' ' + (r + quiet) + 'h1v1h-1z';
+    }
+    var sizeMm = opts.mm || 20;
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + sizeMm + 'mm" height="' + sizeMm + 'mm" ' +
+      'viewBox="0 0 ' + total + ' ' + total + '" shape-rendering="crispEdges">' +
+      '<rect width="' + total + '" height="' + total + '" fill="#ffffff"/>' +
+      '<path d="' + d + '" fill="#000000"/></svg>';
+  }
+
+  global.QRCore = { matrix: matrix, svg: svg, utf8: utf8, encodeData: encodeData, build: build };
+  if (typeof module !== 'undefined' && module.exports) module.exports = global.QRCore;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
 <script>
 /* CR80 ID card print: exactly 85.6 x 54 mm, 8 per A4 sheet (2 x 4), plus a calibration sheet. */
 (function () {
@@ -6027,6 +6291,24 @@ body.cr80-mode #cr80-out{display:block !important}
 
   function esc(t) { return D.esc(t); }
 
+  function qrText(s) {
+    var st = (D.loadDemo().settings || {});
+    return [
+      String(st.schoolName || 'دارلعلوم ذکریا اسلام آباد'),
+      'نام: ' + s.name,
+      'ولدیت: ' + (s.father || '—'),
+      'جماعت: ' + D.classLabel(s.cls),
+      'رول: ' + (s.roll || '—'),
+      'داخلہ نمبر: ' + (s.adm || s.id)
+    ].join('\n');
+  }
+  function qrSVG(text) {
+    try {
+      if (window.QRCore) return window.QRCore.svg(text, { mm: 20, quiet: 2 });
+    } catch (e) {}
+    return '';
+  }
+
   function innerCard(s) {
     var st = (D.loadDemo().settings || {});
     var photo = /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(s.photo || '')
@@ -6042,7 +6324,7 @@ body.cr80-mode #cr80-out{display:block !important}
         '<div><b>جماعت:</b> ' + esc(D.classLabel(s.cls)) + ' · <b>رول:</b> ' + esc(s.roll || '—') + '</div>' +
         '<div><b>داخلہ نمبر:</b> ' + esc(s.adm || s.id) + '</div>' +
       '</div></div>' +
-      '<div class="bar">' + D.barcode(String(s.adm || s.id)) + '<small>' + esc(s.adm || s.id) + '</small></div>';
+      '<div class="qr">' + qrSVG(qrText(s)) + '</div>';
   }
 
   function pos(c, k) {
