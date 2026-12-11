@@ -920,6 +920,16 @@ table.marks th { background: #f4f4f4; }
         <p class="msg" id="d-msg" role="status"></p>
       </form>
 
+      <div class="panel no-print" id="a-oldbox">
+        <h3 style="margin:0 0 6px">قدیم طالب علم — داخلہ نمبر سے ریکارڈ کھولیں</h3>
+        <p class="note">پرانا طالب علم اپنا داخلہ نمبر لکھ کر ریکارڈ کھولے، جو بدلا ہے وہ سدھارے، اور درخواست جمع کرے۔ منظور ہونے پر وہی ریکارڈ اپ ڈیٹ ہو گا — نیا ریکارڈ نہیں بنے گا۔</p>
+        <div class="row">
+          <label class="inline">داخلہ نمبر <input id="a-oldadm" dir="ltr" inputmode="numeric" autocomplete="off" style="max-width:190px"></label>
+          <button type="button" class="primary" id="a-oldfind">ریکارڈ لبھیں</button>
+        </div>
+        <p class="msg" id="a-oldmsg" role="status"></p>
+      </div>
+
       <form id="adm-form" class="adm-paper" novalidate>
         <fieldset class="panel adm-sec">
           <legend><span class="ur">۱۔ طالب علم کی معلومات</span> <span class="en">Student information</span></legend>
@@ -3056,6 +3066,7 @@ table.marks th { background: #f4f4f4; }
     setChecks('a-prev', []); setChecks('a-doc', []);
     $('a-gdiff').checked = false; syncGuardian();
     $('a-blood').value = '';
+    if ($('a-save')) $('a-save').textContent = 'داخلہ محفوظ کریں';
     fillAdmSuggestions();
   }
   // Everything on the paper form, as the logic reads it.
@@ -3084,8 +3095,108 @@ table.marks th { background: #f4f4f4; }
   $('a-gdiff').addEventListener('change', syncGuardian);
   $('a-reset').addEventListener('click', function () { clearAdmForm(); msg($('a-msg'), ''); });
 
+  // ---- قدیم طالب علم: داخلہ نمبر توں ریکارڈ کھولو، درخواست جمع کرو ----
+  var oldPupilId = 0;
+  var APPS_KEY = 'islamicschool-applications-v1';
+  function normAdm(v) { return String(v === null || v === undefined ? '' : v).replace(/\s+/g, '').toLowerCase(); }
+  function readApps() {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem(APPS_KEY) || '[]'); } catch (e) { list = []; }
+    return Array.isArray(list) ? list : [];
+  }
+  function writeApps(list) {
+    try { localStorage.setItem(APPS_KEY, JSON.stringify(list)); return true; } catch (e) { return false; }
+  }
+  function findOldPupil(adm) {
+    var key = normAdm(adm);
+    if (!key) return { kind: 'empty' };
+    var hits = (db.students || []).filter(function (s) { return normAdm(s.adm) === key; });
+    if (hits.length === 1) return { kind: 'one', s: hits[0] };
+    if (hits.length > 1) return { kind: 'many', list: hits };
+    return { kind: 'none' };
+  }
+  function prefillFromPupil(s) {
+    var f = s.form || {};
+    var g = (f.guardian || {});
+    var dn = s.dn || {};
+    var dg = (dn.g || {});
+    $('a-name').value = s.name || '';
+    $('a-name-en').value = s.nameEn || '';
+    $('a-father').value = s.father || '';
+    if (s.cls) $('a-class').value = s.cls;
+    $('a-adm').value = s.adm || '';
+    $('a-roll').value = s.roll || '';
+    $('a-dob').value = s.dob || '';
+    $('a-phone').value = s.phone || '';
+    $('a-address').value = s.address || '';
+    $('a-occ').value = f.fatherOcc || '';
+    $('a-cnic').value = f.fatherCnic || dn.cnic || '';
+    $('a-gname').value = g.name || dg.name || '';
+    $('a-gphone').value = g.phone || dg.mobile || dg.phone || '';
+    $('a-grel').value = g.relation || dg.relation || '';
+    $('a-gcnic').value = g.cnic || dg.cnic || '';
+    $('a-gaddr').value = g.address || '';
+    $('a-previnst').value = f.prevInst || '';
+    if (g.name || dg.name) { $('a-gdiff').checked = true; syncGuardian(); }
+    setRadio('a-type', 'old');
+    oldPupilId = s.id;
+    $('a-save').textContent = 'درخواست جمع کریں';
+  }
+  $('a-oldfind').addEventListener('click', function () {
+    var m = $('a-oldmsg');
+    m.classList.remove('err');
+    var r = findOldPupil($('a-oldadm').value);
+    if (r.kind === 'empty') { m.classList.add('err'); m.textContent = 'پہلے داخلہ نمبر لکھیں۔'; return; }
+    if (r.kind === 'none') {
+      oldPupilId = 0;
+      m.classList.add('err');
+      m.textContent = 'اس داخلہ نمبر کا کوئی طالب علم نہیں ملا۔ نمبر چیک کریں — طلبہ والے صفحے پر نام سے بھی لبھ سکتے ہیں۔';
+      return;
+    }
+    if (r.kind === 'many') {
+      oldPupilId = 0;
+      m.classList.add('err');
+      m.textContent = 'اس نمبر پر ' + r.list.length + ' طالب علم ہیں: ' + r.list.map(function (x) { return x.name; }).join('، ') +
+        '۔ ایک نمبر ایک طالب علم کا ہونا چاہیے — پہلے طلبہ والے صفحے سے نمبر سدھاریں، پھر دوبارہ کوشش کریں۔';
+      return;
+    }
+    prefillFromPupil(r.s);
+    m.textContent = 'ریکارڈ ملا: ' + r.s.name + ' — پچھلی جماعت ' + r.s.cls + ' — داخلہ نمبر ' + r.s.adm +
+      (r.s.left ? ' (ادارہ چھوڑ گیا تھا — منظور ہونے پر واپس آ جائے گا)' : '') +
+      '۔ جو بدلا ہے وہ سدھار لیں (جماعت، پتہ، فون) اور "درخواست جمع کریں" دبائیں۔';
+  });
+  function submitOldForm() {
+    var s = (db.students || []).filter(function (x) { return x.id === oldPupilId; })[0];
+    if (!s) { msg($('a-oldmsg'), 'ریکارڈ نہیں ملا — دوبارہ "ریکارڈ لبھیں" دبائیں۔', true); return; }
+    var data = readAdmForm();
+    var name = String(data.name || '').trim();
+    var cls = String(data.cls || '').trim();
+    if (!name) { msg($('a-msg'), 'طالب علم کا نام لکھنا ضروری ہے۔', true); return; }
+    if (!cls) { msg($('a-msg'), 'جماعت منتخب کریں۔', true); return; }
+    var list = readApps();
+    var dup = list.filter(function (a) { return a && a.kind === 'old' && String(a.studentId) === String(s.id) && a.status === 'pending'; })[0];
+    if (dup) { msg($('a-msg'), 'اس طالب علم کی درخواست پہلے سے زیرِ غور ہے — پہلے اس کی منظوری یا مسترد ہونا ضروری ہے۔', true); return; }
+    var curYear = '';
+    try { curYear = (window.Demo && window.Demo.loadDemo().curYear) || ''; } catch (e) { curYear = ''; }
+    list.push({
+      kind: 'old', studentId: s.id, ref: 'OLD-' + String(s.adm || s.id), status: 'pending',
+      at: data.admittedOn || '', year: curYear,
+      name: name, father: String(data.father || '').trim(), cls: cls,
+      dob: data.dob || '', phone: data.phone || '', address: data.address || '',
+      adm: s.adm || '', prevCls: s.cls || '', photo: s.photo || '',
+      cnic: (data.form && data.form.fatherCnic) || '', form: data.form || null
+    });
+    if (!writeApps(list)) { msg($('a-msg'), 'محفوظ نہیں ہو سکا — جگہ کم ہو سکتی ہے۔', true); return; }
+    msg($('a-msg'), 'درخواست جمع ہو گئی: ' + name + ' (داخلہ نمبر ' + s.adm + ')۔ اب ایڈمن پنل → "داخلہ درخواستیں" سے منظور کریں — پرانا ریکارڈ اپ ڈیٹ ہو گا، نیا نہیں بنے گا۔');
+    oldPupilId = 0;
+    $('a-oldadm').value = '';
+    $('a-oldmsg').textContent = '';
+    clearAdmForm();
+  }
+
   $('adm-form').addEventListener('submit', function (e) {
     e.preventDefault();
+    if (oldPupilId) { submitOldForm(); return; }
     var r = C.admitStudent(db, readAdmForm());
     if (!r.ok) {
       var wrong = markProblems('adm', r.problems.map(function (pr) { return { key: ADM_DOM[pr.key], text: pr.text }; }), admProblemsOnPage);
@@ -6114,6 +6225,30 @@ else setTimeout(boot,0);
       var db = mainDb();
       db.students = db.students || [];
       db.classes = db.classes || [];
+      if (a.kind === 'old') {
+        var target = db.students.filter(function (x) {
+          return String(x.id) === String(a.studentId) || (a.adm && String(x.adm) === String(a.adm));
+        })[0];
+        if (!target) return msg($('w-apps-msg'), 'پرانا ریکارڈ نہیں ملا (داخلہ نمبر ' + (a.adm || '—') + ')۔', 'err');
+        var clash = db.students.filter(function (x) { return x.id !== target.id && String(x.adm) === String(target.adm); });
+        if (clash.length) return msg($('w-apps-msg'), 'ایک ہی داخلہ نمبر پر دو ریکارڈ ہیں — پہلے طلبہ والے صفحے سے سدھاریں۔', 'err');
+        target.name = a.name || target.name;
+        target.father = a.father || target.father;
+        target.cls = a.cls || target.cls;
+        target.dob = a.dob || target.dob;
+        target.phone = a.phone || target.phone;
+        target.address = a.address || target.address;
+        if (a.photo) target.photo = a.photo;
+        if (target.left) { delete target.left; delete target.leftAt; delete target.leftReason; target.returnedOn = new Date().toISOString().slice(0, 10); }
+        if (!saveMain(db)) return msg($('w-apps-msg'), 'محفوظ نہیں ہو سکا۔', 'err');
+        a.status = 'approved';
+        a.decidedAt = new Date().toISOString().slice(0, 10);
+        var cu2 = curUser() || {}; a.decidedBy = cu2.name || '';
+        saveApps(list);
+        paintApps();
+        msg($('w-apps-msg'), a.name + ' کا پرانا ریکارڈ اپ ڈیٹ ہو گیا (داخلہ نمبر ' + target.adm + ') — نیا ریکارڈ نہیں بنا۔', 'ok');
+        return;
+      }
       if (db.classes.indexOf(a.cls) < 0) db.classes.push(a.cls);
       if (!db.nextId) db.nextId = db.students.reduce(function (m, s) { return Math.max(m, s.id || 0); }, 0) + 1;
       var maxAdm = db.students.reduce(function (m, s) { var n = parseInt(s.adm, 10); return isNaN(n) ? m : Math.max(m, n); }, 1000);
@@ -6150,7 +6285,8 @@ else setTimeout(boot,0);
       '<div class="wf-pbox">' + (ph ? '<img src="' + ph + '" alt="تصویر">' : 'تصویر<br><small>Photo</small>') + '</div>' +
       '<div class="wf-htext"><div class="wf-school"><img class="name-img" src="' + NAME_URI + '" alt="' + esc(school) + '"></div>' +
       (contact ? '<div class="wf-meta">' + esc(contact) + '</div>' : '') +
-      '<h2>داخلہ درخواست فارم</h2>' +
+      '<h2>داخلہ درخواست فارم' + (a.kind === 'old' ? ' — قدیم طالب علم' : '') + '</h2>' +
+      (a.kind === 'old' ? '<div class="wf-meta" style="background:#fff7e0;border:1px solid #e0c27a;padding:4px 8px;margin:4px 0">پرانا ریکارڈ اپ ڈیٹ ہو گا — داخلہ نمبر <span dir="ltr">' + esc(a.adm || '—') + '</span>' + (a.prevCls ? ' · پچھلی جماعت ' + esc(label(a.prevCls)) : '') + ' · نیا ریکارڈ نہیں بنے گا</div>' : '') +
       '<div class="wf-meta">حوالہ نمبر: <span dir="ltr">' + esc(a.ref || '—') + '</span>' +
       (a.at ? ' &nbsp;|&nbsp; تاریخ: <span dir="ltr">' + esc(a.at) + '</span>' : '') +
       ' &nbsp;|&nbsp; حالت: ' + esc(STATUS[a.status] || '—') +
@@ -6222,7 +6358,7 @@ else setTimeout(boot,0);
         '<div class="wacts no-print" style="margin:0 0 6px"><button class="primary" data-wprint="' + i + '">پرنٹ کریں (A4)</button>' +
         '<button data-wclose="' + i + '">بند کریں</button></div>' +
         '<div class="wprev">' + appFormHTML(a) + '</div></td></tr>';
-      return '<tr><td dir="ltr">' + esc(a.ref) + '</td><td>' + esc(a.name) + '</td><td>' + esc(a.father || '') + '</td><td>' + esc(label(a.cls)) + '</td><td dir="ltr">' + esc(a.phone || '') + '</td><td>' + esc(STATUS[a.status] || '') + '</td>' +
+      return '<tr><td dir="ltr">' + esc(a.ref) + '</td><td>' + esc(a.name) + (a.kind === 'old' ? ' <span class="note">(قدیم)</span>' : '') + '</td><td>' + esc(a.father || '') + '</td><td>' + esc(label(a.cls)) + '</td><td dir="ltr">' + esc(a.phone || '') + '</td><td>' + esc(STATUS[a.status] || '') + '</td>' +
         '<td><button class="small" data-wdet="' + i + '">تفصیل</button> ' + (a.status === 'pending' ? '<button class="small" data-wok="' + i + '">منظور کریں</button> <button class="small" data-wrj="' + i + '">مسترد کریں</button>' : '') + '</td></tr>' + det;
     }).join('');
   }
