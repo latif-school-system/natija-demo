@@ -4761,6 +4761,10 @@ else setTimeout(boot,0);
       attendance: db.attendance || {},
       payments: demo.payments || [],
       classes: students.map(function (s) { return { id: s.id, cls: s.cls }; }),
+      students: students.map(function (s) {
+        return { id: s.id, name: s.name, father: s.father || '', cls: s.cls, roll: s.roll || '', adm: s.adm || '' };
+      }),
+      subjects: db.subjects || {},
       receiptSeq: demo.receiptSeq || null
     };
 
@@ -4908,8 +4912,46 @@ else setTimeout(boot,0);
     if (isLatest && s.backup && isAdmin()) {
       reopenBox = '<div class="row" style="margin-top:8px"><button class="small" data-reopen="' + esc(y.id) + '">↩ یہ سال واپس کھولیں (غلطی سے بند ہوا تھا)</button></div>' +
         '<p class="note">واپس کھولنے پر: یہ سال دوبارہ جاری سال بن جائے گا، طلبہ اپنی اسی سال والی جماعتوں میں آ جائیں گے، اور اسی سال کی حاضری، نمبر اور فیس واپس آ جائیں گے۔ نئے سال کا خالی ریکارڈ ہٹ جائے گا۔ یہ کارروائی نام اور تاریخ کے ساتھ درج ہو گی۔ صرف اُس وقت ممکن ہے جب نئے سال میں کوئی ڈیٹا درج نہ ہوا ہو۔</p>';
-    } else if (isLatest && !s.backup) {
+    } else if (!s.backup) {
       reopenBox = '<p class="note">یہ سال اُس وقت بند ہوا جب مکمل بیک اپ محفوظ نہیں ہوتا تھا، اس لیے واپس نہیں کھل سکتا۔ اس کا ریکارڈ صرف دیکھا جا سکتا ہے۔</p>';
+    }
+    var adb = archivedDB(y);
+    var repBox = '';
+    if (adb) {
+      var examOpts = (adb.exams || []).map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.name || e.id) + '</option>'; }).join('');
+      var clsSeen = [], clsOpts = '';
+      adb.students.forEach(function (x) { if (clsSeen.indexOf(x.cls) < 0) clsSeen.push(x.cls); });
+      clsSeen.sort().forEach(function (c) { clsOpts += '<option value="' + esc(c) + '">' + esc(D.classLabel(c)) + '</option>'; });
+      var stuOpts = adb.students.slice().sort(function (a, b) {
+        return String(a.cls).localeCompare(String(b.cls)) || (parseFloat(a.roll) || 0) - (parseFloat(b.roll) || 0);
+      }).map(function (x) {
+        return '<option value="' + esc(x.id) + '">' + esc(x.name) + ' — ' + esc(D.classLabel(x.cls)) + '</option>';
+      }).join('');
+      var months = [];
+      Object.keys(adb.attendance || {}).forEach(function (d) {
+        var m = String(d).slice(0, 7);
+        if (m && months.indexOf(m) < 0) months.push(m);
+      });
+      months.sort();
+      var firstMonth = months.length ? months[months.length - 1] : '';
+      repBox = '<div class="arch-rep" data-arch="' + esc(y.id) + '" style="margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">' +
+        '<p class="note" style="margin:0 0 6px"><b>اس سال کی رپورٹیں</b> — محفوظ شدہ ڈیٹا سے بنتی ہیں، سال بند ہونے کے بعد بھی۔</p>' +
+        '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end">' +
+        '<label>رپورٹ <select data-a-rep>' +
+        '<option value="students">طلبہ کی فہرست</option>' +
+        '<option value="card">نتیجہ کارڈ (ایک طالب علم)</option>' +
+        '<option value="class">پوری جماعت کا نتیجہ</option>' +
+        '<option value="fees">فیس کا ریکارڈ</option>' +
+        '<option value="att">حاضری رجسٹر</option>' +
+        '</select></label>' +
+        '<label data-f="exam">امتحان <select data-a-exam>' + (examOpts || '<option value="">—</option>') + '</select></label>' +
+        '<label data-f="cls">جماعت <select data-a-cls>' + (clsOpts || '<option value="">—</option>') + '</select></label>' +
+        '<label data-f="stu">طالب علم <select data-a-stu>' + (stuOpts || '<option value="">—</option>') + '</select></label>' +
+        '<label data-f="month">مہینہ <input type="month" data-a-month dir="ltr" value="' + esc(firstMonth) + '"></label>' +
+        '</div>' +
+        '<div class="row" style="margin-top:6px"><button class="small primary" data-a-print>🖨 پرنٹ / PDF</button>' +
+        '<button class="small" data-a-word>Word میں کھولیں</button></div>' +
+        '<p class="note" data-a-msg></p></div>';
     }
     var rows = (s.students || []).map(function (x) {
       return '<tr><td class="name">' + esc(x.n) + (x.f ? ' <span class="note">ولد ' + esc(x.f) + '</span>' : '') + '</td>' +
@@ -4926,7 +4968,7 @@ else setTimeout(boot,0);
       '<p class="note">حاضری: حاضر ' + fmt((s.att || {}).p || 0) + ' · غیر حاضر ' + fmt((s.att || {}).a || 0) + ' · رخصت ' + fmt((s.att || {}).l || 0) + ' · امتحانات: ' + examTxt + '</p>' +
       '<div class="table-wrap"><table class="grid-table"><thead><tr><th>طالب علم</th><th>داخلہ نمبر</th><th>جماعت</th><th>نتیجہ</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<p class="note">فیس کی ' + fmt((s.fees || {}).count || 0) + ' وصولیاں اس سال کے ساتھ محفوظ ہیں۔</p>' +
-      reopenBox +
+      reopenBox + repBox +
       '</details>';
   }
 
@@ -5006,6 +5048,57 @@ else setTimeout(boot,0);
       setTimeout(function () { location.reload(); }, 1200);
     });
 
+    sec.querySelectorAll('.arch-rep').forEach(function (box) {
+      var yid = box.getAttribute('data-arch');
+      function theYear() {
+        return ensureYears(D.loadDemo()).years.filter(function (x) { return x.id === yid; })[0];
+      }
+      function fld(n) { return box.querySelector('[data-a-' + n + ']'); }
+      function lab(n) { return box.querySelector('[data-f="' + n + '"]'); }
+      function sync() {
+        var r = fld('rep').value;
+        lab('exam').hidden = !(r === 'card' || r === 'class');
+        lab('cls').hidden = !(r === 'class' || r === 'att');
+        lab('stu').hidden = (r !== 'card');
+        lab('month').hidden = (r !== 'att');
+      }
+      function buildReport() {
+        var y2 = theYear();
+        if (!y2) return null;
+        var adb = archivedDB(y2);
+        if (!adb) return null;
+        var r = fld('rep').value;
+        if (r === 'students') return repStudents(adb);
+        if (r === 'card') return repResultCard(adb, fld('stu').value, fld('exam').value);
+        if (r === 'class') return repClassResult(adb, fld('cls').value, fld('exam').value);
+        if (r === 'fees') return repFees(adb, y2);
+        if (r === 'att') return repAttendance(adb, fld('cls').value, fld('month').value);
+        return null;
+      }
+      function sheetHTML(o) {
+        return window.NatijaSheet.build({
+          title: o.title, sub: o.sub || '', cols: o.cols, rows: o.rows,
+          note: o.note || '', tag: archTag(theYear()), right: []
+        });
+      }
+      fld('rep').addEventListener('change', sync);
+      box.querySelector('[data-a-print]').addEventListener('click', function () {
+        var msgEl = box.querySelector('[data-a-msg]');
+        var o = buildReport();
+        if (!o || !o.rows || !o.rows.length) { msgEl.textContent = 'اس رپورٹ کے لیے کوئی ڈیٹا نہیں ملا۔'; return; }
+        msgEl.textContent = '';
+        window.NatijaSheet.print(sheetHTML(o));
+      });
+      box.querySelector('[data-a-word]').addEventListener('click', function () {
+        var msgEl = box.querySelector('[data-a-msg]');
+        var o = buildReport();
+        if (!o || !o.rows || !o.rows.length) { msgEl.textContent = 'اس رپورٹ کے لیے کوئی ڈیٹا نہیں ملا۔'; return; }
+        msgEl.textContent = '';
+        window.NatijaSheet.word(sheetHTML(o), o.title);
+      });
+      sync();
+    });
+
     sec.querySelectorAll('[data-reopen]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var id = btn.getAttribute('data-reopen');
@@ -5037,6 +5130,110 @@ else setTimeout(boot,0);
     var i = D.ORDER.indexOf('year');
     if (i > 1) { D.ORDER.splice(i, 1); D.ORDER.splice(1, 0, 'year'); }
   })();
+
+  /* ---------- reports from a saved year (they run off the backup kept at close) ---------- */
+  function archivedDB(y) {
+    var b = (y.snapshot || {}).backup;
+    if (!b || !b.students || !b.students.length) return null;
+    return {
+      students: b.students, marks: b.marks || {}, exams: b.exams || [],
+      subjects: b.subjects || {}, attendance: b.attendance || {}
+    };
+  }
+  function archTag(y) {
+    return 'محفوظ شدہ سال ' + y.id + ((y.reopenLog && y.reopenLog.length) ? ' — ترمیم شدہ' : '') + ' — نمونہ';
+  }
+  var ATT_LBL = { p: 'P', a: 'A', l: 'L' };
+
+  function repStudents(adb) {
+    var rows = adb.students.slice().sort(function (a, b) {
+      return String(a.cls).localeCompare(String(b.cls)) || (parseFloat(a.roll) || 0) - (parseFloat(b.roll) || 0);
+    }).map(function (s) { return [s.adm || '—', s.name, s.father || '—', D.classLabel(s.cls), s.roll || '—']; });
+    return { title: 'طلبہ کی فہرست', sub: fmt(rows.length) + ' طلبہ',
+      cols: ['داخلہ نمبر', 'نام', 'والد کا نام', 'جماعت', 'رول'], rows: rows,
+      note: 'کل طلبہ: ' + fmt(rows.length) };
+  }
+  function repResultCard(adb, sid, examId) {
+    var RC = window.ResultCore;
+    var s = adb.students.filter(function (x) { return String(x.id) === String(sid); })[0];
+    if (!s || !RC) return null;
+    var exam = (adb.exams || []).filter(function (e) { return String(e.id) === String(examId); })[0] || {};
+    var r = RC.resultFor(s, examId, adb);
+    var pos = RC.classPositions ? RC.classPositions(adb.students.filter(function (x) { return x.cls === s.cls; }), examId, adb) : {};
+    var rows = r.rows.map(function (x) { return [x.name, fmt(x.max), (x.obt === null ? '—' : fmt(x.obt))]; });
+    rows.push(['میزان', fmt(r.max), fmt(r.obt)]);
+    rows.push(['فیصد', '', (r.pct === null ? '—' : r.pct + '%')]);
+    rows.push(['گریڈ', '', r.grade || '—']);
+    rows.push(['پوزیشن', '', (pos[s.id] ? '#' + pos[s.id] : '—')]);
+    return { title: 'نتیجہ کارڈ — ' + (exam.name || 'امتحان'),
+      sub: s.name + (s.father ? ' ولد ' + s.father : '') + ' · ' + D.classLabel(s.cls) + ' · رول ' + (s.roll || '—'),
+      cols: ['مضمون', 'کل نمبر', 'حاصل نمبر'], rows: rows,
+      note: r.complete ? '' : 'نوٹ: کچھ مضامین کے نمبر درج نہیں تھے، فیصد صرف مکمل نتائج پر بنتا ہے۔' };
+  }
+  function repClassResult(adb, cls, examId) {
+    var RC = window.ResultCore;
+    if (!RC) return null;
+    var list = adb.students.filter(function (x) { return x.cls === cls; });
+    if (!list.length) return null;
+    var exam = (adb.exams || []).filter(function (e) { return String(e.id) === String(examId); })[0] || {};
+    var subs = RC.subjectsFor(adb.subjects, cls);
+    var pos = RC.classPositions ? RC.classPositions(list, examId, adb) : {};
+    var cols = ['رول', 'نام'].concat(subs.map(function (x) { return x.name; })).concat(['کل', 'فیصد', 'گریڈ', 'پوزیشن']);
+    var rows = list.slice().sort(function (a, b) { return (parseFloat(a.roll) || 0) - (parseFloat(b.roll) || 0); }).map(function (s) {
+      var r = RC.resultFor(s, examId, adb);
+      var line = [s.roll || '—', s.name];
+      r.rows.forEach(function (x) { line.push(x.obt === null ? '—' : String(x.obt)); });
+      line.push(fmt(r.obt) + '/' + fmt(r.max), (r.pct === null ? '—' : r.pct + '%'), r.grade || '—', pos[s.id] ? '#' + pos[s.id] : '—');
+      return line;
+    });
+    return { title: 'نتیجہ — ' + (exam.name || 'امتحان'), sub: D.classLabel(cls) + ' · ' + fmt(list.length) + ' طلبہ',
+      cols: cols, rows: rows };
+  }
+  function repFees(adb, y) {
+    var b = (y.snapshot || {}).backup || {};
+    var byId = {};
+    adb.students.forEach(function (s) { byId[s.id] = s; });
+    var pay = (b.payments || []).slice().sort(function (a, c) { return a.date < c.date ? -1 : a.date > c.date ? 1 : 0; });
+    var total = 0;
+    var rows = pay.map(function (p) {
+      total += Number(p.amount) || 0;
+      var st = byId[p.studentId];
+      return [p.date || '—', p.receipt || '—', st ? st.name : '—', p.title || '—', fmt(p.amount), p.method || '—'];
+    });
+    return { title: 'فیس کا ریکارڈ', cols: ['تاریخ', 'رسید', 'طالب علم', 'مد', 'رقم', 'طریقہ'],
+      rows: rows, note: 'کل وصولیاں: ' + fmt(rows.length) + ' · کل رقم: ' + fmt(total) + ' روپے' };
+  }
+  function repAttendance(adb, cls, ym) {
+    if (!cls) return null;
+    var list = adb.students.filter(function (s) { return s.cls === cls; });
+    if (!list.length) return null;
+    var dates = Object.keys(adb.attendance || {}).filter(function (d) { return !ym || String(d).slice(0, 7) === ym; });
+    var tally = {};
+    list.forEach(function (s) { tally[s.id] = { p: 0, a: 0, l: 0 }; });
+    var daysMarked = 0;
+    dates.forEach(function (d) {
+      var row = (adb.attendance[d] || {})[cls] || {};
+      var any = false;
+      Object.keys(row).forEach(function (sid) {
+        var c = row[sid];
+        if (tally[sid] && (c === 'p' || c === 'a' || c === 'l')) { tally[sid][c]++; any = true; }
+      });
+      if (any) daysMarked++;
+    });
+    var totalP = 0, totalA = 0, totalL = 0;
+    var rows = list.slice().sort(function (a, b) { return (parseFloat(a.roll) || 0) - (parseFloat(b.roll) || 0); })
+      .map(function (s) {
+        var t = tally[s.id], tot = t.p + t.a;
+        var pct = tot ? Math.round((t.p / tot) * 10000) / 100 : null;
+        totalP += t.p; totalA += t.a; totalL += t.l;
+        return [s.roll || '—', s.name, fmt(t.p), fmt(t.a), fmt(t.l), (pct === null ? '—' : pct + '%')];
+      });
+    return {
+      title: 'حاضری کا ریکارڈ', sub: D.classLabel(cls) + ' · ' + (ym || 'پورا سال'),
+      cols: ['رول', 'نام', 'حاضر', 'غیر حاضر', 'رخصت', 'فیصد'], rows: rows,
+      note: 'حاضری لگی: ' + fmt(daysMarked) + ' دن · کل حاضر: ' + fmt(totalP) + ' · غیر حاضر: ' + fmt(totalA) + ' · رخصت: ' + fmt(totalL)
+    };
+  }
 
   window.DemoYear = {
     ensure: ensureYears,
