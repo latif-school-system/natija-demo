@@ -4762,7 +4762,9 @@ else setTimeout(boot,0);
       payments: demo.payments || [],
       classes: students.map(function (s) { return { id: s.id, cls: s.cls }; }),
       students: students.map(function (s) {
-        return { id: s.id, name: s.name, father: s.father || '', cls: s.cls, roll: s.roll || '', adm: s.adm || '' };
+        var rep = !!(failMap && failMap[s.id]);
+        return { id: s.id, name: s.name, father: s.father || '', cls: s.cls, roll: s.roll || '', adm: s.adm || '',
+          out: rep ? 'repeat' : 'promote', next: rep ? s.cls : nextClassOf(db, s.cls) };
       }),
       subjects: db.subjects || {},
       receiptSeq: demo.receiptSeq || null
@@ -4915,8 +4917,12 @@ else setTimeout(boot,0);
     } else if (!s.backup) {
       reopenBox = '<p class="note">یہ سال اُس وقت بند ہوا جب مکمل بیک اپ محفوظ نہیں ہوتا تھا، اس لیے واپس نہیں کھل سکتا۔ اس کا ریکارڈ صرف دیکھا جا سکتا ہے۔</p>';
     }
+    var editMark = (y.edits && y.edits.length)
+      ? '<p class="note" style="color:#b3261e">ترمیم شدہ — ' + fmt(y.edits.length) + ' تبدیلیاں، آخری: <bdi>' + esc(y.edits[y.edits.length - 1].at || '') + '</bdi> (' + esc(y.edits[y.edits.length - 1].by || '') + ')</p>'
+      : '';
     var adb = archivedDB(y);
     var repBox = '';
+    var editBox = '';
     if (adb) {
       var examOpts = (adb.exams || []).map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.name || e.id) + '</option>'; }).join('');
       var clsSeen = [], clsOpts = '';
@@ -4952,6 +4958,10 @@ else setTimeout(boot,0);
         '<div class="row" style="margin-top:6px"><button class="small primary" data-a-print>🖨 پرنٹ / PDF</button>' +
         '<button class="small" data-a-word>Word میں کھولیں</button></div>' +
         '<p class="note" data-a-msg></p></div>';
+      if (isAdmin()) {
+        editBox = '<div class="row" style="margin-top:8px"><button class="small" data-arch-edit="' + esc(y.id) + '">✏️ اس سال میں ترمیم کریں (ایڈمن)</button></div>' +
+          '<div class="arch-edit-host" data-host="' + esc(y.id) + '"></div>';
+      }
     }
     var rows = (s.students || []).map(function (x) {
       return '<tr><td class="name">' + esc(x.n) + (x.f ? ' <span class="note">ولد ' + esc(x.f) + '</span>' : '') + '</td>' +
@@ -4968,7 +4978,7 @@ else setTimeout(boot,0);
       '<p class="note">حاضری: حاضر ' + fmt((s.att || {}).p || 0) + ' · غیر حاضر ' + fmt((s.att || {}).a || 0) + ' · رخصت ' + fmt((s.att || {}).l || 0) + ' · امتحانات: ' + examTxt + '</p>' +
       '<div class="table-wrap"><table class="grid-table"><thead><tr><th>طالب علم</th><th>داخلہ نمبر</th><th>جماعت</th><th>نتیجہ</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<p class="note">فیس کی ' + fmt((s.fees || {}).count || 0) + ' وصولیاں اس سال کے ساتھ محفوظ ہیں۔</p>' +
-      reopenBox + repBox +
+      editMark + reopenBox + repBox + editBox +
       '</details>';
   }
 
@@ -5046,6 +5056,17 @@ else setTimeout(boot,0);
       if (!r.ok) { msg.textContent = r.why; msg.classList.add('err'); return; }
       msg.textContent = 'سال ' + r.from + ' محفوظ ہو گیا اور ' + r.to + ' شروع ہو گیا۔ صفحہ تازہ ہو رہا ہے…';
       setTimeout(function () { location.reload(); }, 1200);
+    });
+
+    sec.querySelectorAll('[data-arch-edit]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-arch-edit');
+        var host = sec.querySelector('.arch-edit-host[data-host="' + id + '"]');
+        if (!host) return;
+        if (host.getAttribute('data-open') === '1') { host.innerHTML = ''; host.setAttribute('data-open', '0'); return; }
+        host.setAttribute('data-open', '1');
+        mountEditor(host, id);
+      });
     });
 
     sec.querySelectorAll('.arch-rep').forEach(function (box) {
@@ -5141,7 +5162,8 @@ else setTimeout(boot,0);
     };
   }
   function archTag(y) {
-    return 'محفوظ شدہ سال ' + y.id + ((y.reopenLog && y.reopenLog.length) ? ' — ترمیم شدہ' : '') + ' — نمونہ';
+    var edited = (y.edits && y.edits.length) || (y.reopenLog && y.reopenLog.length);
+    return 'محفوظ شدہ سال ' + y.id + (edited ? ' — ترمیم شدہ' : '') + ' — نمونہ';
   }
   var ATT_LBL = { p: 'P', a: 'A', l: 'L' };
 
@@ -5233,6 +5255,343 @@ else setTimeout(boot,0);
       cols: ['رول', 'نام', 'حاضر', 'غیر حاضر', 'رخصت', 'فیصد'], rows: rows,
       note: 'حاضری لگی: ' + fmt(daysMarked) + ' دن · کل حاضر: ' + fmt(totalP) + ' · غیر حاضر: ' + fmt(totalA) + ' · رخصت: ' + fmt(totalL)
     };
+  }
+
+  /* ---------- admin edit of a saved year (everything it holds) ---------- */
+  function mutYear(id, fn) {
+    var demo = ensureYears(D.loadDemo());
+    var y = demo.years.filter(function (x) { return x.id === id; })[0];
+    if (!y) return null;
+    var out = fn(y);
+    D.saveDemo(demo);
+    return out === undefined ? y : out;
+  }
+  function logEdit(y, what, oldV, newV, note) {
+    y.edits = y.edits || [];
+    y.edits.push({
+      at: D.today(), by: whoNow(), what: String(what).slice(0, 120),
+      old: String(oldV == null ? '' : oldV).slice(0, 120),
+      new: String(newV == null ? '' : newV).slice(0, 120),
+      note: String(note || '').slice(0, 200)
+    });
+  }
+  function syncSnap(y) {
+    var b = (y.snapshot || {}).backup;
+    if (!b) return;
+    y.snapshot.students = (b.students || []).map(function (s) {
+      return { n: s.name, f: s.father || '', cls: s.cls, roll: s.roll || '', adm: s.adm || '',
+        out: s.out || 'promote', next: s.next || s.cls };
+    });
+    var pay = b.payments || [];
+    var total = 0;
+    pay.forEach(function (x) { total += Number(x.amount) || 0; });
+    var byId = {};
+    (b.students || []).forEach(function (s) { byId[s.id] = s; });
+    y.snapshot.fees = {
+      count: pay.length, total: total,
+      rows: pay.slice(-300).map(function (p) {
+        var st = byId[p.studentId];
+        return { d: p.date, n: st ? st.name : '—', t: p.title || '', a: Number(p.amount) || 0 };
+      })
+    };
+  }
+  function attNumbers(adb, y, cls) {
+    var b = (y.snapshot || {}).backup || {};
+    var adj = b.attAdj || {};
+    var dates = Object.keys(adb.attendance || {});
+    var list = adb.students.filter(function (s) { return !cls || s.cls === cls; });
+    var tally = {};
+    list.forEach(function (s) { tally[s.id] = { p: 0, a: 0, l: 0 }; });
+    var days = 0;
+    dates.forEach(function (d) {
+      var row = (adb.attendance[d] || {})[cls] || {};
+      var any = false;
+      Object.keys(row).forEach(function (sid) {
+        var c = row[sid];
+        if (tally[sid] && (c === 'p' || c === 'a' || c === 'l')) { tally[sid][c]++; any = true; }
+      });
+      if (any) days++;
+    });
+    Object.keys(adj).forEach(function (sid) { if (tally[sid]) tally[sid] = { p: adj[sid].p, a: adj[sid].a, l: adj[sid].l }; });
+    return { tally: tally, days: days, list: list };
+  }
+
+  function editorHTML(y) {
+    var adb = archivedDB(y);
+    if (!adb) return '<p class="note">اس سال کا مکمل بیک اپ نہیں، اس لیے ترمیم دستیاب نہیں۔</p>';
+    var b = (y.snapshot || {}).backup || {};
+    var clsSeen = [], nextSeen = [];
+    adb.students.forEach(function (x) {
+      if (clsSeen.indexOf(x.cls) < 0) clsSeen.push(x.cls);
+      if (x.next && nextSeen.indexOf(x.next) < 0) nextSeen.push(x.next);
+    });
+    clsSeen.sort();
+    nextSeen = clsSeen.concat(nextSeen.filter(function (c) { return clsSeen.indexOf(c) < 0; }));
+    function clsSelect(cur, attr, from) {
+      var list = from || clsSeen;
+      return '<select ' + (attr || '') + '>' + list.map(function (c) {
+        return '<option value="' + esc(c) + '"' + (c === cur ? ' selected' : '') + '>' + esc(D.classLabel(c)) + '</option>';
+      }).join('') + '</select>';
+    }
+    var stuRows = adb.students.slice().sort(function (a, b2) {
+      return String(a.cls).localeCompare(String(b2.cls)) || (parseFloat(a.roll) || 0) - (parseFloat(b2.roll) || 0);
+    }).map(function (s) {
+      return '<tr data-sid="' + esc(s.id) + '">' +
+        '<td><input data-f="name" value="' + esc(s.name) + '"></td>' +
+        '<td><input data-f="father" value="' + esc(s.father || '') + '"></td>' +
+        '<td><input data-f="adm" dir="ltr" value="' + esc(s.adm || '') + '"></td>' +
+        '<td><input data-f="roll" dir="ltr" style="width:60px" value="' + esc(s.roll || '') + '"></td>' +
+        '<td>' + clsSelect(s.cls, 'data-f="cls"') + '</td>' +
+        '<td><select data-f="out"><option value="promote"' + (s.out !== 'repeat' ? ' selected' : '') + '>کامیاب</option>' +
+        '<option value="repeat"' + (s.out === 'repeat' ? ' selected' : '') + '>فیل — اسی جماعت میں</option></select>' +
+        clsSelect(s.next || s.cls, 'data-f="next"', nextSeen) + '</td></tr>';
+    }).join('');
+    var examOpts = (adb.exams || []).map(function (e) {
+      return '<option value="' + esc(e.id) + '">' + esc(e.name || e.id) + '</option>';
+    }).join('') || '<option value="">—</option>';
+    var payRows = (b.payments || []).map(function (p, i) {
+      var stuOpts = adb.students.map(function (s) {
+        return '<option value="' + esc(s.id) + '"' + (String(s.id) === String(p.studentId) ? ' selected' : '') + '>' + esc(s.name) + '</option>';
+      }).join('');
+      return '<tr data-pay="' + i + '">' +
+        '<td><input data-pf="date" dir="ltr" style="width:120px" value="' + esc(p.date || '') + '"></td>' +
+        '<td><input data-pf="receipt" dir="ltr" style="width:80px" value="' + esc(p.receipt || '') + '"></td>' +
+        '<td><select data-pf="studentId">' + stuOpts + '</select></td>' +
+        '<td><input data-pf="title" value="' + esc(p.title || '') + '"></td>' +
+        '<td><input data-pf="amount" dir="ltr" type="number" style="width:100px" value="' + esc(p.amount || 0) + '"></td>' +
+        '<td><input data-pf="method" style="width:90px" value="' + esc(p.method || '') + '"></td>' +
+        '<td><button class="small danger" data-pdel="' + i + '">حذف</button></td></tr>';
+    }).join('') || '<tr><td colspan="7">کوئی وصولی نہیں۔</td></tr>';
+    var attList = adb.students.slice().sort(function (a, b2) { return String(a.cls).localeCompare(String(b2.cls)); });
+    var adj = b.attAdj || {};
+    var attRows = attList.map(function (s) {
+      var n = adj[s.id] || null;
+      return '<tr data-att="' + esc(s.id) + '">' +
+        '<td>' + esc(s.name) + '</td><td>' + esc(D.classLabel(s.cls)) + '</td>' +
+        '<td><input data-af="p" type="number" min="0" dir="ltr" style="width:70px" value="' + (n ? n.p : '') + '" placeholder="—"></td>' +
+        '<td><input data-af="a" type="number" min="0" dir="ltr" style="width:70px" value="' + (n ? n.a : '') + '" placeholder="—"></td>' +
+        '<td><input data-af="l" type="number" min="0" dir="ltr" style="width:70px" value="' + (n ? n.l : '') + '" placeholder="—"></td></tr>';
+    }).join('');
+    var logRows = (y.edits || []).slice().reverse().slice(0, 40).map(function (e) {
+      return '<tr><td><bdi>' + esc(e.at || '') + '</bdi></td><td>' + esc(e.by || '') + '</td><td>' + esc(e.what || '') +
+        '</td><td>' + esc(e.old || '') + '</td><td>' + esc(e.new || '') + '</td><td>' + esc(e.note || '') + '</td></tr>';
+    }).join('');
+
+    return '<div class="arch-edit-body" data-arch="' + esc(y.id) + '">' +
+      '<p class="note" style="color:#b3261e"><b>ترمیم صرف ایڈمن کے لیے۔</b> ہر تبدیلی کی وجہ لکھنا ضروری ہے، اور ہر تبدیلی لاگ میں نام اور تاریخ کے ساتھ درج ہو گی۔ ترمیم صرف اسی محفوظ سال میں ہوتی ہے، آج کے ریکارڈ کو نہیں چھوتی۔</p>' +
+      '<div class="row"><label style="flex:1">وجہ (لازمی) <input data-a-reason placeholder="مثلاً: نمبر غلط لگ گئے تھے"></label></div>' +
+
+      '<h4>طلبہ</h4>' +
+      '<div class="table-wrap"><table class="grid-table"><thead><tr><th>نام</th><th>والد</th><th>داخلہ نمبر</th><th>رول</th><th>جماعت</th><th>نتیجہ</th></tr></thead><tbody>' + stuRows + '</tbody></table></div>' +
+      '<div class="row"><button class="small primary" data-save="students">طلبہ محفوظ کریں</button></div>' +
+
+      '<h4>نمبر</h4>' +
+      '<div class="row"><label>امتحان <select data-m-exam>' + examOpts + '</select></label>' +
+      '<label>جماعت <select data-m-cls>' + clsSeen.map(function (c) { return '<option value="' + esc(c) + '">' + esc(D.classLabel(c)) + '</option>'; }).join('') + '</select></label>' +
+      '<button class="small" data-m-load>نمبر دکھائیں</button></div>' +
+      '<div data-m-grid></div>' +
+      '<div class="row"><button class="small primary" data-save="marks">نمبر محفوظ کریں</button></div>' +
+
+      '<h4>فیس</h4>' +
+      '<div class="table-wrap"><table class="grid-table"><thead><tr><th>تاریخ</th><th>رسید</th><th>طالب علم</th><th>مد</th><th>رقم</th><th>طریقہ</th><th></th></tr></thead><tbody data-pay-body>' + payRows + '</tbody></table></div>' +
+      '<div class="row"><button class="small" data-pay-add>نئی وصولی شامل کریں</button><button class="small primary" data-save="fees">فیس محفوظ کریں</button></div>' +
+
+      '<h4>حاضری کے اعداد</h4>' +
+      '<p class="note">خالی چھوڑ دیں تو پرانا حساب ہی رہے گا۔ عدد لکھیں تو وہی شمار ہو گا۔</p>' +
+      '<div class="table-wrap"><table class="grid-table"><thead><tr><th>نام</th><th>جماعت</th><th>حاضر</th><th>غیر حاضر</th><th>رخصت</th></tr></thead><tbody>' + attRows + '</tbody></table></div>' +
+      '<div class="row"><button class="small primary" data-save="att">حاضری محفوظ کریں</button></div>' +
+
+      '<h4>ترمیم کا لاگ</h4>' +
+      (logRows ? '<div class="table-wrap"><table class="grid-table"><thead><tr><th>تاریخ</th><th>کس نے</th><th>کیا</th><th>پہلے</th><th>اب</th><th>وجہ</th></tr></thead><tbody>' + logRows + '</tbody></table></div>'
+        : '<p class="note">ابھی کوئی ترمیم نہیں ہوئی۔</p>') +
+      '</div>';
+  }
+
+  function mountEditor(host, yid) {
+    var y = ensureYears(D.loadDemo()).years.filter(function (x) { return x.id === yid; })[0];
+    if (!y) return;
+    host.innerHTML = editorHTML(y);
+    var box = host.querySelector('.arch-edit-body');
+    function reason() {
+      var el = box.querySelector('[data-a-reason]');
+      var v = String(el.value || '').trim();
+      if (!v) { window.alert('وجہ لکھنا ضروری ہے۔'); el.focus(); return null; }
+      return v;
+    }
+    function refresh() {
+      // پورا سال والا صفحہ تازہ کریں تاکہ خلاصہ، نشان اور لاگ فوراً اپ ڈیٹ ہوں
+      D.go('year');
+      setTimeout(function () {
+        var d = document.querySelector('#view-demo-year details');
+        if (d) d.open = true;
+        var btn = document.querySelector('[data-arch-edit="' + yid + '"]');
+        if (btn) btn.click();
+      }, 150);
+    }
+    /* students */
+    box.querySelector('[data-save="students"]').addEventListener('click', function () {
+      var why = reason(); if (!why) return;
+      var n = 0;
+      mutYear(yid, function (yy) {
+        var b = yy.snapshot.backup;
+        box.querySelectorAll('tr[data-sid]').forEach(function (tr) {
+          var sid = tr.getAttribute('data-sid');
+          var s = b.students.filter(function (x) { return String(x.id) === String(sid); })[0];
+          if (!s) return;
+          var cur = { name: s.name || '', father: s.father || '', adm: s.adm || '', roll: s.roll || '',
+            cls: s.cls, out: s.out || 'promote', next: s.next || s.cls };
+          ['name', 'father', 'adm', 'roll', 'cls', 'out', 'next'].forEach(function (f) {
+            var el = tr.querySelector('[data-f="' + f + '"]');
+            if (!el) return;
+            var v = String(el.value || '').trim();
+            if (String(cur[f]) !== v) {
+              logEdit(yy, 'طالب علم: ' + s.name + ' — ' + f, cur[f], v, why);
+              s[f] = v; n++;
+            }
+          });
+        });
+        if (n) syncSnap(yy);
+      });
+      window.alert(n ? (n + ' تبدیلیاں محفوظ ہو گئیں۔') : 'کوئی تبدیلی نہیں ملی۔');
+      refresh();
+    });
+    /* marks */
+    function loadMarks() {
+      var y2 = ensureYears(D.loadDemo()).years.filter(function (x) { return x.id === yid; })[0];
+      var adb = archivedDB(y2);
+      var exam = box.querySelector('[data-m-exam]').value;
+      var cls = box.querySelector('[data-m-cls]').value;
+      var RC = window.ResultCore;
+      var subs = RC.subjectsFor(adb.subjects, cls);
+      var list = adb.students.filter(function (s) { return s.cls === cls; })
+        .sort(function (a, b) { return (parseFloat(a.roll) || 0) - (parseFloat(b.roll) || 0); });
+      var grid = box.querySelector('[data-m-grid]');
+      if (!list.length || !subs.length) { grid.innerHTML = '<p class="note">اس جماعت کے لیے نمبر یا مضامین نہیں ملے۔</p>'; return; }
+      var head = '<tr><th>نام</th>' + subs.map(function (s) { return '<th>' + esc(s.name) + '<br><small>' + esc(s.max) + '</small></th>'; }).join('') + '</tr>';
+      var rows = list.map(function (s) {
+        var m = ((adb.marks || {})[exam] || {})[s.id] || {};
+        return '<tr data-msid="' + esc(s.id) + '">' + '<td>' + esc(s.name) + '</td>' +
+          subs.map(function (sub) {
+            var v = m[sub.name];
+            return '<td><input data-sub="' + esc(sub.name) + '" type="number" dir="ltr" style="width:70px" value="' + (v === undefined || v === null ? '' : esc(v)) + '"></td>';
+          }).join('') + '</tr>';
+      }).join('');
+      grid.innerHTML = '<div class="table-wrap"><table class="grid-table"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>';
+    }
+    box.querySelector('[data-m-load]').addEventListener('click', loadMarks);
+    box.querySelector('[data-save="marks"]').addEventListener('click', function () {
+      var why = reason(); if (!why) return;
+      var exam = box.querySelector('[data-m-exam]').value;
+      var n = 0;
+      mutYear(yid, function (yy) {
+        var b = yy.snapshot.backup;
+        b.marks = b.marks || {};
+        b.marks[exam] = b.marks[exam] || {};
+        box.querySelectorAll('tr[data-msid]').forEach(function (tr) {
+          var sid = tr.getAttribute('data-msid');
+          b.marks[exam][sid] = b.marks[exam][sid] || {};
+          tr.querySelectorAll('input[data-sub]').forEach(function (inp) {
+            var sub = inp.getAttribute('data-sub');
+            var raw = String(inp.value || '').trim();
+            var old = b.marks[exam][sid][sub];
+            if (raw === '') {
+              if (old !== undefined) { logEdit(yy, 'نمبر: ' + sid + ' — ' + sub, old, 'خالی', why); delete b.marks[exam][sid][sub]; n++; }
+              return;
+            }
+            var val = Number(raw);
+            if (!isFinite(val)) return;
+            if (Number(old) !== val) { logEdit(yy, 'نمبر: ' + sid + ' — ' + sub, old === undefined ? '' : old, val, why); b.marks[exam][sid][sub] = val; n++; }
+          });
+        });
+      });
+      window.alert(n ? (n + ' نمبر تبدیل ہوئے۔') : 'کوئی نمبر نہیں بدلا۔');
+      refresh();
+    });
+    /* fees */
+    box.querySelector('[data-pay-add]').addEventListener('click', function () {
+      var body = box.querySelector('[data-pay-body]');
+      var y2 = ensureYears(D.loadDemo()).years.filter(function (x) { return x.id === yid; })[0];
+      var adb = archivedDB(y2);
+      var stuOpts = adb.students.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('');
+      var tr = document.createElement('tr');
+      tr.setAttribute('data-pay', 'new-' + Date.now());
+      tr.innerHTML = '<td><input data-pf="date" dir="ltr" style="width:120px" value="' + esc(y2.closedAt || '') + '"></td>' +
+        '<td><input data-pf="receipt" dir="ltr" style="width:80px" value=""></td>' +
+        '<td><select data-pf="studentId">' + stuOpts + '</select></td>' +
+        '<td><input data-pf="title" value="ماہانہ فیس"></td>' +
+        '<td><input data-pf="amount" type="number" dir="ltr" style="width:100px" value="0"></td>' +
+        '<td><input data-pf="method" style="width:90px" value="نقد"></td>' +
+        '<td><button class="small danger" data-pdel="x">حذف</button></td>';
+      body.appendChild(tr);
+    });
+    box.querySelector('[data-pay-body]').addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.getAttribute || t.getAttribute('data-pdel') === null) return;
+      var tr = t.closest('tr');
+      if (tr) tr.remove();
+    });
+    box.querySelector('[data-save="fees"]').addEventListener('click', function () {
+      var why = reason(); if (!why) return;
+      var n = 0;
+      mutYear(yid, function (yy) {
+        var b = yy.snapshot.backup;
+        var old = b.payments || [];
+        var fresh = [];
+        box.querySelectorAll('[data-pay-body] tr').forEach(function (tr) {
+          var g = function (f) { var el = tr.querySelector('[data-pf="' + f + '"]'); return el ? String(el.value || '').trim() : ''; };
+          var rec = {
+            id: Number(tr.getAttribute('data-pay')) || Date.now(),
+            date: g('date'), receipt: g('receipt'), studentId: Number(g('studentId')) || g('studentId'),
+            title: g('title'), amount: Number(g('amount')) || 0, method: g('method'), book: '1', note: ''
+          };
+          if (rec.date || rec.amount) fresh.push(rec);
+        });
+        var before = JSON.stringify(old), after = JSON.stringify(fresh);
+        if (before !== after) {
+          logEdit(yy, 'فیس: ' + old.length + ' وصولیاں', old.length + ' وصولیاں، کل ' + old.reduce(function (t, x) { return t + (Number(x.amount) || 0); }, 0),
+            fresh.length + ' وصولیاں، کل ' + fresh.reduce(function (t, x) { return t + (Number(x.amount) || 0); }, 0), why);
+          b.payments = fresh; n++;
+          syncSnap(yy);
+        }
+      });
+      window.alert(n ? 'فیس کا ریکارڈ محفوظ ہو گیا۔' : 'کوئی تبدیلی نہیں ملی۔');
+      refresh();
+    });
+    /* attendance */
+    box.querySelector('[data-save="att"]').addEventListener('click', function () {
+      var why = reason(); if (!why) return;
+      var n = 0;
+      mutYear(yid, function (yy) {
+        var b = yy.snapshot.backup;
+        b.attAdj = b.attAdj || {};
+        box.querySelectorAll('tr[data-att]').forEach(function (tr) {
+          var sid = tr.getAttribute('data-att');
+          var vals = {};
+          var any = false;
+          ['p', 'a', 'l'].forEach(function (f) {
+            var el = tr.querySelector('[data-af="' + f + '"]');
+            var raw = el ? String(el.value || '').trim() : '';
+            if (raw !== '') { any = true; vals[f] = Number(raw) || 0; }
+          });
+          if (!any) { if (b.attAdj[sid]) { delete b.attAdj[sid]; logEdit(yy, 'حاضری: ' + sid, 'تصحیح ہٹائی', 'پرانا حساب', why); n++; } return; }
+          var prev = b.attAdj[sid] || null;
+          var same = prev && Number(prev.p) === vals.p && Number(prev.a) === vals.a && Number(prev.l) === vals.l;
+          if (!same) {
+            logEdit(yy, 'حاضری: ' + sid, prev ? (prev.p + '/' + prev.a + '/' + prev.l) : 'پرانا حساب', vals.p + '/' + vals.a + '/' + vals.l, why);
+            b.attAdj[sid] = { p: vals.p, a: vals.a, l: vals.l }; n++;
+          }
+        });
+        if (n) {
+          var adb2 = archivedDB(yy);
+          var t = attNumbers(adb2, yy, '');
+          var P = 0, A = 0, L = 0;
+          Object.keys(t.tally).forEach(function (k) { P += t.tally[k].p; A += t.tally[k].a; L += t.tally[k].l; });
+          yy.snapshot.att = { days: t.days, p: P, a: A, l: L };
+        }
+      });
+      window.alert(n ? (n + ' حاضری کے اندراج محفوظ ہو گئے۔') : 'کوئی تبدیلی نہیں ملی۔');
+      refresh();
+    });
   }
 
   window.DemoYear = {
