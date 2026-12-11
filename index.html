@@ -774,6 +774,13 @@ table.marks th { background: #f4f4f4; }
       </table>
     </div>
     <p class="empty" id="students-empty">ابھی کوئی طالب علم درج نہیں۔ اوپر فارم سے شامل کریں۔</p>
+
+    <details class="panel" id="left-panel" hidden>
+      <summary>ادارہ چھوڑ جانے والے طلبہ (<span id="left-count">0</span>)</summary>
+      <p class="note">یہ طلبہ موجودہ سال کی کلاس فہرست، حاضری اور فیس میں نہیں آتے۔ ان کا پرانا ریکارڈ اور نتیجہ کارڈ محفوظ رہتا ہے۔</p>
+      <div class="table-wrap"><table class="grid-table"><thead><tr><th>نام</th><th>والد کا نام</th><th>جماعت</th><th>تاریخ</th><th>وجہ</th><th>عمل</th></tr></thead><tbody id="left-body"></tbody></table></div>
+    </details>
+
     <div id="st-out" class="sheet-scroll" style="display:none"></div>
   </section>
 
@@ -1196,7 +1203,7 @@ table.marks th { background: #f4f4f4; }
     var subs = subjectsFor(db.subjects, cls);
     var max = 0;
     subs.forEach(function (x) { max += Number(x.max); });
-    var list = students.filter(function (s) { return s.cls === cls; })
+    var list = students.filter(function (s) { return s.cls === cls && !s.left; })
       .sort(function (a, b) { return rollKey(a) - rollKey(b) || String(a.name).localeCompare(String(b.name)); });
     var pos = classPositions(list, exam, db);
     var rows = list.map(function (s) {
@@ -1293,7 +1300,7 @@ table.marks th { background: #f4f4f4; }
   }
 
   function classCount(db, name) {
-    return (db.students || []).filter(function (s) { return s.cls === name; }).length;
+    return (db.students || []).filter(function (s) { return s.cls === name && !s.left; }).length;
   }
 
   // The class-name rules, as the words the page shows; '' when the name is fine.
@@ -1506,7 +1513,7 @@ table.marks th { background: #f4f4f4; }
   }
   // The students of one class, in roll-number order: the register's rows.
   function attRoster(db, cls) {
-    return (db.students || []).filter(function (s) { return s.cls === cls; })
+    return (db.students || []).filter(function (s) { return s.cls === cls && !s.left; })
       .sort(function (a, b) { return rollKey(a) - rollKey(b) || String(a.name).localeCompare(String(b.name)); });
   }
   function attCode(db, date, cls, sid) {
@@ -2144,7 +2151,7 @@ table.marks th { background: #f4f4f4; }
   function classIndex(c) { var i = classes().indexOf(c); return i < 0 ? 999 : i; }
   function studentsIn(cls) {
     return db.students
-      .filter(function (s) { return s.cls === cls; })
+      .filter(function (s) { return s.cls === cls && !s.left; })
       .sort(function (a, b) { return rollNum(a.roll) - rollNum(b.roll) || a.name.localeCompare(b.name); });
   }
   // The exam picked in the top bar. Its marks are keyed by its id; its name is what the pages print.
@@ -2440,6 +2447,7 @@ table.marks th { background: #f4f4f4; }
     var q = ($('search').value || '').trim();
     var cls = $('filter-class').value;
     return db.students.filter(function (s) {
+      if (s.left) return false;
       if (cls && s.cls !== cls) return false;
       if (q && (s.name.indexOf(q) < 0) && String(s.roll || '').indexOf(q) < 0) return false;
       return true;
@@ -2457,10 +2465,27 @@ table.marks th { background: #f4f4f4; }
         '<td>' + esc(s.cls) + '</td>' +
         '<td>' + esc(s.adm || '—') + '</td>' +
         '<td><button type="button" class="small-btn" data-edit="' + s.id + '">بدلیں</button>' +
+        '<button type="button" class="small-btn" data-left="' + s.id + '">ادارہ چھوڑ گیا</button>' +
         '<button type="button" class="small-btn danger" data-del="' + s.id + '">حذف</button></td>' +
         '</tr>';
     }).join('');
-    $('students-empty').style.display = db.students.length ? 'none' : 'block';
+    $('students-empty').style.display = db.students.filter(function (s) { return !s.left; }).length ? 'none' : 'block';
+    renderLeftPanel();
+  }
+  // ادارہ چھوڑ جانے والے طلبہ: ریکارڈ موجود، مگر موجودہ فہرستوں سے باہر
+  function renderLeftPanel() {
+    var box = $('left-panel');
+    if (!box) return;
+    var gone = db.students.filter(function (s) { return s.left; })
+      .sort(function (a, b) { return String(b.leftAt || '').localeCompare(String(a.leftAt || '')) || a.name.localeCompare(b.name); });
+    box.hidden = !gone.length;
+    $('left-count').textContent = gone.length;
+    $('left-body').innerHTML = gone.map(function (s) {
+      return '<tr><td class="name">' + esc(s.name) + '</td><td>' + esc(s.father || '—') + '</td>' +
+        '<td>' + esc(s.leftCls || s.cls) + '</td><td><bdi>' + esc(s.leftAt || '—') + '</bdi></td>' +
+        '<td>' + esc(s.leftReason || '—') + '</td>' +
+        '<td><button type="button" class="small-btn" data-back="' + s.id + '">واپس شامل کریں</button></td></tr>';
+    }).join('');
   }
 
   // ---------- Students list sheet: print / PDF and Word, with the same A4 header as the other sheets ----------
@@ -2485,6 +2510,21 @@ table.marks th { background: #f4f4f4; }
         (allClasses ? '<td>' + esc(s.cls) + '</td><td>' + esc(s.adm || '—') + '</td>' : '') +
         '</tr>';
     }).join('');
+    var gone = db.students.filter(function (s) {
+      if (!s.left) return false;
+      return !cls || s.leftCls === cls || s.cls === cls;
+    }).sort(function (a, b) { return String(a.leftAt || '').localeCompare(String(b.leftAt || '')); });
+    var leftSheet = gone.length
+      ? '<div class="st-title" style="margin:16px 0 8px;padding-top:6px;font-size:14px;border-top:1px solid #000">ادارہ چھوڑ جانے والے طلبہ (' + gone.length + ')</div>' +
+        '<table class="sheet-table" cellspacing="0" cellpadding="3" border="1" style="border-collapse:collapse;width:100%">' +
+        '<thead><tr><th>نام</th><th>والد کا نام</th><th>جماعت</th><th>تاریخ</th><th>وجہ</th></tr></thead><tbody>' +
+        gone.map(function (s) {
+          return '<tr><td class="nm" style="white-space:nowrap">' + esc(s.name) + '</td>' +
+            '<td class="nm" style="white-space:nowrap">' + esc(s.father || '—') + '</td>' +
+            '<td>' + esc(s.leftCls || s.cls) + '</td><td dir="ltr">' + esc(s.leftAt || '—') + '</td>' +
+            '<td>' + esc(s.leftReason || '—') + '</td></tr>';
+        }).join('') + '</tbody></table>'
+      : '';
     return '<article class="class-sheet ns-sheet" dir="rtl" style="width:190mm" aria-label="طلبہ کی فہرست">' +
       '<table class="st-head" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>' +
         '<td width="84" align="center" valign="middle"><img src="' + LOCKUP_URI + '" width="76" height="76" style="width:76px;height:76px" alt="دارلعلوم ذکریا اسلام آباد"></td>' +
@@ -2496,7 +2536,7 @@ table.marks th { background: #f4f4f4; }
         '</td>' +
         '<td width="84"></td>' +
       '</tr></table>' +
-      '<table class="sheet-table" cellspacing="0" cellpadding="3" border="1" style="border-collapse:collapse;width:100%"><colgroup>' + cols + '</colgroup><thead>' + head + '</thead><tbody>' + body + '</tbody></table>' +
+      '<table class="sheet-table" cellspacing="0" cellpadding="3" border="1" style="border-collapse:collapse;width:100%"><colgroup>' + cols + '</colgroup><thead>' + head + '</thead><tbody>' + body + '</tbody></table>' + leftSheet +
       '<div class="sheet-sign"><span>پرنسپل کے دستخط: ________</span><span>تاریخ: ________</span></div>' +
     '</article>';
   }
@@ -2591,6 +2631,25 @@ table.marks th { background: #f4f4f4; }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       $('s-name').focus();
     }
+    if (t.dataset.left) {
+      var lid = Number(t.dataset.left);
+      var ls = db.students.filter(function (x) { return x.id === lid; })[0];
+      if (!ls) return;
+      var nowD = new Date();
+      var todayS = nowD.getFullYear() + '-' + ('0' + (nowD.getMonth() + 1)).slice(-2) + '-' + ('0' + nowD.getDate()).slice(-2);
+      var dstr = prompt('ادارہ چھوڑنے کی تاریخ (YYYY-MM-DD)۔ خالی چھوڑیں تو آج کی تاریخ:', todayS);
+      if (dstr === null) return;
+      dstr = String(dstr || '').trim() || todayS;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dstr)) { alert('تاریخ اس طرح لکھیں: 2026-12-11'); return; }
+      var why = prompt('وجہ (اختیاری) — مثلاً: تعلیم مکمل کر کے چلا گیا', '');
+      if (why === null) why = '';
+      if (!confirm('"' + ls.name + '" کو ادارہ چھوڑا ہوا نشان لگائیں؟\n\nوہ موجودہ سال کی کلاس فہرست، حاضری اور فیس سے ہٹ جائیں گے، مگر پرانے سال کا ریکارڈ اور نتیجہ کارڈ ویسے ہی رہے گا۔')) return;
+      ls.left = true; ls.leftAt = dstr; ls.leftReason = String(why || '').trim();
+      ls.leftCls = ls.cls;
+      try { ls.leftYear = (window.Demo && window.Demo.loadDemo().curYear) || ''; } catch (e) { ls.leftYear = ''; }
+      save(); refreshClassLists(); renderStudents();
+      return;
+    }
     if (t.dataset.del) {
       var id = Number(t.dataset.del);
       var one = db.students.filter(function (x) { return x.id === id; })[0];
@@ -2601,6 +2660,17 @@ table.marks th { background: #f4f4f4; }
       C.removeStudentAttendance(db, id);
       save(); refreshClassLists(); renderStudents();
     }
+  });
+
+  $('left-panel').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-back]');
+    if (!b) return;
+    var id = Number(b.getAttribute('data-back'));
+    var s = db.students.filter(function (x) { return x.id === id; })[0];
+    if (!s) return;
+    if (!confirm('"' + s.name + '" کو دوبارہ موجودہ فہرست میں شامل کریں؟')) return;
+    delete s.left; delete s.leftAt; delete s.leftReason; delete s.leftCls; delete s.leftYear;
+    save(); refreshClassLists(); renderStudents();
   });
 
   $('search').addEventListener('input', renderStudents);
@@ -3781,7 +3851,7 @@ table.marks th { background: #f4f4f4; }
   register('fees', 'فیس', '💰', function (sec) {
     var db = readMain();
     var demo = loadDemo();
-    var students = (db.students || []).slice().sort(function (a, b) { return String(a.cls).localeCompare(String(b.cls)); });
+    var students = (db.students || []).filter(function (s) { return !s.left; }).sort(function (a, b) { return String(a.cls).localeCompare(String(b.cls)); });
     var classes = db.classes || [];
 
     // lazily seed sample payments once students exist
@@ -4731,16 +4801,23 @@ else setTimeout(boot,0);
     });
     var byId = {};
     students.forEach(function (s) { byId[s.id] = s; });
+    // ہر طالب علم دا فیصلہ: promote / repeat / left
+    function outOf(id) {
+      var v = failMap && failMap[id];
+      if (v === true || v === 'repeat') return 'repeat';
+      if (v === 'left') return 'left';
+      return 'promote';
+    }
 
     cur.snapshot = {
       closedAt: D.today(),
       classes: order.slice(),
       students: students.map(function (s) {
-        var rep = !!(failMap && failMap[s.id]);
+        var o = outOf(s.id);
         return {
           n: s.name, f: s.father || '', cls: s.cls, roll: s.roll || '', adm: s.adm || '',
-          out: rep ? 'repeat' : 'promote',
-          next: rep ? s.cls : nextClassOf(db, s.cls)
+          out: o,
+          next: o === 'repeat' ? s.cls : o === 'left' ? '' : nextClassOf(db, s.cls)
         };
       }),
       fees: {
@@ -4762,9 +4839,9 @@ else setTimeout(boot,0);
       payments: demo.payments || [],
       classes: students.map(function (s) { return { id: s.id, cls: s.cls }; }),
       students: students.map(function (s) {
-        var rep = !!(failMap && failMap[s.id]);
+        var o = outOf(s.id);
         return { id: s.id, name: s.name, father: s.father || '', cls: s.cls, roll: s.roll || '', adm: s.adm || '',
-          out: rep ? 'repeat' : 'promote', next: rep ? s.cls : nextClassOf(db, s.cls) };
+          out: o, next: o === 'repeat' ? s.cls : o === 'left' ? '' : nextClassOf(db, s.cls) };
       }),
       subjects: db.subjects || {},
       receiptSeq: demo.receiptSeq || null
@@ -4791,8 +4868,15 @@ else setTimeout(boot,0);
 
     // طلبہ کی ترقی، حاضری اور امتحانات صاف
     students.forEach(function (s) {
+      if (s.left) return;                       // پہلے ہی چھوڑ چکا اے
       s.prevCls = s.cls;
-      if (!(failMap && failMap[s.id])) s.cls = nextClassOf(db, s.cls);
+      var o = outOf(s.id);
+      if (o === 'left') {                       // ادارہ چھوڑ گیا: اگلے سال وچ نئیں آئے گا، ریکارڈ موجود
+        s.left = true; s.leftAt = D.today(); s.leftCls = s.cls; s.leftYear = cur.id;
+        s.leftReason = 'سال بند کرتے وقت — ادارہ چھوڑ گیا';
+        return;
+      }
+      if (o !== 'repeat') s.cls = nextClassOf(db, s.cls);
     });
     db.attendance = {};
     db.exams = [];
@@ -4966,7 +5050,7 @@ else setTimeout(boot,0);
     var rows = (s.students || []).map(function (x) {
       return '<tr><td class="name">' + esc(x.n) + (x.f ? ' <span class="note">ولد ' + esc(x.f) + '</span>' : '') + '</td>' +
         '<td>' + esc(x.adm || '—') + '</td><td>' + esc(D.classLabel(x.cls)) + '</td>' +
-        '<td>' + (x.out === 'repeat' ? 'فیل — اسی جماعت میں' : 'کامیاب → ' + esc(D.classLabel(x.next))) + '</td></tr>';
+        '<td>' + (x.out === 'left' ? 'ادارہ چھوڑ گیا' : x.out === 'repeat' ? 'فیل — اسی جماعت میں' : 'کامیاب → ' + esc(D.classLabel(x.next || x.cls))) + '</td></tr>';
     }).join('') || '<tr><td colspan="4">کوئی طالب علم محفوظ نہیں۔</td></tr>';
     var examTxt = (s.exams || []).map(function (e) { return esc(e.name) + ' (' + fmt(e.students) + ')'; }).join(' · ') || '—';
     return '<details class="panel"><summary style="cursor:pointer;font-weight:700;font-size:17px">' +
@@ -4995,13 +5079,15 @@ else setTimeout(boot,0);
       .sort(function (a, b) { return a.id < b.id ? 1 : a.id > b.id ? -1 : 0; });
     var nid = nextYearId(cur.id);
 
-    var promoRows = students.map(function (s) {
+    var promoRows = students.filter(function (s) { return !s.left; }).map(function (s) {
       var nx = nextClassOf(db, s.cls);
       return '<tr data-sid="' + s.id + '"><td class="name">' + esc(s.name) + (s.father ? ' <span class="note">ولد ' + esc(s.father) + '</span>' : '') + '</td>' +
         '<td>' + esc(D.classLabel(s.cls)) + '</td>' +
         '<td class="nx">' + esc(D.classLabel(nx)) + '</td>' +
-        '<td><label class="note" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer">' +
-        '<input type="checkbox" class="failbox" data-sid="' + s.id + '"> فیل</label></td></tr>';
+        '<td><select class="promo-sel" data-sid="' + s.id + '">' +
+        '<option value="promote">اگلی جماعت</option>' +
+        '<option value="repeat">فیل — اسی جماعت میں</option>' +
+        '<option value="left">ادارہ چھوڑ گیا</option></select></td></tr>';
     }).join('') || '<tr><td colspan="4">ابھی کوئی طالب علم نہیں۔ پہلے <b>طلبہ</b> والے ٹیب سے نمونہ ڈیٹا بنائیں۔</td></tr>';
 
     sec.innerHTML = '<div class="card-head" style="display:block"><h2 class="card-title">تعلیمی سال — شوال سے رمضان</h2></div>' +
@@ -5018,8 +5104,8 @@ else setTimeout(boot,0);
       ((cur.reopenLog && cur.reopenLog.length) ? '<p class="note" style="color:#b3261e">یہ سال دوبارہ کھولا گیا — <bdi>' + esc(cur.reopenLog[cur.reopenLog.length - 1].at || '') + '</bdi> — ' + esc(cur.reopenLog[cur.reopenLog.length - 1].by || '') + '</p>' : '') + '</div>' +
 
       '<div class="panel"><h3>نیا سال شروع کریں — <bdi>' + esc(nid) + '</bdi></h3>' +
-      '<p class="note">سال بند کرنے پر: (1) <bdi>' + esc(cur.id) + '</bdi> کا پورا ریکارڈ محفوظ ہو جائے گا، (2) طلبہ اگلی جماعت میں چلے جائیں گے، جو فیل ہیں وہ اسی جماعت میں رہیں گے، (3) حاضری، فیس اور امتحانات نئے سال کے لیے خالی ہو جائیں گے۔</p>' +
-      '<div class="table-wrap"><table class="grid-table"><thead><tr><th>طالب علم</th><th>ابھی</th><th>اگلے سال</th><th>فیل — اسی جماعت میں رہے</th></tr></thead><tbody>' + promoRows + '</tbody></table></div>' +
+      '<p class="note">سال بند کرنے پر: (1) <bdi>' + esc(cur.id) + '</bdi> کا پورا ریکارڈ محفوظ ہو جائے گا، (2) طلبہ اگلی جماعت میں چلے جائیں گے، جو فیل ہیں وہ اسی جماعت میں رہیں گے، جو ادارہ چھوڑ گئے وہ نئے سال میں نہیں آئیں گے (ان کا پرانا ریکارڈ محفوظ رہے گا)، (3) حاضری، فیس اور امتحانات نئے سال کے لیے خالی ہو جائیں گے۔</p>' +
+      '<div class="table-wrap"><table class="grid-table"><thead><tr><th>طالب علم</th><th>ابھی</th><th>اگلے سال</th><th>نتیجہ — اگلے سال</th></tr></thead><tbody>' + promoRows + '</tbody></table></div>' +
       '<div class="row" style="margin-top:10px"><button id="dm-y-start" class="primary">سال بند کریں اور نیا سال شروع کریں</button>' +
       '<button id="dm-y-sample" class="small">ڈیمو: نمونہ محفوظ سال دکھائیں</button></div>' +
       '<p class="msg" id="dm-y-msg"></p></div>' +
@@ -5029,25 +5115,29 @@ else setTimeout(boot,0);
         '<div class="panel"><p class="empty">ابھی کوئی پرانا سال محفوظ نہیں۔ جب آپ سال بند کریں گے تو یہاں اس سال کا پورا ریکارڈ آ جائے گا۔</p></div>');
 
     // فیل کا نشان لگانے پر اگلی جماعت کا خانہ بدلتا ہے
-    sec.querySelectorAll('.failbox').forEach(function (cb) {
-      cb.addEventListener('change', function () {
-        var sid = cb.getAttribute('data-sid');
+    sec.querySelectorAll('.promo-sel').forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        var sid = sel.getAttribute('data-sid');
         var tr = sec.querySelector('tr[data-sid="' + sid + '"]');
         if (!tr) return;
         var s = students.filter(function (x) { return String(x.id) === String(sid); })[0];
         if (!s) return;
-        tr.querySelector('.nx').textContent = cb.checked ? D.classLabel(s.cls) + ' (رہے گا)' : D.classLabel(nextClassOf(db, s.cls));
+        var v = sel.value;
+        tr.querySelector('.nx').textContent = v === 'repeat' ? D.classLabel(s.cls) + ' (رہے گا)'
+          : v === 'left' ? '— (ادارہ چھوڑ گیا)' : D.classLabel(nextClassOf(db, s.cls));
       });
     });
 
     $('dm-y-start').addEventListener('click', function () {
       var fails = {};
-      var n = 0;
-      sec.querySelectorAll('.failbox').forEach(function (cb) {
-        if (cb.checked) { fails[cb.getAttribute('data-sid')] = true; n++; }
+      var n = 0, nleft = 0;
+      sec.querySelectorAll('.promo-sel').forEach(function (sel) {
+        var v = sel.value;
+        if (v === 'repeat') { fails[sel.getAttribute('data-sid')] = 'repeat'; n++; }
+        else if (v === 'left') { fails[sel.getAttribute('data-sid')] = 'left'; nleft++; }
       });
       var q = 'سال ' + cur.id + ' بند ہو جائے گا اور ' + nid + ' شروع ہو گا۔\n\n' +
-        '• ' + students.length + ' طلبہ میں سے ' + (students.length - n) + ' اگلی جماعت میں جائیں گے، ' + n + ' اسی جماعت میں رہیں گے۔\n' +
+        '• ' + students.length + ' طلبہ میں سے ' + (students.length - n - nleft) + ' اگلی جماعت میں جائیں گے، ' + n + ' اسی جماعت میں رہیں گے، ' + nleft + ' ادارہ چھوڑ جائیں گے۔\n' +
         '• حاضری، فیس اور امتحانات نئے سال کے لیے خالی ہو جائیں گے۔\n' +
         '• پرانا سال صرف دیکھنے کے لیے محفوظ رہے گا۔\n\nکیا آگے بڑھیں؟';
       if (!window.confirm(q)) return;
@@ -5342,8 +5432,9 @@ else setTimeout(boot,0);
         '<td><input data-f="adm" dir="ltr" value="' + esc(s.adm || '') + '"></td>' +
         '<td><input data-f="roll" dir="ltr" style="width:60px" value="' + esc(s.roll || '') + '"></td>' +
         '<td>' + clsSelect(s.cls, 'data-f="cls"') + '</td>' +
-        '<td><select data-f="out"><option value="promote"' + (s.out !== 'repeat' ? ' selected' : '') + '>کامیاب</option>' +
-        '<option value="repeat"' + (s.out === 'repeat' ? ' selected' : '') + '>فیل — اسی جماعت میں</option></select>' +
+        '<td><select data-f="out"><option value="promote"' + (s.out !== 'repeat' && s.out !== 'left' ? ' selected' : '') + '>کامیاب</option>' +
+        '<option value="repeat"' + (s.out === 'repeat' ? ' selected' : '') + '>فیل — اسی جماعت میں</option>' +
+        '<option value="left"' + (s.out === 'left' ? ' selected' : '') + '>ادارہ چھوڑ گیا</option></select>' +
         clsSelect(s.next || s.cls, 'data-f="next"', nextSeen) + '</td></tr>';
     }).join('');
     var examOpts = (adb.exams || []).map(function (e) {
