@@ -4753,6 +4753,27 @@ else setTimeout(boot,0);
       att: att,
       exams: exams
     };
+    // مکمل بیک اپ: واپس کھولنے پر حاضری، نمبر اور فیس بالکل ویسے ہی واپس آئیں
+    cur.snapshot.backup = {
+      at: D.today(),
+      marks: db.marks || {},
+      exams: db.exams || [],
+      attendance: db.attendance || {},
+      payments: demo.payments || [],
+      classes: students.map(function (s) { return { id: s.id, cls: s.cls }; }),
+      receiptSeq: demo.receiptSeq || null
+    };
+
+    // جگہ کی جانچ: اگر بیک اپ محفوظ نہ ہو سکے تو سال بند نہ کریں (ڈیٹا ضائع نہ ہو)
+    try {
+      var probe = JSON.stringify(demo);
+      localStorage.setItem('natija-quota-probe', probe);
+      localStorage.removeItem('natija-quota-probe');
+    } catch (e) {
+      delete cur.snapshot.backup;
+      return { ok: false, why: 'ڈیوائس میں جگہ کم ہے، اس لیے سال بند نہیں کیا گیا اور ڈیٹا ویسے ہی محفوظ ہے۔ پہلے ترتیبات سے بیک اپ ڈاؤن لوڈ کریں، جگہ خالی کریں، پھر دوبارہ کوشش کریں۔' };
+    }
+
     cur.status = 'archived';
     cur.closedAt = D.today();
 
@@ -4777,6 +4798,76 @@ else setTimeout(boot,0);
     D.saveDemo(demo);
 
     return { ok: true, from: cur.id, to: nid, snap: cur.snapshot };
+  }
+
+  /* ---------- who is using the software, and may they reopen a year ---------- */
+  function currentUser() {
+    try {
+      var u = window.DemoWebsite && window.DemoWebsite.curUser ? window.DemoWebsite.curUser() : null;
+      if (!u) {
+        var us = D.loadDemo().users || [];
+        u = us.filter(function (x) { return x.role === 'admin' && x.active; })[0];
+      }
+      return u || null;
+    } catch (e) { return null; }
+  }
+  function isAdmin() {
+    var u = currentUser();
+    return !!(u && u.active && u.role === 'admin');
+  }
+  function whoNow() {
+    var u = currentUser();
+    return u ? (u.name || u.username || 'ایڈمن') : '—';
+  }
+
+  /* Can this archived year be reopened? Returns the reason when it cannot. */
+  function reopenBlockers(id) {
+    var demo = ensureYears(D.loadDemo()), db = readMain();
+    var y = demo.years.filter(function (x) { return x.id === id && x.status === 'archived'; })[0];
+    if (!y) return { ok: false, why: 'یہ سال محفوظ شدہ نہیں ملا۔' };
+    var b = (y.snapshot || {}).backup;
+    if (!b) return { ok: false, why: 'اس سال کا مکمل بیک اپ موجود نہیں (یہ سال اس خصوصیت سے پہلے بند ہوا تھا)، اس لیے یہ واپس نہیں کھل سکتا۔ اس کا ریکارڈ صرف دیکھا جا سکتا ہے۔' };
+    var arch = demo.years.filter(function (x) { return x.status === 'archived'; })
+      .sort(function (a, b2) { return a.id < b2.id ? 1 : a.id > b2.id ? -1 : 0; });
+    if (!arch.length || arch[0].id !== id) return { ok: false, why: 'صرف سب سے آخری بند کیا گیا سال واپس کھل سکتا ہے۔ پہلے اس کے بعد والے سال کو دیکھیں۔' };
+    var curId = demo.curYear;
+    if (!curId || curId === id) return { ok: false, why: 'کوئی جاری سال نہیں ملا۔' };
+    var extras = [];
+    if (Object.keys(db.attendance || {}).length) extras.push('حاضری');
+    if (Object.keys(db.marks || {}).length) extras.push('نمبر');
+    if ((demo.payments || []).length) extras.push('فیس');
+    if ((db.students || []).length !== (b.classes || []).length) extras.push('طلبہ');
+    if (extras.length) {
+      return { ok: false, why: 'نئے سال ' + curId + ' میں پہلے سے ' + extras.join('، ') + ' کا ڈیٹا موجود ہے۔ واپس کھولنے سے وہ ڈیٹا خراب ہو سکتا ہے، اس لیے یہ کام نہیں کیا جا سکتا۔ پہلے اس سال کا ڈیٹا خالی ہونا ضروری ہے۔' };
+    }
+    return { ok: true, y: y, backup: b, curId: curId, demo: demo, db: db };
+  }
+
+  /* Reopen a wrongly closed year: restores classes, attendance, marks and fees from the backup kept at close. */
+  function reopenYear(id, note) {
+    if (!isAdmin()) return { ok: false, why: 'یہ کام صرف ایڈمن کر سکتا ہے۔' };
+    var chk = reopenBlockers(id);
+    if (!chk.ok) return chk;
+    var demo = chk.demo, db = chk.db, y = chk.y, b = chk.backup;
+    db.marks = b.marks || {};
+    db.exams = b.exams || [];
+    db.attendance = b.attendance || {};
+    (b.classes || []).forEach(function (c) {
+      var st = (db.students || []).filter(function (x) { return x.id === c.id; })[0];
+      if (st) st.cls = c.cls;
+    });
+    demo.payments = b.payments || [];
+    if (b.receiptSeq) demo.receiptSeq = b.receiptSeq;
+    demo.years = demo.years.filter(function (x) { return x.id !== chk.curId; });
+    y.lastClosedAt = y.closedAt || (y.snapshot || {}).closedAt || null;
+    y.closedAt = null;
+    y.status = 'active';
+    y.reopenLog = y.reopenLog || [];
+    y.reopenLog.push({ at: D.today(), by: whoNow(), note: String(note || '').slice(0, 200), removedYear: chk.curId });
+    demo.curYear = y.id;
+    writeMain(db);
+    D.saveDemo(demo);
+    return { ok: true, id: y.id, removed: chk.curId };
   }
 
   /* ---------- a clearly-marked sample archived year, for showing how an archive looks ---------- */
@@ -4808,8 +4899,18 @@ else setTimeout(boot,0);
   function statCard(num, lbl, cls) {
     return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="s-num">' + num + '</div><div class="s-lbl">' + esc(lbl) + '</div></div>';
   }
-  function archivedHTML(y) {
+  function archivedHTML(y, isLatest) {
     var s = y.snapshot || {};
+    var log = (y.reopenLog || []).map(function (r) {
+      return '<bdi>' + esc(r.at || '—') + '</bdi> — ' + esc(r.by || '—') + (r.note ? ' — ' + esc(r.note) : '');
+    }).join('<br>');
+    var reopenBox = '';
+    if (isLatest && s.backup && isAdmin()) {
+      reopenBox = '<div class="row" style="margin-top:8px"><button class="small" data-reopen="' + esc(y.id) + '">↩ یہ سال واپس کھولیں (غلطی سے بند ہوا تھا)</button></div>' +
+        '<p class="note">واپس کھولنے پر: یہ سال دوبارہ جاری سال بن جائے گا، طلبہ اپنی اسی سال والی جماعتوں میں آ جائیں گے، اور اسی سال کی حاضری، نمبر اور فیس واپس آ جائیں گے۔ نئے سال کا خالی ریکارڈ ہٹ جائے گا۔ یہ کارروائی نام اور تاریخ کے ساتھ درج ہو گی۔ صرف اُس وقت ممکن ہے جب نئے سال میں کوئی ڈیٹا درج نہ ہوا ہو۔</p>';
+    } else if (isLatest && !s.backup) {
+      reopenBox = '<p class="note">یہ سال اُس وقت بند ہوا جب مکمل بیک اپ محفوظ نہیں ہوتا تھا، اس لیے واپس نہیں کھل سکتا۔ اس کا ریکارڈ صرف دیکھا جا سکتا ہے۔</p>';
+    }
     var rows = (s.students || []).map(function (x) {
       return '<tr><td class="name">' + esc(x.n) + (x.f ? ' <span class="note">ولد ' + esc(x.f) + '</span>' : '') + '</td>' +
         '<td>' + esc(x.adm || '—') + '</td><td>' + esc(D.classLabel(x.cls)) + '</td>' +
@@ -4818,12 +4919,14 @@ else setTimeout(boot,0);
     var examTxt = (s.exams || []).map(function (e) { return esc(e.name) + ' (' + fmt(e.students) + ')'; }).join(' · ') || '—';
     return '<details class="panel"><summary style="cursor:pointer;font-weight:700;font-size:17px">' +
       '<bdi>' + esc(y.id) + '</bdi> — محفوظ شدہ سال' + (y.sample ? ' <span class="note">(نمونہ)</span>' : '') + '</summary>' +
-      '<p class="note"><bdi>' + esc(y.startLabel || '') + '</bdi> تا <bdi>' + esc(y.endLabel || '') + '</bdi> · بند ہوا: <bdi>' + esc(y.closedAt || s.closedAt || '—') + '</bdi> · صرف دیکھنے کے لیے، تبدیلی نہیں ہو سکتی۔</p>' +
+      '<p class="note"><bdi>' + esc(y.startLabel || '') + '</bdi> تا <bdi>' + esc(y.endLabel || '') + '</bdi> · بند ہوا: <bdi>' + esc(y.closedAt || s.closedAt || '—') + '</bdi>' + (y.lastClosedAt ? ' · پہلے بند ہوا تھا: <bdi>' + esc(y.lastClosedAt) + '</bdi>' : '') + '</p>' +
+      (log ? '<p class="note">دوبارہ کھولا گیا:<br>' + log + '</p>' : '') +
       '<div class="stats">' + statCard(fmt((s.students || []).length), 'طلبہ') + statCard(fmt((s.fees || {}).total || 0), 'کل فیس وصولی') +
       statCard(fmt((s.att || {}).days || 0), 'حاضری کے دن') + statCard(fmt((s.exams || []).length), 'امتحانات') + '</div>' +
       '<p class="note">حاضری: حاضر ' + fmt((s.att || {}).p || 0) + ' · غیر حاضر ' + fmt((s.att || {}).a || 0) + ' · رخصت ' + fmt((s.att || {}).l || 0) + ' · امتحانات: ' + examTxt + '</p>' +
       '<div class="table-wrap"><table class="grid-table"><thead><tr><th>طالب علم</th><th>داخلہ نمبر</th><th>جماعت</th><th>نتیجہ</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<p class="note">فیس کی ' + fmt((s.fees || {}).count || 0) + ' وصولیاں اس سال کے ساتھ محفوظ ہیں۔</p>' +
+      reopenBox +
       '</details>';
   }
 
@@ -4859,7 +4962,8 @@ else setTimeout(boot,0);
       statCard(fmt(att.days), 'حاضری کے دن') +
       '</div>' +
       '<p class="note"><bdi>' + esc(cur.startLabel) + '</bdi> تا <bdi>' + esc(cur.endLabel) + '</bdi> · شروع: <bdi>' + esc(cur.startedAt || '—') + '</bdi></p>' +
-      '<p class="note">اس سال کی ہر چیز (طلبہ کی جماعت، حاضری، فیس، امتحانات اور نتائج) اسی سال کے ساتھ جڑی ہے۔ سال بند ہونے پر پورا ریکارڈ محفوظ ہو کر صرف دیکھنے کے لیے رہ جاتا ہے، اور نیا سال صاف شروع ہوتا ہے۔</p></div>' +
+      '<p class="note">اس سال کی ہر چیز (طلبہ کی جماعت، حاضری، فیس، امتحانات اور نتائج) اسی سال کے ساتھ جڑی ہے۔ سال بند ہونے پر پورا ریکارڈ محفوظ ہو جاتا ہے، اور نیا سال صاف شروع ہوتا ہے۔</p>' +
+      ((cur.reopenLog && cur.reopenLog.length) ? '<p class="note" style="color:#b3261e">یہ سال دوبارہ کھولا گیا — <bdi>' + esc(cur.reopenLog[cur.reopenLog.length - 1].at || '') + '</bdi> — ' + esc(cur.reopenLog[cur.reopenLog.length - 1].by || '') + '</p>' : '') + '</div>' +
 
       '<div class="panel"><h3>نیا سال شروع کریں — <bdi>' + esc(nid) + '</bdi></h3>' +
       '<p class="note">سال بند کرنے پر: (1) <bdi>' + esc(cur.id) + '</bdi> کا پورا ریکارڈ محفوظ ہو جائے گا، (2) طلبہ اگلی جماعت میں چلے جائیں گے، جو فیل ہیں وہ اسی جماعت میں رہیں گے، (3) حاضری، فیس اور امتحانات نئے سال کے لیے خالی ہو جائیں گے۔</p>' +
@@ -4869,7 +4973,7 @@ else setTimeout(boot,0);
       '<p class="msg" id="dm-y-msg"></p></div>' +
 
       '<h3 class="dash-sec" style="margin-top:18px">محفوظ شدہ سال</h3>' +
-      (archived.length ? archived.map(archivedHTML).join('') :
+      (archived.length ? archived.map(function (y, i) { return archivedHTML(y, i === 0); }).join('') :
         '<div class="panel"><p class="empty">ابھی کوئی پرانا سال محفوظ نہیں۔ جب آپ سال بند کریں گے تو یہاں اس سال کا پورا ریکارڈ آ جائے گا۔</p></div>');
 
     // فیل کا نشان لگانے پر اگلی جماعت کا خانہ بدلتا ہے
@@ -4902,6 +5006,25 @@ else setTimeout(boot,0);
       setTimeout(function () { location.reload(); }, 1200);
     });
 
+    sec.querySelectorAll('[data-reopen]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-reopen');
+        var chk = reopenBlockers(id);
+        if (!chk.ok) { window.alert(chk.why); return; }
+        var q = 'سال ' + id + ' واپس کھولا جائے گا اور جاری سال بن جائے گا۔\n\n' +
+          '• طلبہ اپنی اسی سال والی جماعتوں میں واپس آ جائیں گے۔\n' +
+          '• اسی سال کی حاضری، نمبر اور فیس واپس آ جائیں گے۔\n' +
+          '• نئے سال ' + chk.curId + ' کا خالی ریکارڈ ہٹ جائے گا۔\n' +
+          '• یہ کارروائی نام اور تاریخ کے ساتھ درج ہو گی۔\n\nآگے بڑھیں؟';
+        if (!window.confirm(q)) return;
+        var note = window.prompt('وجہ مختصر لکھیں (لاگ میں درج ہو گی):', '');
+        if (note === null) return;
+        var r = reopenYear(id, note);
+        if (!r.ok) { window.alert(r.why); return; }
+        location.reload();
+      });
+    });
+
     $('dm-y-sample').addEventListener('click', function () {
       var msg = $('dm-y-msg');
       if (!addSampleArchive()) { msg.textContent = 'نمونہ سال پہلے سے موجود ہے۔'; return; }
@@ -4918,7 +5041,9 @@ else setTimeout(boot,0);
   window.DemoYear = {
     ensure: ensureYears,
     label: function () { var d = ensureYears(D.loadDemo()); return (curYearOf(d) || {}).id || ''; },
-    close: closeYear
+    close: closeYear,
+    reopen: reopenYear,
+    reopenBlockers: reopenBlockers
   };
 })();
 </script>
