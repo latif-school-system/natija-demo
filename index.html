@@ -2835,10 +2835,11 @@ table.marks th { background: #f4f4f4; }
   }
 
   // صرف بدلا ہوا خانہ اپ ڈیٹ کریں (پوری ٹیبل نہیں)، اور محفوظ کرنا رُک جانے دے بعد
-  var markSaveTimer = null;
-  function flushMarkSave() {
+  var markSaveTimer = null, markDirty = false;
+  // جے صارف فوراً ایپ بدلے یا سکرین لاک ہووے تے وی لکھیا ہویا ضائع نہ ہووے
+  function flushMarkSave(force) {
     if (markSaveTimer) { clearTimeout(markSaveTimer); markSaveTimer = null; }
-    save();
+    if (markDirty || force) { save(); markDirty = false; }
   }
   function recalcRow(sid) {
     var tr = $('marks-table').querySelector('tr[data-sid="' + sid + '"]');
@@ -2862,18 +2863,25 @@ table.marks th { background: #f4f4f4; }
     var r = C.setMark(db, examId(), sid, t.dataset.sub, sub, t.value);
     markMark(t, r.ok, sub);
     recalcRow(sid);                       // صرف ایہہ قطار
+    markDirty = true;
     if (markSaveTimer) clearTimeout(markSaveTimer);
-    markSaveTimer = setTimeout(function () { markSaveTimer = null; save(); recalcAll(); }, 500);
+    markSaveTimer = setTimeout(function () { markSaveTimer = null; if (markDirty) { save(); markDirty = false; } recalcAll(); }, 500);
   });
   // خانے توں باہر نکلن یا جماعت بدلن پر فوراً محفوظ
   $('marks-table').addEventListener('change', function (e) {
     if (!e.target.classList || !e.target.classList.contains('mark')) return;
-    flushMarkSave();
+    flushMarkSave(true);
     recalcAll();
   });
-  window.addEventListener('beforeunload', function () { if (markSaveTimer) { clearTimeout(markSaveTimer); markSaveTimer = null; save(); } });
+  window.addEventListener('beforeunload', function () { flushMarkSave(true); });
+  // موبائل: ایپ بدلن، سکرین لاک ہون یا صفحہ چھپن تے فوراً محفوظ
+  window.addEventListener('pagehide', function () { flushMarkSave(true); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') flushMarkSave(true);
+    else if (markDirty) flushMarkSave(true);
+  });
 
-  $('m-class').addEventListener('change', function () { if (markSaveTimer) flushMarkSave(); renderMarks(); });
+  $('m-class').addEventListener('change', function () { flushMarkSave(true); renderMarks(); });
 
   // A grade below the pass mark reads "فیل" in red; the other grades read as they are.
   function gradeText(g) {
