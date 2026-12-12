@@ -2453,6 +2453,7 @@ table.marks th { background: #f4f4f4; }
   });
   newClassInput.addEventListener('input', function () { recheckGroup('newclass'); });
 
+  var stShown = 100;
   function studentsFiltered() {
     var q = ($('search').value || '').trim();
     var cls = $('filter-class').value;
@@ -2465,7 +2466,8 @@ table.marks th { background: #f4f4f4; }
   }
 
   function renderStudents() {
-    var list = studentsFiltered();
+    var all = studentsFiltered();
+    var list = all.slice(0, stShown);
     var tb = $('student-table').querySelector('tbody');
     tb.innerHTML = list.map(function (s) {
       return '<tr>' +
@@ -2479,6 +2481,9 @@ table.marks th { background: #f4f4f4; }
         '<button type="button" class="small-btn danger" data-del="' + s.id + '">حذف</button></td>' +
         '</tr>';
     }).join('');
+    if (all.length > list.length) {
+      tb.innerHTML += '<tr><td colspan="6" style="text-align:center"><button type="button" class="small-btn" data-more="1">مزید ' + Math.min(100, all.length - list.length) + ' دکھائیں (' + list.length + ' / ' + all.length + ')</button></td></tr>';
+    }
     $('students-empty').style.display = db.students.filter(function (s) { return !s.left; }).length ? 'none' : 'block';
     renderLeftPanel();
   }
@@ -2631,6 +2636,7 @@ table.marks th { background: #f4f4f4; }
 
   $('student-table').addEventListener('click', function (e) {
     var t = e.target;
+    if (t.dataset.more) { stShown += 100; renderStudents(); return; }
     if (t.dataset.edit) {
       var s = db.students.filter(function (x) { return x.id === Number(t.dataset.edit); })[0];
       if (!s) return;
@@ -2683,8 +2689,13 @@ table.marks th { background: #f4f4f4; }
     save(); refreshClassLists(); renderStudents();
   });
 
-  $('search').addEventListener('input', renderStudents);
-  $('filter-class').addEventListener('change', renderStudents);
+  // تلاش: 200 ms رُک کر چلے تاکہ ٹائپ ہموار رہے
+  var searchTimer = null;
+  $('search').addEventListener('input', function () {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () { searchTimer = null; stShown = 100; renderStudents(); }, 200);
+  });
+  $('filter-class').addEventListener('change', function () { stShown = 100; renderStudents(); });
 
   // ---------- Demo data (clearly fake names) ----------
   function loadDemo() {
@@ -2823,6 +2834,24 @@ table.marks th { background: #f4f4f4; }
     p.textContent = sub ? 'زیادہ سے زیادہ ' + sub.max : 'غلط نمبر';
   }
 
+  // صرف بدلا ہوا خانہ اپ ڈیٹ کریں (پوری ٹیبل نہیں)، اور محفوظ کرنا رُک جانے دے بعد
+  var markSaveTimer = null;
+  function flushMarkSave() {
+    if (markSaveTimer) { clearTimeout(markSaveTimer); markSaveTimer = null; }
+    save();
+  }
+  function recalcRow(sid) {
+    var tr = $('marks-table').querySelector('tr[data-sid="' + sid + '"]');
+    if (!tr) return;
+    var s = studentsIn($('m-class').value).filter(function (x) { return x.id === sid; })[0];
+    if (!s) return;
+    var r = C.resultFor(s, examId(), db);
+    tr.querySelector('[data-c="obt"]').textContent = r.obt + ' / ' + r.max;
+    tr.querySelector('[data-c="pct"]').textContent = r.pct === null ? '—' : r.pct + '%';
+    var g = tr.querySelector('[data-c="grade"]');
+    g.textContent = r.grade;
+    g.classList.toggle('fail-word', r.grade === C.FAIL_WORD);
+  }
   $('marks-table').addEventListener('input', function (e) {
     var t = e.target;
     if (!t.classList.contains('mark')) return;
@@ -2832,11 +2861,19 @@ table.marks th { background: #f4f4f4; }
     var sub = subjectsOf(cls).filter(function (s) { return s.name === t.dataset.sub; })[0];
     var r = C.setMark(db, examId(), sid, t.dataset.sub, sub, t.value);
     markMark(t, r.ok, sub);
-    save();
+    recalcRow(sid);                       // صرف ایہہ قطار
+    if (markSaveTimer) clearTimeout(markSaveTimer);
+    markSaveTimer = setTimeout(function () { markSaveTimer = null; save(); recalcAll(); }, 500);
+  });
+  // خانے توں باہر نکلن یا جماعت بدلن پر فوراً محفوظ
+  $('marks-table').addEventListener('change', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('mark')) return;
+    flushMarkSave();
     recalcAll();
   });
+  window.addEventListener('beforeunload', function () { if (markSaveTimer) { clearTimeout(markSaveTimer); markSaveTimer = null; save(); } });
 
-  $('m-class').addEventListener('change', renderMarks);
+  $('m-class').addEventListener('change', function () { if (markSaveTimer) flushMarkSave(); renderMarks(); });
 
   // A grade below the pass mark reads "فیل" in red; the other grades read as they are.
   function gradeText(g) {
@@ -4472,25 +4509,28 @@ table.marks th { background: #f4f4f4; }
         '<div><b>داخلہ نمبر:</b> ' + esc(s.adm || s.id) + '</div></div></div>' +
         '<div class="ic-bar">' + D.barcode(String(s.adm || s.id)) + '<small>' + esc(s.adm || s.id) + '</small></div></div>';
     }
-    function draw(cls) {
+    function draw(cls, build) {
       var list = cls ? students.filter(function (s) { return s.cls === cls; }) : students;
       var opts = '<option value="">— تمام جماعتیں —</option>' + classes.map(function (c) {
         return '<option value="' + esc(c) + '"' + (c === cls ? ' selected' : '') + '>' + esc(D.classLabel(c)) + '</option>';
       }).join('');
       sec.innerHTML = D.headerHTML('طلبہ آئی ڈی کارڈ', 'بارکوڈ اسکینر کے ساتھ، پرنٹ کے لیے تیار۔') +
         '<div class="panel"><div class="row"><label>جماعت <select id="dm-c-cls">' + opts + '</select></label>' +
-        '<button class="primary" id="dm-c-print">کارڈ پرنٹ کریں</button></div></div>' +
+        '<button class="primary" id="dm-c-print">کارڈ پرنٹ کریں</button>' +
+        '<button id="dm-c-show">کارڈ دکھائیں</button></div></div>' +
         '<div id="cr80-host"></div>' +
         '<div class="panel"><div class="idcard-grid" id="dm-c-grid">' +
-        (list.map(cardHTML).join('') || '<p class="empty">طلبہ کا نمونہ ڈیٹا پہلے طلبہ والے ٹیب سے بنائیں۔</p>') +
+        (build ? (list.map(cardHTML).join('') || '<p class="empty">طلبہ کا نمونہ ڈیٹا پہلے طلبہ والے ٹیب سے بنائیں۔</p>')
+               : '<p class="empty">کارڈ دیکھنے کے لیے جماعت چنیں اور "کارڈ دکھائیں" دبائیں۔ (پرنٹ بٹن ہر وقت کام کرتا ہے۔)</p>') +
         '</div></div>';
-      $('dm-c-cls').addEventListener('change', function () { draw($('dm-c-cls').value); });
+      $('dm-c-cls').addEventListener('change', function () { draw($('dm-c-cls').value, !!$('dm-c-cls').value); });
+      $('dm-c-show').addEventListener('click', function () { draw($('dm-c-cls').value, true); });
       $('dm-c-print').addEventListener('click', function () {
         D.printArea('<div class="idcard-grid">' + list.map(cardHTML).join('') + '</div>');
       });
       if (window.Cr80Print) window.Cr80Print.mount(sec.querySelector('#cr80-host'), cls || '');
     }
-    draw('');
+    draw('', false);
   });
 
   /* ================= MODULE: result portal ================= */
